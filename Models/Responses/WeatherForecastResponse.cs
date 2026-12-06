@@ -1,4 +1,4 @@
-namespace BackendApi.Models.Responses;
+namespace MapleBackEnd.Models.Responses;
 
 public record WeatherForecast
 {

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using BackendApi.Models.Responses;
+using MapleBackEnd.Models.Responses;
 
-namespace BackendApi.Controllers;
+namespace MapleBackEnd.Controllers;
 
 [ApiController]
 [Route("[controller]")]
