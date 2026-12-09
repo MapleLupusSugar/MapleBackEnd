@@ -3,7 +3,7 @@ namespace MapleBackEnd.Models.Responses;
 /// <summary>
 /// 全レスポンスの基底クラス
 /// </summary>
-public record BaseResponse
+public abstract record BaseResponse
 {
     /// <summary>
     /// ログとの紐づけ用ID

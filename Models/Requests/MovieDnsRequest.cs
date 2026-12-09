@@ -1,6 +1,12 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace MapleBackEnd.Models.Requests;
 
-public record MovieDnsRequest
+public record MovieDnsRequest : BaseRequest
 {
-    public Guid ID {get; init;}
+    /// <summary>
+    /// 動画ID
+    /// </summary>
+    [Required]
+    public required Guid ID {get; init;}
 }

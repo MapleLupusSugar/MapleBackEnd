@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MapleBackEnd.Models.Entities
 {
-    public record MovieDns
+    public record MovieInfoTable
     {
         [Key]
         public Guid Id {get; set;}
