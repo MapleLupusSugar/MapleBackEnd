@@ -5,7 +5,7 @@ namespace MapleBackEnd.Models
 {
     public class AppDbContext : DbContext
     {
-        public DbSet<MovieDns> MovieDnses {get; set; }
+        public DbSet<MovieInfo> MovieDnses {get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
