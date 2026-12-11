@@ -8,17 +8,12 @@ namespace MapleBackEnd.Models.Responses
         /// <summary>
         /// エラーコード
         /// </summary>
-        public string ErrorCode {get; init;}
+        public required string ErrorCode {get; init;}
 
         /// <summary>
         /// エラーメッセージ
         /// </summary>
-        public string ErrorMessage {get; init;}
+        public required string ErrorMessage {get; init;}
 
-        public ErrorResponse(string traceId, string errorCode, string errorMessage) : base(traceId)
-        {
-            ErrorCode = errorCode;
-            ErrorMessage = errorMessage;
-        }
     }
 }

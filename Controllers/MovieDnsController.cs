@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Services;
+using System.Net;
 
 namespace MapleBackEnd.Controllers;
 
@@ -9,7 +10,7 @@ namespace MapleBackEnd.Controllers;
 /// MovieDNSAPIのコントローラクラス
 /// </summary>
 [ApiController]
-[Route("[controller]")]
+[Route("api/movie-dns")]
 public class MovieDnsController(
     IMovieDnsService movieDnsService) : ControllerBase
 {
@@ -21,18 +22,59 @@ public class MovieDnsController(
     /// <summary>
     /// GET IDから動画情報を返す
     /// </summary>
-    [HttpGet]
-    public async Task<IActionResult> Resolve(MovieDnsRequest request)
+    [HttpGet("{id}")]
+    public async Task<IActionResult> Resolve([FromRoute] MovieDnsRequest request, CancellationToken cancelToken)
     {
-        //C1.リクエスト検証
+        try
+        {
+            //C1.リクエスト検証
 
-        //C2.サービス呼び出し
+            //空文字非許容
+            if (request.Id == Guid.Empty)
+            {
+                return BadRequest(new ErrorResponse()
+                {
+                    TraceId = HttpContext.TraceIdentifier,
+                    ErrorCode = "INVALID_MOVIE_ID",
+                    ErrorMessage = "動画IDが不正です。"
+                });
+            }
 
-        //C3.サービス処理結果判定
+            //C2.サービス呼び出し
+            var responseData = await _movieDnsService.ResolveMovieInfoAsync(request.Id, cancelToken);
 
-        //C4.レスポンス生成
+            //C3.サービス処理結果判定
+            if (responseData is null)
+            {
+                return NotFound(new ErrorResponse()
+                {
+                    TraceId = HttpContext.TraceIdentifier,
+                    ErrorCode = "MOVIE_NOT_FOUND",
+                    ErrorMessage = "動画が見つかりません。"
+                });
+            }
 
-        //C5.レスポンス返却
-        return Ok();
+            //C4.レスポンス生成
+            var responseWrapper = new SuccessResponse<MovieDnsResponseData>()
+            {
+                TraceId = HttpContext.TraceIdentifier,
+                Data = responseData
+            };
+
+            //C5.レスポンス返却
+            return Ok(responseWrapper);
+        }
+        catch
+        {
+            //何かしらのサーバ例外
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new ErrorResponse()
+                {
+                    TraceId = HttpContext.TraceIdentifier,
+                    ErrorCode = "SERVER_ERROR",
+                    ErrorMessage = "サーバ内部でエラーが発生しました。"
+                });
+        }
     }
 }
