@@ -30,13 +30,8 @@ namespace MapleBackEnd.Handlers
             _logger.LogError(exception, "サーバ内部エラー TraceId:{TraceId}", httpContext.TraceIdentifier);
 
             //レスポンス生成
-            var errResponse = new ErrorResponse()
-            {
-                TraceId = httpContext.TraceIdentifier,
-                ErrorCode = "SERVER_ERROR",
-                ErrorMessage = "サーバ内部でエラーが発生しました。"
-            };
-
+            var errResponse = _responseFactory.CreateError("SERVER_ERROR", "サーバ内部でエラーが発生しました。");
+            
             //ステータスコード設定
             httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
 

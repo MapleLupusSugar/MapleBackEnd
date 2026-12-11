@@ -37,12 +37,7 @@ public sealed class MovieDnsController(
         //空文字非許容
         if (request.Id == Guid.Empty)
         {
-            return BadRequest(new ErrorResponse()
-            {
-                TraceId = HttpContext.TraceIdentifier,
-                ErrorCode = "INVALID_MOVIE_ID",
-                ErrorMessage = "動画IDが不正です。"
-            });
+            return BadRequest(_responseFactory.CreateError("INVALID_MOVIE_ID", "動画IDが不正です。"));
         }
 
         //C2.サービス呼び出し
@@ -51,20 +46,11 @@ public sealed class MovieDnsController(
         //C3.サービス処理結果判定
         if (responseData is null)
         {
-            return NotFound(new ErrorResponse()
-            {
-                TraceId = HttpContext.TraceIdentifier,
-                ErrorCode = "MOVIE_NOT_FOUND",
-                ErrorMessage = "動画が見つかりません。"
-            });
+            return NotFound(_responseFactory.CreateError("MOVIE_NOT_FOUND", "動画が見つかりません。"));
         }
 
         //C4.レスポンス生成
-        var responseWrapper = new SuccessResponse<MovieDnsResponseData>()
-        {
-            TraceId = HttpContext.TraceIdentifier,
-            Data = responseData
-        };
+        var responseWrapper = _responseFactory.CreateSuccess(responseData);
 
         //C5.レスポンス返却
         return Ok(responseWrapper);

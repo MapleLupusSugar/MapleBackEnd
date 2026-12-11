@@ -6,6 +6,7 @@ using MapleBackEnd.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
+// コンテナ構築準備
 var builder = WebApplication.CreateBuilder(args);
 
 // サービスクラスのDI登録
@@ -42,12 +43,10 @@ builder.Services.AddControllers()
     {
         options.InvalidModelStateResponseFactory = context =>
         {
-            return new BadRequestObjectResult(new ErrorResponse()
-            {
-                TraceId = context.HttpContext.TraceIdentifier,
-                ErrorCode = "INVALID_REQUEST",
-                ErrorMessage = "リクエストパラメータが不正です。"
-            });
+            //DIコンテナからレスポンスファクトリを取り出す
+            var factory = context.HttpContext.RequestServices.GetRequiredService<ResponseFactory>();
+
+            return new BadRequestObjectResult(factory.CreateError("INVALID_REQUEST", "リクエストパラメータが不正です。"));
         };
     });
 
