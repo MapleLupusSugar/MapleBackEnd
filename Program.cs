@@ -37,6 +37,10 @@ builder.Services.AddControllers()
     {
         options.InvalidModelStateResponseFactory = context =>
         {
+            var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+            logger.LogWarning("モデル検証失敗。400 INVALID_REQUEST Action:{Action} TraceId:{TraceId}",
+                context.ActionDescriptor.DisplayName, context.HttpContext.TraceIdentifier);
+
             return new BadRequestObjectResult(new ErrorResponse()
             {
                 TraceId = context.HttpContext.TraceIdentifier,

@@ -11,7 +11,8 @@ namespace MapleBackEnd.Controllers;
 [ApiController]
 [Route("api/movie-dns")]
 public sealed class MovieDnsController(
-    IMovieDnsService movieDnsService) : ControllerBase
+    IMovieDnsService movieDnsService,
+    ILogger<MovieDnsController> logger) : ControllerBase
 {
     /// <summary>
     /// MovieDNSAPIの処理ロジック用インターフェース
@@ -24,61 +25,62 @@ public sealed class MovieDnsController(
     [HttpGet(Name = "GetStreamUrl")]
     public async Task<IActionResult> Resolve([FromQuery] MovieDnsRequest request, CancellationToken cancelToken)
     {
-        // try
-        // {
-        //C1.リクエスト検証
-
-        //空文字非許容
-        if (request.Id == Guid.Empty)
+        logger.LogInformation("Resolve 処理開始 TraceId:{TraceId} MovieId:{MovieId}", HttpContext.TraceIdentifier, request.Id);
+        var outcome = "例外終了";
+        try
         {
-            return BadRequest(new ErrorResponse()
+            //C1.リクエスト検証
+
+            //空文字非許容
+            if (request.Id == Guid.Empty)
+            {
+                outcome = "400 INVALID_MOVIE_ID";
+                logger.LogWarning("動画IDが空です。 TraceId:{TraceId} MovieId:{MovieId}", HttpContext.TraceIdentifier, request.Id);
+                return BadRequest(new ErrorResponse()
+                {
+                    TraceId = HttpContext.TraceIdentifier,
+                    ErrorCode = "INVALID_MOVIE_ID",
+                    ErrorMessage = "動画IDが不正です。"
+                });
+            }
+
+            logger.LogInformation("動画ID検証成功。 TraceId:{TraceId} MovieId:{MovieId}", HttpContext.TraceIdentifier, request.Id);
+
+            //C2.サービス呼び出し
+            var responseData = await _movieDnsService.ResolveMovieInfoAsync(request.Id, cancelToken);
+
+            //C3.サービス処理結果判定
+            if (responseData is null)
+            {
+                outcome = "404 MOVIE_NOT_FOUND";
+                return NotFound(new ErrorResponse()
+                {
+                    TraceId = HttpContext.TraceIdentifier,
+                    ErrorCode = "MOVIE_NOT_FOUND",
+                    ErrorMessage = "動画が見つかりません。"
+                });
+            }
+
+            //C4.レスポンス生成
+            var responseWrapper = new SuccessResponse<MovieDnsResponseData>()
             {
                 TraceId = HttpContext.TraceIdentifier,
-                ErrorCode = "INVALID_MOVIE_ID",
-                ErrorMessage = "動画IDが不正です。"
-            });
+                Data = responseData
+            };
+
+            //C5.レスポンス返却
+            var response = Ok(responseWrapper);
+            outcome = "200 OK";
+            return response;
         }
-
-        //C2.サービス呼び出し
-        var responseData = await _movieDnsService.ResolveMovieInfoAsync(request.Id, cancelToken);
-
-        //C3.サービス処理結果判定
-        if (responseData is null)
+        catch (OperationCanceledException) when (cancelToken.IsCancellationRequested)
         {
-            return NotFound(new ErrorResponse()
-            {
-                TraceId = HttpContext.TraceIdentifier,
-                ErrorCode = "MOVIE_NOT_FOUND",
-                ErrorMessage = "動画が見つかりません。"
-            });
+            outcome = "キャンセル";
+            throw;
         }
-
-        //C4.レスポンス生成
-        var responseWrapper = new SuccessResponse<MovieDnsResponseData>()
+        finally
         {
-            TraceId = HttpContext.TraceIdentifier,
-            Data = responseData
-        };
-
-        //C5.レスポンス返却
-        return Ok(responseWrapper);
-        // }
-        // //中断されたとき...
-        // catch (OperationCanceledException) when (cancelToken.IsCancellationRequested)
-        // {
-        //     throw;
-        // }
-        // //何かしらのサーバ例外
-        // catch
-        // {
-        //     return StatusCode(
-        //         StatusCodes.Status500InternalServerError,
-        //         new ErrorResponse()
-        //         {
-        //             TraceId = HttpContext.TraceIdentifier,
-        //             ErrorCode = "SERVER_ERROR",
-        //             ErrorMessage = "サーバ内部でエラーが発生しました。"
-        //         });
-        // }
+            logger.LogInformation("Resolve 処理終了 結果:{Outcome} TraceId:{TraceId} MovieId:{MovieId}", outcome, HttpContext.TraceIdentifier, request.Id);
+        }
     }
 }
