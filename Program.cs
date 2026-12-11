@@ -1,6 +1,9 @@
+using MapleBackEnd.Handlers;
 using MapleBackEnd.Models;
+using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Repositories;
 using MapleBackEnd.Services;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +13,13 @@ builder.Services.AddScoped<IMovieDnsService, MovieDnsService>();
 
 // リポジトリクラスのDI登録
 builder.Services.AddScoped<IMovieInfoRepository, MovieInfoRepository>();
+
+// 例外ハンドラクラスのDI登録
+// こいつらはシングルトンとして登録される
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+// 標準のエラー処理基盤の登録
+builder.Services.AddProblemDetails();
 
 // DBコンテキストのDI登録
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -21,11 +31,29 @@ builder.Services.AddDbContext<AppDbContext>(options =>
    );
 });
 
-builder.Services.AddControllers();
+//ここでModelStateの検証でリクエスト不正だった場合のレスポンス生成設定
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            return new BadRequestObjectResult(new ErrorResponse()
+            {
+                TraceId = context.HttpContext.TraceIdentifier,
+                ErrorCode = "INVALID_REQUEST",
+                ErrorMessage = "リクエストパラメータが不正です。"
+            });
+        };
+    });
+
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+// アプリをビルド
 var app = builder.Build();
+
+// 例外ハンドラ有効化
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
