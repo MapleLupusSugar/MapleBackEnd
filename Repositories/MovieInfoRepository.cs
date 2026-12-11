@@ -1,5 +1,6 @@
 using MapleBackEnd.Models;
 using MapleBackEnd.Models.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace MapleBackEnd.Repositories
 {
@@ -20,7 +21,15 @@ namespace MapleBackEnd.Repositories
         /// </summary>
         public async Task<MovieInfo?> GetMovieFromId(Guid id, CancellationToken cancelToken)
         {
+            //テーブル取得
+            var table = _dbContext.MovieInfos;
             
+            //ID完全一致動画を取得　1件のみ
+            var movieInfo = await table.FirstOrDefaultAsync(record => record.Id == id, cancellationToken: cancelToken);
+
+            //取得できなかったらnullになる
+            //返却
+            return movieInfo;
         }
     }
 }
