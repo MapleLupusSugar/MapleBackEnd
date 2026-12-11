@@ -25,7 +25,7 @@ namespace MapleBackEnd.Models.Entities
         /// 動画投稿者名
         /// </summary>
         [Required]
-        [MaxLength(256)]
+        [MaxLength(255)]
         [Column("AUTHOR", TypeName = "NVARCHAR(255)")]
         public string Author {get; set;} = string.Empty;
 

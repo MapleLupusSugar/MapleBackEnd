@@ -1,11 +1,11 @@
-# テーブル仕様書：MovieInfo
+# テーブル仕様書：MOVIE_INFO
 
 ## 1. テーブル概要
 
 | 項目 | 内容 |
 |---|---|
 | 論理テーブル名 | 動画情報 |
-| 物理テーブル名 | MovieInfo |
+| 物理テーブル名 | MOVIE_INFO |
 | スキーマ | dbo |
 | DBMS | Microsoft SQL Server |
 | 用途 | 動画の基本情報およびファイルの保存場所を管理する |

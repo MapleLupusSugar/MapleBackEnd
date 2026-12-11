@@ -21,8 +21,8 @@ namespace MapleBackEnd.Repositories
         /// </summary>
         public async Task<MovieInfo?> GetMovieFromId(Guid id, CancellationToken cancelToken)
         {
-            //テーブル取得
-            var table = _dbContext.MovieInfos;
+            //テーブル取得 追跡無効でOK
+            var table = _dbContext.MovieInfos.AsNoTracking();
             
             //ID完全一致動画を取得　1件のみ
             var movieInfo = await table.FirstOrDefaultAsync(record => record.Id == id, cancellationToken: cancelToken);
