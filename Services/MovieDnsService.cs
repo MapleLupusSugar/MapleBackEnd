@@ -3,7 +3,7 @@ namespace MapleBackEnd.Services
     /// <summary>
     /// MovieDNSサービスクラス
     /// </summary>
-    public class MovieDnsService
+    public class MovieDnsService : IMovieDnsService
     {
         
     }
