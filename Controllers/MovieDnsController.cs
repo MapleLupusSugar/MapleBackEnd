@@ -64,9 +64,14 @@ public sealed class MovieDnsController(
             //C5.レスポンス返却
             return Ok(responseWrapper);
         }
+        //中断されたとき...
+        catch (OperationCanceledException) when (cancelToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        //何かしらのサーバ例外
         catch
         {
-            //何かしらのサーバ例外
             return StatusCode(
                 StatusCodes.Status500InternalServerError,
                 new ErrorResponse()
