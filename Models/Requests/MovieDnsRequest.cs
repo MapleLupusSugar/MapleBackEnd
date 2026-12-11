@@ -8,5 +8,5 @@ public record MovieDnsRequest : BaseRequest
     /// 動画ID
     /// </summary>
     [Required]
-    public required Guid ID {get; init;}
+    public required Guid Id {get; init;}
 }
