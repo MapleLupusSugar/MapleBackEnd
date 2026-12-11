@@ -43,8 +43,12 @@ builder.Services.AddControllers()
     {
         options.InvalidModelStateResponseFactory = context =>
         {
-            //DIコンテナからレスポンスファクトリを取り出す
+            //DIコンテナからレスポンスファクトリを取り出す ロガーも
             var factory = context.HttpContext.RequestServices.GetRequiredService<ResponseFactory>();
+            var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+
+            logger.LogWarning("モデル検証失敗。400 INVALID_REQUEST Action:{Action} TraceId:{TraceId}",
+                context.ActionDescriptor.DisplayName, context.HttpContext.TraceIdentifier);
 
             return new BadRequestObjectResult(factory.CreateError("INVALID_REQUEST", "リクエストパラメータが不正です。"));
         };

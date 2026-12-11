@@ -25,15 +25,28 @@ namespace MapleBackEnd.Repositories
         /// </summary>
         public async Task<MovieInfo?> GetMovieFromId(Guid id, CancellationToken cancelToken)
         {
-            //テーブル取得 追跡無効でOK
-            var table = _dbContext.MovieInfos.AsNoTracking();
-            
-            //ID完全一致動画を取得　1件のみ
-            var movieInfo = await table.FirstOrDefaultAsync(record => record.Id == id, cancellationToken: cancelToken);
+            logger.LogInformation("GetMovieFromId 処理開始 MovieId:{MovieId}", id);
+            var outcome = "例外終了";
+            try
+            {
+                //テーブル取得 追跡無効でOK
+                var table = _dbContext.MovieInfos.AsNoTracking();
 
-            //取得できなかったらnullになる
-            //返却
-            return movieInfo;
+                //ID完全一致動画を取得　1件のみ
+                var movieInfo = await table.FirstOrDefaultAsync(record => record.Id == id, cancellationToken: cancelToken);
+
+                outcome = movieInfo is null ? "動画なし" : "動画取得成功";
+                return movieInfo;
+            }
+            catch (OperationCanceledException) when (cancelToken.IsCancellationRequested)
+            {
+                outcome = "キャンセル";
+                throw;
+            }
+            finally
+            {
+                logger.LogInformation("GetMovieFromId 処理終了 結果:{Outcome} MovieId:{MovieId}", outcome, id);
+            }
         }
     }
 }
