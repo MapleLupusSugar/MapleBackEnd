@@ -11,12 +11,20 @@ namespace MapleBackEnd.Controllers;
 [ApiController]
 [Route("api/movie-dns")]
 public sealed class MovieDnsController(
-    IMovieDnsService movieDnsService) : ControllerBase
+    IMovieDnsService movieDnsService,
+    ResponseFactory responseFactory,
+    ILogger<MovieDnsController> logger) : ControllerBase
 {
     /// <summary>
     /// MovieDNSAPIの処理ロジック用インターフェース
     /// </summary>
     private readonly IMovieDnsService _movieDnsService = movieDnsService;
+    
+    //レスポンスファクトリ
+    private readonly ResponseFactory _responseFactory = responseFactory;
+
+    // ロガー
+    private readonly ILogger<MovieDnsController> _logger = logger;
 
     /// <summary>
     /// GET IDから動画情報を返す
@@ -24,8 +32,6 @@ public sealed class MovieDnsController(
     [HttpGet(Name = "GetStreamUrl")]
     public async Task<IActionResult> Resolve([FromQuery] MovieDnsRequest request, CancellationToken cancelToken)
     {
-        // try
-        // {
         //C1.リクエスト検証
 
         //空文字非許容
@@ -62,23 +68,5 @@ public sealed class MovieDnsController(
 
         //C5.レスポンス返却
         return Ok(responseWrapper);
-        // }
-        // //中断されたとき...
-        // catch (OperationCanceledException) when (cancelToken.IsCancellationRequested)
-        // {
-        //     throw;
-        // }
-        // //何かしらのサーバ例外
-        // catch
-        // {
-        //     return StatusCode(
-        //         StatusCodes.Status500InternalServerError,
-        //         new ErrorResponse()
-        //         {
-        //             TraceId = HttpContext.TraceIdentifier,
-        //             ErrorCode = "SERVER_ERROR",
-        //             ErrorMessage = "サーバ内部でエラーが発生しました。"
-        //         });
-        // }
     }
 }

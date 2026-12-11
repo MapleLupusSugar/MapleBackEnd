@@ -8,13 +8,17 @@ namespace MapleBackEnd.Repositories
     /// MovieInfoリポジトリクラス
     /// </summary>
     public sealed class MovieInfoRepository(
-        AppDbContext dbContext
+        AppDbContext dbContext,
+        ILogger<MovieInfoRepository> logger
     ) : IMovieInfoRepository
     {
         /// <summary>
         /// DBコンテキスト
         /// </summary>
         private readonly AppDbContext _dbContext = dbContext;
+
+        // ロガー
+        private readonly ILogger<MovieInfoRepository> _logger = logger;
 
         /// <summary>
         /// 動画IDに一致する動画Entity返却

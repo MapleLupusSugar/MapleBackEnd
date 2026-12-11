@@ -14,11 +14,16 @@ builder.Services.AddScoped<IMovieDnsService, MovieDnsService>();
 // リポジトリクラスのDI登録
 builder.Services.AddScoped<IMovieInfoRepository, MovieInfoRepository>();
 
+//HTTPコンテキストアクセサ登録
+builder.Services.AddHttpContextAccessor();
+// レスポンスファクトリクラスのシングルトン登録
+builder.Services.AddSingleton<ResponseFactory>();
+
 // 例外ハンドラクラスのDI登録
 // こいつらはシングルトンとして登録される
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-// 標準のエラー処理基盤の登録
+// 標準のエラー処理基盤のDI登録
 builder.Services.AddProblemDetails();
 
 // DBコンテキストのDI登録

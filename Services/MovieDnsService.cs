@@ -8,12 +8,16 @@ namespace MapleBackEnd.Services
     /// </summary>
     public sealed class MovieDnsService(
         IMovieInfoRepository movieInfoRepository,
+        ILogger<MovieDnsService> logger,
         LinkGenerator linkGenerator) : IMovieDnsService
     {
         /// <summary>
         /// MovieInfoリポジトリ
         /// </summary>
         private readonly IMovieInfoRepository _movieInfoRepository = movieInfoRepository;
+
+        // ロガー
+        private readonly ILogger<MovieDnsService> _logger = logger;
 
         /// <summary>
         /// URLリンク生成用クラス
@@ -26,7 +30,7 @@ namespace MapleBackEnd.Services
         /// <returns></returns>
         public async Task<MovieDnsResponseData?> ResolveMovieInfoAsync(Guid movieId, CancellationToken cancelToken)
         {
-            //動画情報取得
+            //動画情報取得リポジトリ
             var movieInfo = await _movieInfoRepository.GetMovieFromId(movieId, cancelToken);
 
             //nullの場合は動画が存在しないとする
