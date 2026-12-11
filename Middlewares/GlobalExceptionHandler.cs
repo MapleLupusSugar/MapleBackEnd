@@ -1,7 +1,7 @@
 using MapleBackEnd.Models.Responses;
 using Microsoft.AspNetCore.Diagnostics;
 
-namespace MapleBackEnd.Handlers
+namespace MapleBackEnd.Middlewares
 {
     /// <summary>
     /// 例外処理に対する共通ハンドラクラス

@@ -1,4 +1,4 @@
-using MapleBackEnd.Handlers;
+using MapleBackEnd.Middlewares;
 using MapleBackEnd.Models;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Repositories;
@@ -43,8 +43,11 @@ builder.Services.AddControllers()
     {
         options.InvalidModelStateResponseFactory = context =>
         {
-            //DIコンテナからレスポンスファクトリを取り出す
+            //DIコンテナからレスポンスファクトリを取り出す ロガーも
             var factory = context.HttpContext.RequestServices.GetRequiredService<ResponseFactory>();
+            var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+
+            logger.LogWarning("モデル検証失敗。400 INVALID_REQUEST", context.ActionDescriptor.DisplayName);
 
             return new BadRequestObjectResult(factory.CreateError("INVALID_REQUEST", "リクエストパラメータが不正です。"));
         };
@@ -53,8 +56,17 @@ builder.Services.AddControllers()
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+// TraceIdを可視化
+builder.Logging.AddSimpleConsole(options =>
+{
+    options.IncludeScopes = true;
+});
+
 // アプリをビルド
 var app = builder.Build();
+
+// ミドルウェア使用
+app.UseMiddleware<RequestLoggingMiddleware>();
 
 // 例外ハンドラ有効化
 app.UseExceptionHandler();
