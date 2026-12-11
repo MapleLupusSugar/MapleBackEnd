@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Services;
-using System.Net;
 
 namespace MapleBackEnd.Controllers;
 
@@ -10,7 +9,7 @@ namespace MapleBackEnd.Controllers;
 /// MovieDNSAPIのコントローラクラス
 /// </summary>
 [ApiController]
-[Route("api/movie-dns")]
+[Route("api/movie-dns", Name = "MovieDns")]
 public sealed class MovieDnsController(
     IMovieDnsService movieDnsService) : ControllerBase
 {
