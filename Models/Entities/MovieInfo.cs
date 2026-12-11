@@ -3,20 +3,21 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MapleBackEnd.Models.Entities
 {
-    public record MovieInfo
+    public class MovieInfo
     {
         /// <summary>
         /// 動画ID　GUIDv4
         /// </summary>
         [Key]
+        [Column("ID")]
         public Guid Id {get; set;}
 
         /// <summary>
         /// 動画名
         /// </summary>
         [Required]
-        [MaxLength(256)]
-        [Column(TypeName = "NVARCHAR(256)")]
+        [MaxLength(255)]
+        [Column("NAME", TypeName = "NVARCHAR(256)")]
         public string Name {get; set;} = string.Empty;
 
         /// <summary>
@@ -24,7 +25,7 @@ namespace MapleBackEnd.Models.Entities
         /// </summary>
         [Required]
         [MaxLength(256)]
-        [Column(TypeName = "NVARCHAR(256)")]
+        [Column("AUTHOR", TypeName = "NVARCHAR(256)")]
         public string Author {get; set;} = string.Empty;
 
         /// <summary>
@@ -32,19 +33,21 @@ namespace MapleBackEnd.Models.Entities
         /// </summary>
         [Required]
         [MaxLength(2048)]
-        [Column(TypeName = "NVARCHAR(2048)")]
+        [Column("PATH", TypeName = "NVARCHAR(2048)")]
         public string Path {get; set;} = string.Empty;
 
         /// <summary>
         /// レコード作成日時
         /// </summary>
         [Required]
+        [Column("CREATE_DATETIME")]
         public DateTimeOffset CreateDateTime {get; set;}
 
         /// <summary>
         /// レコード更新日時
         /// </summary>
         [Required]
+        [Column("UPDATE_DATETIME")]
         public DateTimeOffset UpdateDateTime {get; set;}
     }
 }

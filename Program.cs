@@ -1,13 +1,25 @@
+using MapleBackEnd.Models;
 using MapleBackEnd.Repositories;
 using MapleBackEnd.Services;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // サービスクラスのDI登録
 builder.Services.AddScoped<IMovieDnsService, MovieDnsService>();
 
-//リポジトリクラスのDI登録
+// リポジトリクラスのDI登録
 builder.Services.AddScoped<IMovieInfoRepository, MovieInfoRepository>();
+
+// DBコンテキストのDI登録
+builder.Services.AddDbContext<AppDbContext>(options =>
+{
+   options.UseSqlServer(
+        builder.Configuration.GetConnectionString(
+            "接続文字列 ここは環境変数に置き換える")
+        ?? throw new InvalidOperationException("DB接続文字列が設定されていません。")
+   );
+});
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

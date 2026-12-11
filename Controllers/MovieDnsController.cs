@@ -11,7 +11,7 @@ namespace MapleBackEnd.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/movie-dns")]
-public class MovieDnsController(
+public sealed class MovieDnsController(
     IMovieDnsService movieDnsService) : ControllerBase
 {
     /// <summary>

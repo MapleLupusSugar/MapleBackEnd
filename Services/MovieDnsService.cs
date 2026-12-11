@@ -6,7 +6,7 @@ namespace MapleBackEnd.Services
     /// <summary>
     /// MovieDNSサービスクラス
     /// </summary>
-    public class MovieDnsService(
+    public sealed class MovieDnsService(
         IMovieInfoRepository movieInfoRepository,
         LinkGenerator linkGenerator) : IMovieDnsService
     {
