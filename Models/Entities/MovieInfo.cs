@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MapleBackEnd.Models.Entities
 {
+    [Table("MOVIE_INFO", Schema = "dbo")]
     public class MovieInfo
     {
         /// <summary>
@@ -17,7 +18,7 @@ namespace MapleBackEnd.Models.Entities
         /// </summary>
         [Required]
         [MaxLength(255)]
-        [Column("NAME", TypeName = "NVARCHAR(256)")]
+        [Column("NAME", TypeName = "NVARCHAR(255)")]
         public string Name {get; set;} = string.Empty;
 
         /// <summary>
@@ -25,7 +26,7 @@ namespace MapleBackEnd.Models.Entities
         /// </summary>
         [Required]
         [MaxLength(256)]
-        [Column("AUTHOR", TypeName = "NVARCHAR(256)")]
+        [Column("AUTHOR", TypeName = "NVARCHAR(255)")]
         public string Author {get; set;} = string.Empty;
 
         /// <summary>

@@ -6,7 +6,7 @@ namespace MapleBackEnd.Models
     //本機能用DBコンテキストクラス
     public class AppDbContext(
         DbContextOptions<AppDbContext> options
-    ) : DbContext
+    ) : DbContext(options)
     {
         /// <summary>
         /// 動画情報テーブル
