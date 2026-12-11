@@ -40,7 +40,7 @@ namespace MapleBackEnd.Services
             {
                 Name = movieInfo.Name,
                 Author = movieInfo.Author,
-                MovieUrl = _linkGenerator.GetPathByName("MovieStream", new { id = movieInfo.Id })
+                MovieUrl = _linkGenerator.GetPathByName("GetMovieStream", new { id = movieInfo.Id })
                             //リンクが作れなかった場合は例外
                             ?? throw new InvalidOperationException("動画配信先URLの生成に失敗しました。")
             };

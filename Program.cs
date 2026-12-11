@@ -16,7 +16,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 {
    options.UseSqlServer(
         builder.Configuration.GetConnectionString(
-            "接続文字列 ここは環境変数に置き換える")
+            "MapleBackEndConnection")
         ?? throw new InvalidOperationException("DB接続文字列が設定されていません。")
    );
 });

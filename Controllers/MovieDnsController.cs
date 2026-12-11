@@ -9,7 +9,7 @@ namespace MapleBackEnd.Controllers;
 /// MovieDNSAPIのコントローラクラス
 /// </summary>
 [ApiController]
-[Route("api/movie-dns", Name = "MovieDns")]
+[Route("api/movie-dns")]
 public sealed class MovieDnsController(
     IMovieDnsService movieDnsService) : ControllerBase
 {
@@ -21,7 +21,7 @@ public sealed class MovieDnsController(
     /// <summary>
     /// GET IDから動画情報を返す
     /// </summary>
-    [HttpGet("{id}")]
+    [HttpGet("{id}", Name = "GetStreamUrl")]
     public async Task<IActionResult> Resolve([FromRoute] MovieDnsRequest request, CancellationToken cancelToken)
     {
         try

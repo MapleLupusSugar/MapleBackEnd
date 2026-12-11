@@ -6,10 +6,10 @@ namespace MapleBackEnd.Controllers
     /// MovieStreamAPIのコントローラクラス
     /// </summary>
     [ApiController]
-    [Route("api/stream", Name = "MovieStream")]
+    [Route("api/stream")]
     public sealed class MovieStreamController : ControllerBase
     {
-        [HttpGet("{id}")]
+        [HttpGet("{id}", Name = "GetMovieStream")]
         public IActionResult Foobar()
         {
             return Ok();
