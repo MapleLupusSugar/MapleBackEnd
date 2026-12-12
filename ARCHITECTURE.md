@@ -1,6 +1,6 @@
 # MapleBackEnd システム構成
 
-対象は `feature/v1.2.0/movieDNS` の [8b9d259](https://github.com/MapleLupusSugar/MapleBackEnd/tree/8b9d2597f378a2b220160ef7318a39bfb74db958)。2026年12月12日時点のソースコードと設定ファイルに基づく。以下の応答例は説明用。
+対象は `infrastructure/v1.2.0/logging` の [20a7297](https://github.com/MapleLupusSugar/MapleBackEnd/tree/20a7297024f3818871c9482dc2fc11747107d128)。2026年12月12日時点のソースコードと設定ファイルに基づく。以下の応答例は説明用。
 
 MapleBackEnd は ASP.NET Core 10 で動作する動画情報 API である。動画 ID を受け取り、SQL Server から動画名と投稿者名を取得し、配信先の相対 URL を生成する。**動画情報の取得まで実装済み。配信先は現在、本文のない HTTP 200 を返す。**
 
@@ -54,7 +54,7 @@ Host: 127.0.0.1:5100
 
 ```json
 {
-  "traceId": "example-request-01",
+  "requestId": "example-request-01",
   "timeStamp": "2026-12-12T00:00:00+00:00",
   "data": {
     "name": "サンプル動画",
@@ -77,14 +77,14 @@ Host: 127.0.0.1:5100
 
 ```json
 {
-  "traceId": "example-request-02",
+  "requestId": "example-request-02",
   "timeStamp": "2026-12-12T00:01:00+00:00",
   "errorCode": "MOVIE_NOT_FOUND",
   "errorMessage": "動画が見つかりません。"
 }
 ```
 
-[BaseResponse](Models/Responses/BaseResponse.cs) の共通項目は、HTTP リクエストを識別する `traceId` と応答オブジェクト生成時の UTC 日時 `timeStamp`。成功時は `data`、失敗時は `errorCode` と `errorMessage` を加える。
+[BaseResponse](Models/Responses/BaseResponse.cs) の共通項目は、HTTP リクエストを識別する `requestId` と応答オブジェクト生成時の UTC 日時 `timeStamp`。成功時は `data`、失敗時は `errorCode` と `errorMessage` を加える。
 
 ## 3. 依存関係とデータ管理
 
@@ -95,8 +95,8 @@ Host: 127.0.0.1:5100
 | `IMovieDnsService` | `MovieDnsService` | Scoped（リクエスト単位） |
 | `IMovieInfoRepository` | `MovieInfoRepository` | Scoped |
 | `AppDbContext` | EF Core 10 SQL Server プロバイダー | Scoped |
-| `ResponseFactory` | `IHttpContextAccessor` から現在の TraceIdentifier を取得 | Singleton（アプリ全体で共有） |
-| `IExceptionHandler` | [GlobalExceptionHandler](Middlewares/GlobalExceptionHandler.cs) | Singleton |
+| `ResponseFactory` | `IHttpContextAccessor` から`HttpContext.TraceIdentifier` を取得し、応答の `RequestId` に設定 | Singleton（アプリ全体で共有） |
+| `IExceptionHandler` | [GlobalExceptionHandler](Handlers/GlobalExceptionHandler.cs) | Singleton |
 
 [AppDbContext.MovieInfos](Models/AppDbContext.cs) は [MovieInfo](Models/Entities/MovieInfo.cs) を通して `dbo.MOVIE_INFO` に対応する。1行で動画1件を管理する。
 
@@ -124,15 +124,46 @@ Host: 127.0.0.1:5100
 
 ## 5. ログと障害調査
 
-[RequestLoggingMiddleware](Middlewares/RequestLoggingMiddleware.cs) はリクエストごとに `TraceId` をログスコープに設定する。例外処理ミドルウェアの外側で計測するため、共通ハンドラが 500 を返した場合も終了時に HTTP ステータスと経過時間を記録できる。
+### リクエストを追跡する
 
-| レベル | 記録内容 |
+1. 成功・エラー応答の JSON にある `requestId` の値でログを検索する。[ResponseFactory](Models/Responses/ResponseFactory.cs) は `HttpContext.TraceIdentifier` を応答の `RequestId` に設定する。ログの `RequestId` は ASP.NET Core のリクエストスコープから取り込む。
+2. 同じリクエストの開始（1001）で HTTP メソッドとパス、終了（1002）で `StatusCode` と `ElapsedMs` を確認する。[RequestLoggingMiddleware](Middlewares/RequestLoggingMiddleware.cs) が例外処理の外側で計測するため、共通ハンドラが返した 500 も終了ログに含まれる。クライアント切断によるキャンセルを捕捉した場合は 1004 を記録して再送出する。
+3. 詳細を調べる場合は、下表の `EventId` で処理箇所を特定する。動画情報の取得と配信先へのアクセスには別々の `RequestId` が付く。
+
+### Serilog の出力設定
+
+[Program.cs](Program.cs) で標準のログプロバイダーをクリアし、Serilog を登録する。各層は `ILogger<T>` に出力し、Serilog が `Enrich.FromLogContext()` でスコープの情報を取り込む。
+
+| 出力先 | 記録項目 |
 |---|---|
-| Information | HTTP メソッド・パス、終了時の StatusCode・ElapsedMs、リクエスト中断、コントローラとサービスの開始・終了 |
-| Warning | モデル検証失敗、空の動画 ID、動画情報なし |
-| Error | 配信先 URL の生成失敗、共通ハンドラが受け取った例外 |
-| Debug | リポジトリの検索開始、検索完了時の MovieId と Found |
+| コンソール | 日時（ミリ秒まで）、レベル、RequestId、EventId、メッセージ、例外 |
+| ファイル | 上記に加えて出力元のカテゴリ（SourceContext） |
 
-調査時は応答の `traceId` から対象リクエストを特定し、終了ログの `StatusCode` と `ElapsedMs`、各層の `MovieId` を照合する。クライアント切断に伴うキャンセルをミドルウェアが捕捉した場合は中断を記録して再送出する。
+ファイルの設定パスは `Logs/MapleBackEnd-.log`。日付ごとに切り替え、同日でも 100 MiB に達すると次のファイルに切り替える。保持上限は **合計30ファイル**。1日に複数ファイルを出力すると、保存期間は30日より短くなる。
 
-既定のログレベルは両環境とも Information、`Microsoft.AspNetCore` は Warning。リポジトリの検索ログを確認する場合は `Logging:LogLevel:MapleBackEnd.Repositories` に `Debug` を指定する。
+| カテゴリ | [基本設定](appsettings.json) | [Development 適用時](appsettings.Development.json) |
+|---|---|---|
+| 既定 | Warning | Warning |
+| `MapleBackEnd` | Information | Debug |
+| `Microsoft.Hosting.Lifetime` | Information | Information |
+
+最低レベルは `Serilog:MinimumLevel` で決まる。通常の設定で HTTP の開始・終了を追跡でき、Development では各層の Debug イベントも確認できる。モデル検証失敗の 1003 は `ILogger<Program>` から Information で出力するため、グローバル名前空間の `Program` には既定の Warning が適用され、両環境で出力対象外となる。
+
+### イベント一覧
+
+[LogConstant.cs](Constants/LogConstant.cs) は `LoggerMessage` 属性を使い、イベント番号・レベル・メッセージを定義する。番号は処理の種類を表す。
+
+| EventId | レベル | 記録する処理 |
+|---|---|---|
+| 1001 / 1002 | Information | HTTP リクエスト開始 / 終了 |
+| 1003 / 1004 | Information | モデル検証失敗 / リクエスト中断 |
+| 2001 / 2002 / 2003 | Debug | コントローラ開始 / 空の GUID / ID 検証成功 |
+| 2004 / 2005 | Debug | 該当動画なし（404） / 成功応答の生成完了 |
+| 3001 / 3002 | Debug | サービス開始 / 配信先 URL 生成開始 |
+| 3003 | Error | 配信先 URL の生成に失敗し、例外を送出 |
+| 3004 | Debug | サービスが成功応答用のデータを生成し、返却する直前 |
+| 4001 / 4002 | Debug | DB 検索開始 / 完了。完了時の `Found` で動画の有無を確認 |
+
+**調査時の注意**　現行の 3004 は正常経路で呼ばれるが、メッセージには 3003 と同じ「配信先URL生成失敗」と表示される。URL 生成失敗は 3003（Error）で判別する。たとえば 4002 で `Found` が偽の場合は、2004 を経て 1002 に 404 が記録される。
+
+[GlobalExceptionHandler](Handlers/GlobalExceptionHandler.cs) は例外を Error で記録し、`SERVER_ERROR` を返す。動画配信の仮実装と共通例外ハンドラは直接 `ILogger` を呼び出している。配信の開始・終了メッセージ内にある `TraceId` も、値は同じ `HttpContext.TraceIdentifier` である。
