@@ -3,6 +3,7 @@ using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Services;
 using MapleBackEnd.Constants;
+using static MapleBackEnd.Constants.ConstantValues;
 
 namespace MapleBackEnd.Controllers;
 
@@ -10,7 +11,7 @@ namespace MapleBackEnd.Controllers;
 /// MovieDNSAPIのコントローラクラス
 /// </summary>
 [ApiController]
-[Route("api/movie-dns")]
+[Route(ConstantValues.API_ROUTE + ConstantValues.API_MOVIE_DNS_ENDPOINT)]
 public sealed class MovieDnsController(
     IMovieDnsService movieDnsService,
     ResponseFactory responseFactory,
@@ -30,7 +31,7 @@ public sealed class MovieDnsController(
     /// <summary>
     /// GET IDから動画情報を返す
     /// </summary>
-    [HttpGet(Name = "GetStreamUrl")]
+    [HttpGet(Name = ActionName.GET_STREAM_URL)]
     public async Task<IActionResult> Resolve([FromQuery] MovieDnsRequest request, CancellationToken cancelToken)
     {
         //メソッド開始ログ

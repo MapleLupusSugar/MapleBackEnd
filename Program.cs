@@ -8,6 +8,7 @@ using MapleBackEnd.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
+using static MapleBackEnd.Constants.ConstantValues;
 
 // コンテナ構築準備
 var builder = WebApplication.CreateBuilder(args);
@@ -35,8 +36,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 {
    options.UseSqlServer(
         builder.Configuration.GetConnectionString(
-            "MapleBackEndConnection")
-        ?? throw new InvalidOperationException("DB接続文字列が設定されていません。")
+            ENV_CONNECT_STRING)
+        ?? throw new InvalidOperationException(ExceptionMessage.NO_CONNECTION_STRING)
    );
 });
 

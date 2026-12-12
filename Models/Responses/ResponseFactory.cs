@@ -1,4 +1,5 @@
 using MapleBackEnd.Constants;
+using static MapleBackEnd.Constants.ConstantValues;
 
 namespace MapleBackEnd.Models.Responses
 {
@@ -20,7 +21,7 @@ namespace MapleBackEnd.Models.Responses
         private string GetRequestId()
         {
             return _httpContextAccessor.HttpContext?.TraceIdentifier
-                ?? throw new InvalidOperationException("HttpContextを取得できませんでした。");
+                ?? throw new InvalidOperationException(ExceptionMessage.HTTP_CONTEXT_NONE);
         }
 
         /// <summary>

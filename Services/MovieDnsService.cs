@@ -1,6 +1,7 @@
 using MapleBackEnd.Constants;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Repositories;
+using static MapleBackEnd.Constants.ConstantValues;
 
 namespace MapleBackEnd.Services
 {
@@ -43,11 +44,11 @@ namespace MapleBackEnd.Services
             }
 
             _logger.ServiceResolveMakeUrl(movieId);
-            var movieUrl = _linkGenerator.GetPathByName("GetMovieStream", new { id = movieInfo.Id });
+            var movieUrl = _linkGenerator.GetPathByName(ActionName.GET_MOVIE_STREAM, new { id = movieInfo.Id });
             if (movieUrl is null)
             {
                 _logger.ServiceResolveUrlFail();
-                throw new InvalidOperationException("動画配信先URLの生成に失敗しました。");
+                throw new InvalidOperationException(ExceptionMessage.CANT_MAKE_MOVIE_URL);
             }
 
             //Entity->ResponseDataへ変換
