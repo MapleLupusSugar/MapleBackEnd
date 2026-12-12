@@ -40,6 +40,8 @@ namespace MapleBackEnd.Services
             //nullの場合は動画が存在しないとする
             if (movieInfo is null)
             {
+                _logger.ServiceResolveNoMovie(movieId);
+                _logger.ServiceResolveFinished();
                 return null;
             }
 
@@ -47,7 +49,6 @@ namespace MapleBackEnd.Services
             var movieUrl = _linkGenerator.GetPathByName(RouteName.GET_MOVIE_STREAM, new { id = movieInfo.Id });
             if (movieUrl is null)
             {
-                _logger.ServiceResolveUrlFail(movieInfo.Id);
                 throw new InvalidOperationException(ExceptionMessage.CANT_MAKE_MOVIE_URL);
             }
 

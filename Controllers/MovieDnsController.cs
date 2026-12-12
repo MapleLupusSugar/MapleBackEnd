@@ -43,7 +43,9 @@ public sealed class MovieDnsController(
             if (request.Id == Guid.Empty)
             {
                 _logger.ControllerResolveEmptyId();
-                return BadRequest(_responseFactory.CreateError(Errors.InvalidMovieId));
+                var errorResponse = BadRequest(_responseFactory.CreateError(Errors.InvalidMovieId));
+                _logger.ControllerResolveFinished();
+                return errorResponse;
             }
 
             _logger.ControllerResolveValidId();
@@ -55,7 +57,9 @@ public sealed class MovieDnsController(
             if (responseData is null)
             {
                 _logger.ControllerResolveNoMovie();
-                return NotFound(_responseFactory.CreateError(Errors.MovieNotFound));
+                var errorResponse = NotFound(_responseFactory.CreateError(Errors.MovieNotFound));
+                _logger.ControllerResolveFinished();
+                return errorResponse;
             }
 
             //C4.レスポンス生成

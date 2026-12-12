@@ -11,10 +11,15 @@ namespace MapleBackEnd.Controllers
     [Route(API_ROUTE + API_MOVIE_STREAM_ENDPOINT)]
     public sealed class MovieStreamController(ILogger<MovieStreamController> logger) : ControllerBase
     {
+        private readonly ILogger<MovieStreamController> _logger = logger;
+
         [HttpGet(Name = RouteName.GET_MOVIE_STREAM)]
         public IActionResult Foobar()
         {
-            return Ok();
+            _logger.ControllerStreamStarted();
+            var response = Ok();
+            _logger.ControllerStreamFinished();
+            return response;
         }
     }
 }

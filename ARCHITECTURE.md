@@ -1,6 +1,6 @@
 # MapleBackEnd システム構成
 
-対象は `infrastructure/v1.2.0/logging` の [20a7297](https://github.com/MapleLupusSugar/MapleBackEnd/tree/20a7297024f3818871c9482dc2fc11747107d128)。2026年12月12日時点のソースコードと設定ファイルに基づく。以下の応答例は説明用。
+対象は `infrastructure/v1.2.0/logging`。2026年12月12日時点のソースコードと設定ファイルに基づく。以下の応答例は説明用。
 
 MapleBackEnd は ASP.NET Core 10 で動作する動画情報 API である。動画 ID を受け取り、SQL Server から動画名と投稿者名を取得し、配信先の相対 URL を生成する。**動画情報の取得まで実装済み。配信先は現在、本文のない HTTP 200 を返す。**
 
@@ -122,6 +122,11 @@ Host: 127.0.0.1:5100
 
 両設定とも待ち受け先はループバック。外部公開経路や本番 DB の配置はリポジトリの設定からは確定できない。
 
+### 定数とエラー応答の管理
+
+- [ConstantValues.cs](Constants/ConstantValues.cs) に API のパス、ルート名、接続文字列のキー、検証ログのカテゴリ、内部例外のメッセージを集約する。配信先の生成と配信アクションは同じ `RouteName.GET_MOVIE_STREAM` を参照する。
+- [Errors.cs](Constants/Errors.cs) は公開用のコードと文言を [ErrorDefinition](Constants/ErrorDefinition.cs) の組で定義する。呼び出し側が HTTP ステータスを決め、`ResponseFactory.CreateError` が定義とリクエスト情報から本文を作る。
+
 ## 5. ログと障害調査
 
 ### リクエストを追跡する
@@ -147,23 +152,41 @@ Host: 127.0.0.1:5100
 | `MapleBackEnd` | Information | Debug |
 | `Microsoft.Hosting.Lifetime` | Information | Information |
 
-最低レベルは `Serilog:MinimumLevel` で決まる。通常の設定で HTTP の開始・終了を追跡でき、Development では各層の Debug イベントも確認できる。モデル検証失敗の 1003 は `ILogger<Program>` から Information で出力するため、グローバル名前空間の `Program` には既定の Warning が適用され、両環境で出力対象外となる。
+最低レベルは `Serilog:MinimumLevel` で決まる。モデル検証には `MapleBackEnd.Validation` カテゴリを使うため、1003 は Development の Debug 設定で確認できる。
+
+### ログを追加するときのルール
+
+[LogConstant.cs](Constants/LogConstant.cs) の `LoggerMessage` に EventId、レベル、メッセージテンプレートを定義し、各層から拡張メソッドを呼ぶ。動画 ID などの値は構造化ログの引数で渡す。
+
+| レベル | 出力する箇所 |
+|---|---|
+| Debug | Controller・Service・Repository の開始、内部経過、分岐結果、早期リターンを含む終了。想定内の入力不正や該当データなしも含む |
+| Information | HTTP リクエストの開始・終了、クライアント切断による中断 |
+| Warning | 異常を検出しても代替処理などで続行できる場合 |
+| Error | 処理を継続できない例外を最終的に処理する箇所。例外オブジェクトを渡す |
+
+例外を上位に委ねる箇所ではそのまま送出し、[GlobalExceptionHandler](Handlers/GlobalExceptionHandler.cs) で例外詳細を一度記録する。各層でログ専用の `catch` や `try-finally`、終了結果を保持する `outcome` は設けない。例外が発生した経路では、その層の完了イベントは出ない。例外を捕捉して処理を完結する場合は、その場で必要な情報を記録する。
 
 ### イベント一覧
 
-[LogConstant.cs](Constants/LogConstant.cs) は `LoggerMessage` 属性を使い、イベント番号・レベル・メッセージを定義する。番号は処理の種類を表す。
-
 | EventId | レベル | 記録する処理 |
 |---|---|---|
-| 1001 / 1002 | Information | HTTP リクエスト開始 / 終了 |
-| 1003 / 1004 | Information | モデル検証失敗 / リクエスト中断 |
-| 2001 / 2002 / 2003 | Debug | コントローラ開始 / 空の GUID / ID 検証成功 |
-| 2004 / 2005 | Debug | 該当動画なし（404） / 成功応答の生成完了 |
+| 1001 / 1002 / 1004 | Information | HTTP 開始 / 終了（ステータス・所要時間） / 中断 |
+| 1003 | Debug | MVC モデル検証失敗。アクション実行前に 400 を返す |
+| 2001 / 2002 / 2003 | Debug | 動画情報取得アクション開始 / 空の GUID / ID 検証成功 |
+| 2004 / 2005 | Debug | 該当動画なし / アクション終了（200・400・404） |
+| 2006 / 2007 | Debug | 動画配信アクションの開始 / 終了 |
 | 3001 / 3002 | Debug | サービス開始 / 配信先 URL 生成開始 |
-| 3003 | Error | 配信先 URL の生成に失敗し、例外を送出 |
-| 3004 | Debug | サービスが成功応答用のデータを生成し、返却する直前 |
+| 3004 / 3005 | Debug | サービス終了 / 動画なしの判定 |
 | 4001 / 4002 | Debug | DB 検索開始 / 完了。完了時の `Found` で動画の有無を確認 |
+| 9001 | Error | 共通例外ハンドラでサーバーエラーと例外詳細を記録 |
 
-**調査時の注意**　現行の 3004 は正常経路で呼ばれるが、メッセージには 3003 と同じ「配信先URL生成失敗」と表示される。URL 生成失敗は 3003（Error）で判別する。たとえば 4002 で `Found` が偽の場合は、2004 を経て 1002 に 404 が記録される。
+旧 3003 は欠番。配信先 URL の生成失敗は 9001 の例外メッセージで判別する。
 
-[GlobalExceptionHandler](Handlers/GlobalExceptionHandler.cs) は例外を Error で記録し、`SERVER_ERROR` を返す。動画配信の仮実装と共通例外ハンドラは直接 `ILogger` を呼び出している。配信の開始・終了メッセージ内にある `TraceId` も、値は同じ `HttpContext.TraceIdentifier` である。
+### 調査例
+
+同じ `RequestId` で絞り込んだ場合の、アプリケーション側の主なイベントを示す。内部処理の追跡には Debug が必要になる。
+
+- **動画なし**　4002（Found が偽）→ 3005 → 3004 → 2004 → 2005 → 1002（404）。
+- **URL 生成失敗**　3002 → 9001 → 1002（500）。9001 の例外とスタックトレースを確認する。
+- **入力不正**　GUID 変換失敗は 1003 → 1002（400）。空の GUID は 2001 → 2002 → 2005 → 1002（400）。

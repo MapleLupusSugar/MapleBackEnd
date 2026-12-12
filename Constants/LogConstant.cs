@@ -136,6 +136,18 @@ public static partial class LogConstant
         this ILogger logger
     );
 
+    [LoggerMessage(
+        EventId = 2006,
+        Level = LogLevel.Debug,
+        Message = "動画配信API Controller-Foobar開始")]
+    public static partial void ControllerStreamStarted(this ILogger logger);
+
+    [LoggerMessage(
+        EventId = 2007,
+        Level = LogLevel.Debug,
+        Message = "動画配信API Controller-Foobar完了")]
+    public static partial void ControllerStreamFinished(this ILogger logger);
+
     #endregion
 
     #region Service関連
@@ -166,17 +178,7 @@ public static partial class LogConstant
         Guid movieId
     );
 
-    /// <summary>
-    /// 動画情報取得API Service-ResolveMovieInfoAsync 配信先URL生成失敗
-    /// </summary>
-    [LoggerMessage(
-        EventId = 3003,
-        Level = LogLevel.Error,
-        Message = "動画情報取得API Service-ResolveMovieInfoAsync 配信先URL生成失敗 Id:{MovieId}")]
-    public static partial void ServiceResolveUrlFail(
-        this ILogger logger,
-        Guid movieId
-    );
+    // 3003 は欠番。例外詳細は共通ハンドラの 9001 に集約する。
 
     /// <summary>
     /// 動画情報取得API Service-ResolveMovieInfoAsync 完了
@@ -188,6 +190,12 @@ public static partial class LogConstant
     public static partial void ServiceResolveFinished(
         this ILogger logger
     );
+
+    [LoggerMessage(
+        EventId = 3005,
+        Level = LogLevel.Debug,
+        Message = "動画情報取得API Service-ResolveMovieInfoAsync 動画なし MovieId:{MovieId}")]
+    public static partial void ServiceResolveNoMovie(this ILogger logger, Guid movieId);
 
     #endregion
 
