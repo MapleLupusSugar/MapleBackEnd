@@ -47,7 +47,8 @@ builder.Services.AddControllers()
             var factory = context.HttpContext.RequestServices.GetRequiredService<ResponseFactory>();
             var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
 
-            logger.LogWarning("モデル検証失敗。400 INVALID_REQUEST", context.ActionDescriptor.DisplayName);
+            logger.LogWarning("モデル検証失敗。400 INVALID_REQUEST Action:{Action}",
+                context.ActionDescriptor.DisplayName);
 
             return new BadRequestObjectResult(factory.CreateError("INVALID_REQUEST", "リクエストパラメータが不正です。"));
         };
