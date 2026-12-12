@@ -27,7 +27,7 @@ namespace MapleBackEnd.Handlers
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
             //ログ出力
-            _logger.LogError(exception, "サーバ内部エラー TraceId:{TraceId}", httpContext.TraceIdentifier);
+            _logger.LogError(exception, "サーバ内部エラー ");
 
             //レスポンス生成
             var errResponse = _responseFactory.CreateError("SERVER_ERROR", "サーバ内部でエラーが発生しました。");

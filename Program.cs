@@ -1,3 +1,4 @@
+using MapleBackEnd.Constants;
 using MapleBackEnd.Handlers;
 using MapleBackEnd.Middlewares;
 using MapleBackEnd.Models;
@@ -6,6 +7,7 @@ using MapleBackEnd.Repositories;
 using MapleBackEnd.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Serilog;
 
 // コンテナ構築準備
 var builder = WebApplication.CreateBuilder(args);
@@ -48,8 +50,7 @@ builder.Services.AddControllers()
             var factory = context.HttpContext.RequestServices.GetRequiredService<ResponseFactory>();
             var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
 
-            logger.LogWarning("モデル検証失敗。400 INVALID_REQUEST Action:{Action}",
-                context.ActionDescriptor.DisplayName);
+            logger.RequestInvalid(context.ActionDescriptor.DisplayName);
 
             return new BadRequestObjectResult(factory.CreateError("INVALID_REQUEST", "リクエストパラメータが不正です。"));
         };
@@ -58,14 +59,16 @@ builder.Services.AddControllers()
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-// ログの形式を整える
-builder.Logging.AddSimpleConsole(options =>
+// 標準ログプロバイダーの解除
+builder.Logging.ClearProviders();
+
+// Serilogの登録
+builder.Services.AddSerilog((services, configuration) =>
 {
-    options.IncludeScopes = true; //TraceId表示
-    options.SingleLine = true; //一行表示
-    options.TimestampFormat = "yyyy-MM-dd HH:mm:ss.fff"; //タイムスタンプのフォーマット
-    options.UseUtcTimestamp = false; //サーバのローカル時刻を使う
-    options.ColorBehavior = Microsoft.Extensions.Logging.Console.LoggerColorBehavior.Enabled;
+    configuration
+        .ReadFrom.Configuration(builder.Configuration)
+        .ReadFrom.Services(services)
+        .Enrich.FromLogContext();
 });
 
 // アプリをビルド

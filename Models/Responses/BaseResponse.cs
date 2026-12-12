@@ -8,7 +8,7 @@ public abstract record BaseResponse
     /// <summary>
     /// ログとの紐づけ用ID
     /// </summary>
-    public required string TraceId {get; init;}
+    public required string RequestId {get; init;}
 
     /// <summary>
     /// レスポンスのタイムスタンプ

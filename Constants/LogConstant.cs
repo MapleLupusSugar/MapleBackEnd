@@ -52,6 +52,29 @@ public static partial class LogConstant
         long elapsedMs
     );
 
+    /// <summary>
+    /// リクエストが悪いよ
+    /// </summary>
+    [LoggerMessage(
+        EventId = 1003,
+        Level = LogLevel.Information,
+        Message = "リクエスト不良 Action:{Action}")]
+    public static partial void RequestInvalid(
+        this ILogger logger,
+        string? action
+    );
+
+    /// <summary>
+    /// リクエストが悪いよ
+    /// </summary>
+    [LoggerMessage(
+        EventId = 1004,
+        Level = LogLevel.Information,
+        Message = "リクエスト中断")]
+    public static partial void RequestStop(
+        this ILogger logger
+    );
+
     #endregion
 
     #region Controller関連

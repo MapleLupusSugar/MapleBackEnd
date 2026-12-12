@@ -13,9 +13,9 @@ namespace MapleBackEnd.Models.Responses
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
         /// <summary>
-        /// トレースID取得
+        ///リクエストID取得
         /// </summary>
-        private string GetTraceId()
+        private string GetRequestId()
         {
             return _httpContextAccessor.HttpContext?.TraceIdentifier
                 ?? throw new InvalidOperationException("HttpContextを取得できませんでした。");
@@ -31,7 +31,7 @@ namespace MapleBackEnd.Models.Responses
         {
             return new SuccessResponse<T>()
             {
-                TraceId = GetTraceId(),
+                RequestId = GetRequestId(),
                 Data = data
             };
         }
@@ -46,7 +46,7 @@ namespace MapleBackEnd.Models.Responses
         {
             return new ErrorResponse()
             {
-                TraceId = GetTraceId(),
+                RequestId = GetRequestId(),
                 ErrorCode = errorCode,
                 ErrorMessage = errorMessage
             };
