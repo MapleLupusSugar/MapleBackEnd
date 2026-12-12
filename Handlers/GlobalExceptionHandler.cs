@@ -28,7 +28,7 @@ namespace MapleBackEnd.Handlers
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
             //ログ出力
-            _logger.InternalServerError();
+            _logger.InternalServerError(exception);
 
             //レスポンス生成
             var errResponse = _responseFactory.CreateError(Errors.InternalServerError);

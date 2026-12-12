@@ -44,10 +44,10 @@ namespace MapleBackEnd.Services
             }
 
             _logger.ServiceResolveMakeUrl(movieId);
-            var movieUrl = _linkGenerator.GetPathByName(ActionName.GET_MOVIE_STREAM, new { id = movieInfo.Id });
+            var movieUrl = _linkGenerator.GetPathByName(RouteName.GET_MOVIE_STREAM, new { id = movieInfo.Id });
             if (movieUrl is null)
             {
-                _logger.ServiceResolveUrlFail();
+                _logger.ServiceResolveUrlFail(movieInfo.Id);
                 throw new InvalidOperationException(ExceptionMessage.CANT_MAKE_MOVIE_URL);
             }
 

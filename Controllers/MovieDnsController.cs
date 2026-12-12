@@ -31,7 +31,7 @@ public sealed class MovieDnsController(
     /// <summary>
     /// GET IDから動画情報を返す
     /// </summary>
-    [HttpGet(Name = ActionName.GET_STREAM_URL)]
+    [HttpGet(Name = RouteName.GET_STREAM_URL)]
     public async Task<IActionResult> Resolve([FromQuery] MovieDnsRequest request, CancellationToken cancelToken)
     {
         //メソッド開始ログ

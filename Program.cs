@@ -36,7 +36,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 {
    options.UseSqlServer(
         builder.Configuration.GetConnectionString(
-            ENV_CONNECT_STRING)
+            CONNECTION_STRING_NAME)
         ?? throw new InvalidOperationException(ExceptionMessage.NO_CONNECTION_STRING)
    );
 });
@@ -49,7 +49,7 @@ builder.Services.AddControllers()
         {
             //DIコンテナからレスポンスファクトリを取り出す ロガーも
             var factory = context.HttpContext.RequestServices.GetRequiredService<ResponseFactory>();
-            var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+            var logger = context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(PROGRAM_CS_LOGGER);
 
             logger.RequestInvalid(context.ActionDescriptor.DisplayName);
 

@@ -5,7 +5,9 @@ namespace MapleBackEnd.Constants;
 /// </summary>
 public static class ConstantValues
 {
-    public const string ENV_CONNECT_STRING = "MapleBackEndConnection";
+    public const string PROGRAM_CS_LOGGER = "MapleBackEnd.Validation";
+
+    public const string CONNECTION_STRING_NAME = "MapleBackEndConnection";
 
     public const string API_ROUTE = "api/";
 
@@ -13,7 +15,7 @@ public static class ConstantValues
 
     public const string API_MOVIE_STREAM_ENDPOINT = "stream";
 
-    public static class ActionName
+    public static class RouteName
     {
         public const string GET_STREAM_URL = "GetStreamUrl";
         public const string GET_MOVIE_STREAM = "GetMovieStream";

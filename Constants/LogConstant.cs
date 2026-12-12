@@ -57,7 +57,7 @@ public static partial class LogConstant
     /// </summary>
     [LoggerMessage(
         EventId = 1003,
-        Level = LogLevel.Information,
+        Level = LogLevel.Debug,
         Message = "リクエスト不良 Action:{Action}")]
     public static partial void RequestInvalid(
         this ILogger logger,
@@ -167,14 +167,15 @@ public static partial class LogConstant
     );
 
     /// <summary>
-    /// 動画情報取得API Service-ResolveMovieInfoAsync 配信先URL生成開始
+    /// 動画情報取得API Service-ResolveMovieInfoAsync 配信先URL生成失敗
     /// </summary>
     [LoggerMessage(
         EventId = 3003,
         Level = LogLevel.Error,
-        Message = "動画情報取得API Service-ResolveMovieInfoAsync 配信先URL生成失敗")]
+        Message = "動画情報取得API Service-ResolveMovieInfoAsync 配信先URL生成失敗 Id:{MovieId}")]
     public static partial void ServiceResolveUrlFail(
-        this ILogger logger
+        this ILogger logger,
+        Guid movieId
     );
 
     /// <summary>
@@ -218,9 +219,10 @@ public static partial class LogConstant
     [LoggerMessage(
         EventId = 9001,
         Level = LogLevel.Error,
-        Message = "え、エラーですね…")]
+        Message = "サーバーエラー")]
     public static partial void InternalServerError(
-        this ILogger logger
+        this ILogger logger,
+        Exception exception
     );
 
     #endregion
