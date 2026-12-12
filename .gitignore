@@ -31,6 +31,7 @@ bin/x64/
 obj/x64/
 
 .vscode/
+[Ll]ogs/
 
 [Dd]ebug/x86/
 [Dd]ebugPublic/x86/
