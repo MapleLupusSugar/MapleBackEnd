@@ -7,21 +7,29 @@ namespace MapleBackEnd.Models.Responses
     /// レスポンスFactoryクラス
     /// </summary>
     public sealed class ResponseFactory(
-        IHttpContextAccessor httpContextAccessor
+        IHttpContextAccessor httpContextAccessor,
+        ILogger<ResponseFactory> logger
     )
     {
         /// <summary>
         /// HTTPコンテキストアクセサ
         /// </summary>
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
+        private readonly ILogger<ResponseFactory> _logger = logger;
 
         /// <summary>
         ///リクエストID取得
         /// </summary>
         private string GetRequestId()
         {
-            return _httpContextAccessor.HttpContext?.TraceIdentifier
-                ?? throw new InvalidOperationException(ExceptionMessage.HTTP_CONTEXT_NONE);
+            var requestId = _httpContextAccessor.HttpContext?.TraceIdentifier;
+            if (requestId is null)
+            {
+                _logger.RequestIdUnavailable();
+                throw new InvalidOperationException(ExceptionMessage.HTTP_CONTEXT_NONE);
+            }
+
+            return requestId;
         }
 
         /// <summary>

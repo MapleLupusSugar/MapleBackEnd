@@ -75,6 +75,18 @@ public static partial class LogConstant
         this ILogger logger
     );
 
+    [LoggerMessage(
+        EventId = 1005,
+        Level = LogLevel.Debug,
+        Message = "リクエスト中断の例外を再送出 ElapsedMs:{ElapsedMs}")]
+    public static partial void RequestCancellationRethrown(this ILogger logger, long elapsedMs);
+
+    [LoggerMessage(
+        EventId = 1006,
+        Level = LogLevel.Debug,
+        Message = "応答生成時にリクエストIDを取得できませんでした。")]
+    public static partial void RequestIdUnavailable(this ILogger logger);
+
     #endregion
 
     #region Controller関連
@@ -178,7 +190,11 @@ public static partial class LogConstant
         Guid movieId
     );
 
-    // 3003 は欠番。例外詳細は共通ハンドラの 9001 に集約する。
+    [LoggerMessage(
+        EventId = 3003,
+        Level = LogLevel.Debug,
+        Message = "動画配信先URL生成失敗 MovieId:{MovieId}")]
+    public static partial void ServiceResolveUrlFail(this ILogger logger, Guid movieId);
 
     /// <summary>
     /// 動画情報取得API Service-ResolveMovieInfoAsync 完了
@@ -219,6 +235,12 @@ public static partial class LogConstant
         Guid movieId,
         bool isFound
     );
+
+    [LoggerMessage(
+        EventId = 4003,
+        Level = LogLevel.Debug,
+        Message = "DB接続文字列が未設定です。設定名:{ConnectionName}")]
+    public static partial void ConnectionStringMissing(this ILogger logger, string connectionName);
 
     #endregion
 

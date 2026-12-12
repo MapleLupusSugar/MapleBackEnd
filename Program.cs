@@ -32,13 +32,17 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
 // DBコンテキストのDI登録
-builder.Services.AddDbContext<AppDbContext>(options =>
+builder.Services.AddDbContext<AppDbContext>((services, options) =>
 {
-   options.UseSqlServer(
-        builder.Configuration.GetConnectionString(
-            CONNECTION_STRING_NAME)
-        ?? throw new InvalidOperationException(ExceptionMessage.NO_CONNECTION_STRING)
-   );
+    var connectionString = builder.Configuration.GetConnectionString(CONNECTION_STRING_NAME);
+    if (connectionString is null)
+    {
+        var logger = services.GetRequiredService<ILogger<AppDbContext>>();
+        logger.ConnectionStringMissing(CONNECTION_STRING_NAME);
+        throw new InvalidOperationException(ExceptionMessage.NO_CONNECTION_STRING);
+    }
+
+    options.UseSqlServer(connectionString);
 });
 
 //ここでModelStateの検証でリクエスト不正だった場合のレスポンス生成設定

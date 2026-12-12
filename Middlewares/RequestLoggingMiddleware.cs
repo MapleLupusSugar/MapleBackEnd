@@ -41,7 +41,7 @@ namespace MapleBackEnd.Middlewares
             catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
             {
                 _logger.RequestStop();
-
+                _logger.RequestCancellationRethrown(stopwatch.ElapsedMilliseconds);
                 throw;
             }
         }
