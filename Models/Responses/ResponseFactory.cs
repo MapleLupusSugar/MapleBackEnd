@@ -1,3 +1,5 @@
+using MapleBackEnd.Constants;
+
 namespace MapleBackEnd.Models.Responses
 {
     /// <summary>
@@ -39,16 +41,15 @@ namespace MapleBackEnd.Models.Responses
         /// <summary>
         /// エラーレスポンス作成
         /// </summary>
-        /// <param name="errorCode">エラーコード</param>
-        /// <param name="errorMessage">エラーメッセージ</param>
+        /// <param name="errorDefinition">エラー定義パターン</param>
         /// <returns></returns>
-        public ErrorResponse CreateError(string errorCode, string errorMessage)
+        public ErrorResponse CreateError(ErrorDefinition errorDefinition)
         {
             return new ErrorResponse()
             {
                 RequestId = GetRequestId(),
-                ErrorCode = errorCode,
-                ErrorMessage = errorMessage
+                ErrorCode = errorDefinition.Code,
+                ErrorMessage = errorDefinition.Message
             };
         }
     }

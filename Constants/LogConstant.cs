@@ -183,7 +183,7 @@ public static partial class LogConstant
     [LoggerMessage(
         EventId = 3004,
         Level = LogLevel.Debug,
-        Message = "動画情報取得API Service-ResolveMovieInfoAsync 配信先URL生成失敗")]
+        Message = "動画情報取得API Service-ResolveMovieInfoAsync 完了")]
     public static partial void ServiceResolveFinished(
         this ILogger logger
     );
@@ -209,6 +209,18 @@ public static partial class LogConstant
         this ILogger logger,
         Guid movieId,
         bool isFound
+    );
+
+    #endregion
+
+    #region 共通例外・システム障害関連
+
+    [LoggerMessage(
+        EventId = 9001,
+        Level = LogLevel.Error,
+        Message = "え、エラーですね…")]
+    public static partial void InternalServerError(
+        this ILogger logger
     );
 
     #endregion

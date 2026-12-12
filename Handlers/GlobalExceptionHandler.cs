@@ -1,3 +1,4 @@
+using MapleBackEnd.Constants;
 using MapleBackEnd.Models.Responses;
 using Microsoft.AspNetCore.Diagnostics;
 
@@ -27,10 +28,10 @@ namespace MapleBackEnd.Handlers
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
             //ログ出力
-            _logger.LogError(exception, "サーバ内部エラー ");
+            _logger.InternalServerError();
 
             //レスポンス生成
-            var errResponse = _responseFactory.CreateError("SERVER_ERROR", "サーバ内部でエラーが発生しました。");
+            var errResponse = _responseFactory.CreateError(Errors.InternalServerError);
             
             //ステータスコード設定
             httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;

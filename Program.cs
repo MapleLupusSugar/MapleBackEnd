@@ -52,7 +52,7 @@ builder.Services.AddControllers()
 
             logger.RequestInvalid(context.ActionDescriptor.DisplayName);
 
-            return new BadRequestObjectResult(factory.CreateError("INVALID_REQUEST", "リクエストパラメータが不正です。"));
+            return new BadRequestObjectResult(factory.CreateError(Errors.InvalidRequest));
         };
     });
 
