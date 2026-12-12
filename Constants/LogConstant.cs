@@ -70,16 +70,11 @@ public static partial class LogConstant
     [LoggerMessage(
         EventId = 1004,
         Level = LogLevel.Information,
-        Message = "リクエスト中断")]
+        Message = "リクエスト中断 ElapsedMs:{ElapsedMs}")]
     public static partial void RequestStop(
-        this ILogger logger
+        this ILogger logger,
+        long elapsedMs
     );
-
-    [LoggerMessage(
-        EventId = 1005,
-        Level = LogLevel.Debug,
-        Message = "リクエスト中断の例外を再送出 ElapsedMs:{ElapsedMs}")]
-    public static partial void RequestCancellationRethrown(this ILogger logger, long elapsedMs);
 
     [LoggerMessage(
         EventId = 1006,
