@@ -114,4 +114,79 @@ public static partial class LogConstant
     );
 
     #endregion
+
+    #region Service関連
+
+    /// <summary>
+    /// 動画情報取得API Service-ResolveMovieInfoAsync 開始
+    /// </summary>
+    /// <param name="movieId">動画ID</param>
+    [LoggerMessage(
+        EventId = 3001,
+        Level = LogLevel.Debug,
+        Message = "動画情報取得API Service-ResolveMovieInfoAsync 開始 Id:{MovieId}")]
+    public static partial void ServiceResolveStarted(
+        this ILogger logger,
+        Guid movieId
+    );
+
+    /// <summary>
+    /// 動画情報取得API Service-ResolveMovieInfoAsync 配信先URL生成開始
+    /// </summary>
+    /// <param name="movieId">動画ID</param>
+    [LoggerMessage(
+        EventId = 3002,
+        Level = LogLevel.Debug,
+        Message = "動画情報取得API Service-ResolveMovieInfoAsync 配信先URL生成開始 Id:{MovieId}")]
+    public static partial void ServiceResolveMakeUrl(
+        this ILogger logger,
+        Guid movieId
+    );
+
+    /// <summary>
+    /// 動画情報取得API Service-ResolveMovieInfoAsync 配信先URL生成開始
+    /// </summary>
+    [LoggerMessage(
+        EventId = 3003,
+        Level = LogLevel.Error,
+        Message = "動画情報取得API Service-ResolveMovieInfoAsync 配信先URL生成失敗")]
+    public static partial void ServiceResolveUrlFail(
+        this ILogger logger
+    );
+
+    /// <summary>
+    /// 動画情報取得API Service-ResolveMovieInfoAsync 完了
+    /// </summary>
+    [LoggerMessage(
+        EventId = 3004,
+        Level = LogLevel.Debug,
+        Message = "動画情報取得API Service-ResolveMovieInfoAsync 配信先URL生成失敗")]
+    public static partial void ServiceResolveFinished(
+        this ILogger logger
+    );
+
+    #endregion
+
+    #region Repository・DB関連
+
+    [LoggerMessage(
+        EventId = 4001,
+        Level = LogLevel.Debug,
+        Message = "動画情報取得API Repository-GetMovieFromId 開始 id:{MovieId}")]
+    public static partial void RepositoryGetMovieFromIdStarted(
+        this ILogger logger,
+        Guid movieId
+    );
+
+    [LoggerMessage(
+        EventId = 4002,
+        Level = LogLevel.Debug,
+        Message = "動画情報取得API Repository-GetMovieFromId 完了 MovieId:{MovieId} Found:{IsFound}")]
+    public static partial void RepositoryGetMovieFromIdFinished(
+        this ILogger logger,
+        Guid movieId,
+        bool isFound
+    );
+
+    #endregion
 }

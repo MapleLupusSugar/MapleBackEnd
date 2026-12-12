@@ -1,3 +1,4 @@
+using MapleBackEnd.Constants;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Repositories;
 
@@ -30,42 +31,36 @@ namespace MapleBackEnd.Services
         /// <returns></returns>
         public async Task<MovieDnsResponseData?> ResolveMovieInfoAsync(Guid movieId, CancellationToken cancelToken)
         {
-            try
+            _logger.ServiceResolveStarted(movieId);
+
+            //動画情報取得リポジトリからIdで動画情報取得
+            var movieInfo = await _movieInfoRepository.GetMovieFromId(movieId, cancelToken);
+
+            //nullの場合は動画が存在しないとする
+            if (movieInfo is null)
             {
-                //動画情報取得リポジトリからIdで動画情報取得
-                _logger.LogInformation("ResolveMovieInfoAsync 処理開始 MovieId:{MovieId}", movieId);
-                var movieInfo = await _movieInfoRepository.GetMovieFromId(movieId, cancelToken);
-
-                //nullの場合は動画が存在しないとする
-                if (movieInfo is null)
-                {
-                    return null;
-                }
-
-                _logger.LogInformation("動画取得成功。配信先URLを生成します。 MovieId:{MovieId}", movieId);
-                var movieUrl = _linkGenerator.GetPathByName("GetMovieStream", new { id = movieInfo.Id });
-                if (movieUrl is null)
-                {
-                    _logger.LogError("動画配信先URLの生成に失敗しました。MovieId:{MovieId}", movieId);
-                    throw new InvalidOperationException("動画配信先URLの生成に失敗しました。");
-                }
-
-                //Entity->ResponseDataへ変換
-                var responseData = new MovieDnsResponseData()
-                {
-                    Name = movieInfo.Name,
-                    Author = movieInfo.Author,
-                    MovieUrl = movieUrl
-                };
-
-                //返却
-
-                return responseData;
+                return null;
             }
-            finally
+
+            _logger.ServiceResolveMakeUrl(movieId);
+            var movieUrl = _linkGenerator.GetPathByName("GetMovieStream", new { id = movieInfo.Id });
+            if (movieUrl is null)
             {
-                _logger.LogInformation("ResolveMovieInfoAsync 処理終了 結果: MovieId:{MovieId}", movieId);
+                _logger.ServiceResolveUrlFail();
+                throw new InvalidOperationException("動画配信先URLの生成に失敗しました。");
             }
+
+            //Entity->ResponseDataへ変換
+            var responseData = new MovieDnsResponseData()
+            {
+                Name = movieInfo.Name,
+                Author = movieInfo.Author,
+                MovieUrl = movieUrl
+            };
+
+            //返却
+            _logger.ServiceResolveFinished();
+            return responseData;
         }
     }
 }

@@ -1,3 +1,4 @@
+using MapleBackEnd.Constants;
 using MapleBackEnd.Models;
 using MapleBackEnd.Models.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -25,7 +26,7 @@ namespace MapleBackEnd.Repositories
         /// </summary>
         public async Task<MovieInfo?> GetMovieFromId(Guid id, CancellationToken cancelToken)
         {
-            _logger.LogDebug("動画情報取得処理開始 MovieId:{MovieId}", id);
+            _logger.RepositoryGetMovieFromIdStarted(id);
 
             //テーブル取得 追跡無効でOK
             var table = _dbContext.MovieInfos.AsNoTracking();
@@ -33,7 +34,7 @@ namespace MapleBackEnd.Repositories
             //ID完全一致動画を取得　1件のみ
             var movieInfo = await table.FirstOrDefaultAsync(record => record.Id == id, cancellationToken: cancelToken);
 
-            _logger.LogDebug("動画情報取得処理完了 MovieId:{MovieId} Found:{Found}", id, movieInfo is not null);
+            _logger.RepositoryGetMovieFromIdFinished(id, movieInfo is not null);
             return movieInfo;
         }
     }

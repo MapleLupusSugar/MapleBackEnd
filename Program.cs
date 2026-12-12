@@ -58,10 +58,14 @@ builder.Services.AddControllers()
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-// TraceIdを可視化
+// ログの形式を整える
 builder.Logging.AddSimpleConsole(options =>
 {
-    options.IncludeScopes = true;
+    options.IncludeScopes = true; //TraceId表示
+    options.SingleLine = true; //一行表示
+    options.TimestampFormat = "yyyy-MM-dd HH:mm:ss.fff"; //タイムスタンプのフォーマット
+    options.UseUtcTimestamp = false; //サーバのローカル時刻を使う
+    options.ColorBehavior = Microsoft.Extensions.Logging.Console.LoggerColorBehavior.Enabled;
 });
 
 // アプリをビルド

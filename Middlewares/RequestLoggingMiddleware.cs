@@ -23,12 +23,9 @@ namespace MapleBackEnd.Middlewares
         /// <returns></returns>
         public async Task InvokeAsync(HttpContext context)
         {
-            // ログの共通情報を設定
+            // ログの共通情報TraceIDを設定
             using var scope = _logger.BeginScope(
-                new Dictionary<string, object>
-                {
-                    ["TraceId"] = context.TraceIdentifier
-                });
+               "TraceId:{TraceId}", context.TraceIdentifier);
 
             //時間計測開始
             var stopwatch = Stopwatch.StartNew();
