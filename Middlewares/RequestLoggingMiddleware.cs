@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using MapleBackEnd.Constants;
 
 namespace MapleBackEnd.Middlewares
 {
@@ -23,7 +24,7 @@ namespace MapleBackEnd.Middlewares
         public async Task InvokeAsync(HttpContext context)
         {
             // ログの共通情報を設定
-            using var scope = logger.BeginScope(
+            using var scope = _logger.BeginScope(
                 new Dictionary<string, object>
                 {
                     ["TraceId"] = context.TraceIdentifier
@@ -33,10 +34,8 @@ namespace MapleBackEnd.Middlewares
             var stopwatch = Stopwatch.StartNew();
 
             //開始ログ
-            _logger.LogInformation("リクエスト開始 Method:{Method} Path:{Path}",
-                                    context.Request.Method,
-                                    context.Request.Path);
-
+            _logger.RequestStarted(context.Request.Method, context.Request.Path);
+                                    
             try
             {
                 //実処理

@@ -32,7 +32,7 @@ namespace MapleBackEnd.Services
         {
             try
             {
-                //動画情報取得リポジトリ
+                //動画情報取得リポジトリからIdで動画情報取得
                 _logger.LogInformation("ResolveMovieInfoAsync 処理開始 MovieId:{MovieId}", movieId);
                 var movieInfo = await _movieInfoRepository.GetMovieFromId(movieId, cancelToken);
 
