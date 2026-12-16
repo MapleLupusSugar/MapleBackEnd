@@ -325,7 +325,7 @@ IS_UNDONEだけでは、Undo後に新規操作した場合の無効になったR
 
 ### 6.3 既存実装規則への準拠
 
-ARCHITECTURE.mdに従いController・Service・Repositoryの責務を分離する。APIパス・エラー定義・ログ定義は既存の定数管理方針に従う。Controller/Service/Repositoryの開始・内部経過・分岐・終了をDebug、HTTP開始・終了をInformation、続行可能な異常をWarning、明示的な例外送出・再送出の直前と共通例外ハンドラでの未処理例外の記録をErrorとする。具体的なクラス名・EventId・トランザクション実装は未定義。スナップショットや説明文全文を無条件にログ出力しない。
+ARCHITECTURE.mdに従いController・Service・Repositoryの責務を分離する。APIパス・エラー定義・ログ定義は既存の定数管理方針に従う。Controller/Service/Repositoryの開始・内部経過・分岐・終了をDebug、HTTP開始・終了をInformation、続行可能な異常をWarning、明示的な例外送出・再送出の直前と共通例外ハンドラでの未処理例外の記録をErrorとする。実装済みのRepositoryは6.4・6.5を参照。CharacterRepositoryとCharacterGroupRepositoryのEventIdは[ログ一覧](../architecture/ARCHITECTURE.md)の4012～4029を使用する。スナップショットや説明文全文を無条件にログ出力しない。
 
 ### 6.4 BattleRepositoryの実装方針
 
@@ -337,6 +337,28 @@ ARCHITECTURE.mdに従いController・Service・Repositoryの責務を分離す�
 - トランザクション未開始（4010）または更新件数が1件でない場合（4011）は、Errorログを出してInvalidOperationExceptionを送出する。呼び出し元がロールバックする。業務上の不存在、REVISION不一致、状態遷移条件は共通更新処理で事前に判定する。
 - 更新の直列化・revision一致検証は呼び出し元の責務であり、このRepository単独では競合制御を完結しない。
 - DIはScoped。ログEventIdは4004～4011。更新完了ログはSQL実行完了を示し、トランザクションのコミット完了ではない。
+
+### 6.5 CharacterRepository・CharacterGroupRepository
+
+[ICharacterRepository](../../Repositories/Interfaces/ICharacterRepository.cs) と [ICharacterGroupRepository](../../Repositories/Interfaces/ICharacterGroupRepository.cs) は Scoped で登録する。以下は末尾の共通引数 `CancellationToken cancelToken` を省略した表記。すべての DB 操作にこのトークンを渡す。取得は `AsNoTracking` を使用し、単件の該当なしは null、一覧の該当なしは空リストを返す。
+
+| Repository | メソッド | 戻り値 | 処理 |
+|---|---|---|---|
+| Character | `GetFromId(int id)` | `Task<Character?>` | ID で1件取得 |
+| Character | `GetFromGroupId(int groupId)` | `Task<List<Character>>` | グループ所属の全キャラクタを ID 昇順で取得 |
+| CharacterGroup | `GetFromId(int id)` | `Task<CharacterGroup?>` | ID で1件取得 |
+| CharacterGroup | `GetFromBattleId(int battleId)` | `Task<List<CharacterGroup>>` | 戦闘所属の全グループを ID 昇順で取得 |
+| CharacterGroup | `TransitStatus(int groupId)` | `Task` | STANDBY(0) → ACTIVE(1) → DONE(2) の1段階を単一 SQL で進める。対象なし・DONE は更新0件で例外 |
+| CharacterGroup | `SetStatuses(int battleId, Dictionary<int, CharacterGroupStatus> statuses)` | `Task` | Undo・Redo 用にグループ ID ごとの STATUS を復元 |
+| CharacterGroup | `ResetStatuses(int battleId)` | `Task` | ラウンド更新・一括初期化で全件を STANDBY に戻し、事前の所属件数と更新件数を照合 |
+
+更新は呼び出し元が開始した同一 AppDbContext の明示的なトランザクション内で、`ExecuteUpdateAsync` により STATUS のみを変更する。ID・BATTLE_ID・NAME を保ち、削除・再登録は行わない。他グループの状態確認、戦闘単位の直列化、競合判定、REVISION 加算は Service 側が担う。途中失敗・キャンセル時には呼び出し元が全体をロールバックする。
+
+**復元の手順**
+
+1. 辞書の値が定義済みで、ACTIVE が最大1件であることを検証する。キー集合を戦闘所属の全 ID と照合し、過不足・別戦闘の ID を更新前に拒否する。双方が空なら更新は0件で完了する。
+2. STANDBY、DONE、ACTIVE の順に、戦闘 ID と対象グループ ID の両方で絞り込んで更新する。旧 ACTIVE が別の状態に移った後に新 ACTIVE を設定するため、[UX_CHARACTER_GROUP_ACTING](../../DBQuery/CHARACTER_GROUP.sql) を更新途中も満たす。
+3. 同じ復元先の ID は最大1,000件ずつ更新し、各 SQL の対象件数と更新件数を照合する。トランザクション未開始・検証失敗・件数不一致では Error を記録して `InvalidOperationException` を送出する。
 
 ## 7. 確認項目（テスト設計への引継ぎ案）
 

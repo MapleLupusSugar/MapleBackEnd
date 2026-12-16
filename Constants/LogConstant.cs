@@ -350,6 +350,183 @@ public static partial class LogConstant
         int affectedRows
     );
 
+    [LoggerMessage(
+        EventId = 4012,
+        Level = LogLevel.Debug,
+        Message = "キャラクタ取得開始 CharacterId:{CharacterId}")]
+    public static partial void GetCharacterStarted(
+        this ILogger logger,
+        int characterId
+    );
+
+    [LoggerMessage(
+        EventId = 4013,
+        Level = LogLevel.Debug,
+        Message = "キャラクタ取得完了 CharacterId:{CharacterId} Found:{Found}")]
+    public static partial void GetCharacterFinished(
+        this ILogger logger,
+        int characterId,
+        bool found
+    );
+
+    [LoggerMessage(
+        EventId = 4014,
+        Level = LogLevel.Debug,
+        Message = "グループ所属キャラクタ一覧取得開始 GroupId:{GroupId}")]
+    public static partial void GetCharactersStarted(
+        this ILogger logger,
+        int groupId
+    );
+
+    [LoggerMessage(
+        EventId = 4015,
+        Level = LogLevel.Debug,
+        Message = "グループ所属キャラクタ一覧取得完了 GroupId:{GroupId} Count:{Count}")]
+    public static partial void GetCharactersFinished(
+        this ILogger logger,
+        int groupId,
+        int count
+    );
+
+    [LoggerMessage(
+        EventId = 4016,
+        Level = LogLevel.Debug,
+        Message = "グループ取得開始 GroupId:{GroupId}")]
+    public static partial void GetCharacterGroupStarted(
+        this ILogger logger,
+        int groupId
+    );
+
+    [LoggerMessage(
+        EventId = 4017,
+        Level = LogLevel.Debug,
+        Message = "グループ取得完了 GroupId:{GroupId} Found:{Found}")]
+    public static partial void GetCharacterGroupFinished(
+        this ILogger logger,
+        int groupId,
+        bool found
+    );
+
+    [LoggerMessage(
+        EventId = 4018,
+        Level = LogLevel.Debug,
+        Message = "戦闘所属グループ一覧取得開始 BattleId:{BattleId}")]
+    public static partial void GetCharacterGroupsStarted(
+        this ILogger logger,
+        int battleId
+    );
+
+    [LoggerMessage(
+        EventId = 4019,
+        Level = LogLevel.Debug,
+        Message = "戦闘所属グループ一覧取得完了 BattleId:{BattleId} Count:{Count}")]
+    public static partial void GetCharacterGroupsFinished(
+        this ILogger logger,
+        int battleId,
+        int count
+    );
+
+    [LoggerMessage(
+        EventId = 4020,
+        Level = LogLevel.Debug,
+        Message = "行動状態遷移開始 GroupId:{GroupId}")]
+    public static partial void GroupTransitionStarted(
+        this ILogger logger,
+        int groupId
+    );
+
+    [LoggerMessage(
+        EventId = 4021,
+        Level = LogLevel.Debug,
+        Message = "行動状態復元開始 BattleId:{BattleId}")]
+    public static partial void GroupRestoreStarted(
+        this ILogger logger,
+        int battleId
+    );
+
+    [LoggerMessage(
+        EventId = 4022,
+        Level = LogLevel.Debug,
+        Message = "行動状態初期化開始 BattleId:{BattleId}")]
+    public static partial void GroupResetStarted(
+        this ILogger logger,
+        int battleId
+    );
+
+    [LoggerMessage(
+        EventId = 4023,
+        Level = LogLevel.Debug,
+        Message = "復元対象の検証完了 BattleId:{BattleId} Count:{Count}")]
+    public static partial void GroupRestoreValidated(
+        this ILogger logger,
+        int battleId,
+        int count
+    );
+
+    [LoggerMessage(
+        EventId = 4024,
+        Level = LogLevel.Debug,
+        Message = "行動状態の復元SQL完了 BattleId:{BattleId} Status:{Status} AffectedRows:{AffectedRows}")]
+    public static partial void GroupRestoreBatchFinished(
+        this ILogger logger,
+        int battleId,
+        byte status,
+        int affectedRows
+    );
+
+    [LoggerMessage(
+        EventId = 4025,
+        Level = LogLevel.Debug,
+        Message = "グループ更新完了 Operation:{Operation} TargetId:{TargetId} AffectedRows:{AffectedRows}")]
+    public static partial void GroupUpdateFinished(
+        this ILogger logger,
+        string operation,
+        int targetId,
+        int affectedRows
+    );
+
+    [LoggerMessage(
+        EventId = 4026,
+        Level = LogLevel.Error,
+        Message = "グループ更新トランザクションなし Operation:{Operation} TargetId:{TargetId}")]
+    public static partial void GroupTransactionMissing(
+        this ILogger logger,
+        string operation,
+        int targetId
+    );
+
+    [LoggerMessage(
+        EventId = 4027,
+        Level = LogLevel.Error,
+        Message = "グループ更新件数不正 Operation:{Operation} TargetId:{TargetId} ExpectedRows:{ExpectedRows} AffectedRows:{AffectedRows}")]
+    public static partial void GroupUnexpectedRows(
+        this ILogger logger,
+        string operation,
+        int targetId,
+        int expectedRows,
+        int affectedRows
+    );
+
+    [LoggerMessage(
+        EventId = 4028,
+        Level = LogLevel.Error,
+        Message = "復元対象グループIDの集合が不一致 BattleId:{BattleId} ExpectedCount:{ExpectedCount} SuppliedCount:{SuppliedCount}")]
+    public static partial void GroupRestoreInvalidIds(
+        this ILogger logger,
+        int battleId,
+        int expectedCount,
+        int suppliedCount
+    );
+
+    [LoggerMessage(
+        EventId = 4029,
+        Level = LogLevel.Error,
+        Message = "復元先の状態値が不正または行動中のグループが複数 BattleId:{BattleId}")]
+    public static partial void GroupRestoreInvalidStatus(
+        this ILogger logger,
+        int battleId
+    );
+
     #endregion
 
     #region 共通例外・システム障害関連
