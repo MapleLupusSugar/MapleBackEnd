@@ -303,9 +303,13 @@ Content-Type: application/json
 - 戦闘状態には現在ラウンド、REVISION、グループ行動状態、キャラクタ情報、有効なキャラクタ効果・フィールド効果が必要。
 - 操作履歴の閲覧に復元用JSONスナップショットを返す必要はない。
 
+戦闘状態一括取得用のJSON構造案は [JSON設計](docs/trpg/JSON_DESIGN.md) および [レスポンス例](docs/trpg/battle-response.json) を参照。GET APIの正式な契約は未確定とする。
+
 ## 6. 内部設計への引継ぎ
 
 ### 6.1 データ管理
+
+スナップショットのJSON構造は [JSON設計](docs/trpg/JSON_DESIGN.md) および [スナップショット例](docs/trpg/battle-snapshot.json) を参照。
 
 対象テーブルは dbo.BATTLE、dbo.CHARACTER_GROUP、dbo.CHARACTER、dbo.EFFECT、dbo.FIELD_EFFECT、dbo.OPERATION_HISTORY。
 
