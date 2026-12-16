@@ -18,6 +18,7 @@ builder.Services.AddScoped<IMovieDnsService, MovieDnsService>();
 
 // リポジトリクラスのDI登録
 builder.Services.AddScoped<IMovieInfoRepository, MovieInfoRepository>();
+builder.Services.AddScoped<IBattleRepository, BattleRepository>();
 
 //HTTPコンテキストアクセサ登録
 builder.Services.AddHttpContextAccessor();

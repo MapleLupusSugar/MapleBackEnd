@@ -247,6 +247,109 @@ public static partial class LogConstant
         Message = "DB接続文字列が未設定です。設定名:{ConnectionName}")]
     public static partial void ConnectionStringMissing(this ILogger logger, string connectionName);
 
+    /// <summary>
+    /// 戦闘情報取得開始
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4004,
+        Level = LogLevel.Debug,
+        Message = "戦闘情報 Repository-GetFromId 開始 BattleId:{BattleId}")]
+    public static partial void RepositoryGetBattleFromIdStarted(
+        this ILogger logger,
+        int battleId
+    );
+
+    /// <summary>
+    /// 戦闘情報取得完了
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4005,
+        Level = LogLevel.Debug,
+        Message = "戦闘情報 Repository-GetFromId 完了 BattleId:{BattleId} Found:{IsFound}")]
+    public static partial void RepositoryGetBattleFromIdFinished(
+        this ILogger logger,
+        int battleId,
+        bool isFound
+    );
+
+    /// <summary>
+    /// ラウンド加算開始
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4006,
+        Level = LogLevel.Debug,
+        Message = "戦闘情報 Repository-AddRound 開始 BattleId:{BattleId}")]
+    public static partial void RepositoryAddRoundStarted(
+        this ILogger logger,
+        int battleId
+    );
+
+    /// <summary>
+    /// REVISION加算開始
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4007,
+        Level = LogLevel.Debug,
+        Message = "戦闘情報 Repository-AddRevision 開始 BattleId:{BattleId}")]
+    public static partial void RepositoryAddRevisionStarted(
+        this ILogger logger,
+        int battleId
+    );
+
+    /// <summary>
+    /// ラウンド復元開始
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4008,
+        Level = LogLevel.Debug,
+        Message = "戦闘情報 Repository-SetRound 開始 BattleId:{BattleId} Round:{Round}")]
+    public static partial void RepositorySetRoundStarted(
+        this ILogger logger,
+        int battleId,
+        int round
+    );
+
+    /// <summary>
+    /// 戦闘更新SQL完了（コミット完了ではない）
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4009,
+        Level = LogLevel.Debug,
+        Message = "戦闘情報 Repository-{Operation} 更新SQL完了 BattleId:{BattleId} AffectedRows:{AffectedRows}")]
+    public static partial void RepositoryBattleUpdateFinished(
+        this ILogger logger,
+        string operation,
+        int battleId,
+        int affectedRows
+    );
+
+    /// <summary>
+    /// トランザクション未開始による例外送出直前
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4010,
+        Level = LogLevel.Debug,
+        Message = "戦闘情報 Repository-{Operation} トランザクションなし BattleId:{BattleId}")]
+    public static partial void RepositoryBattleTransactionMissing(
+        this ILogger logger,
+        string operation,
+        int battleId
+    );
+
+    /// <summary>
+    /// 更新件数不正による例外送出直前
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4011,
+        Level = LogLevel.Debug,
+        Message = "戦闘情報 Repository-{Operation} 更新件数不正 BattleId:{BattleId} AffectedRows:{AffectedRows}")]
+    public static partial void RepositoryBattleUnexpectedRows(
+        this ILogger logger,
+        string operation,
+        int battleId,
+        int affectedRows
+    );
+
     #endregion
 
     #region 共通例外・システム障害関連

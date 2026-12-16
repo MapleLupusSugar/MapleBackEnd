@@ -4,37 +4,41 @@ namespace MapleBackEnd.Repositories
 {
     /// <summary>
     /// Battleリポジトリインターフェース
+    /// 更新処理は呼び出し元が開始したDBトランザクション内で実行する。
     /// </summary>
     public interface IBattleRepository
     {
         /// <summary>
-        /// IDから戦闘テーブルのレコード1件を返す
-        /// 無い場合はnull
+        /// IDに一致する戦闘レコードを1件取得する。変更追跡は行わない。
         /// </summary>
-        /// <param name="id">ID</param>
-        /// <returns></returns>
-        public Battle? GetFromId(int id);
+        /// <param name="id">戦闘ID</param>
+        /// <param name="cancelToken">キャンセルトークン</param>
+        /// <returns>戦闘レコード。存在しない場合はnull。</returns>
+        Task<Battle?> GetFromId(int id, CancellationToken cancelToken);
 
         /// <summary>
-        /// レコードのラウンドを+1する
-        /// (Revisionも+1しておくこと)
+        /// 指定した戦闘のラウンド数のみを1加算する。
+        /// REVISIONは変更しない。
         /// </summary>
-        /// <param name="id">対象レコードのID</param>
-        public void AddRound(int id);
+        /// <param name="id">戦闘ID</param>
+        /// <param name="cancelToken">キャンセルトークン</param>
+        Task AddRound(int id, CancellationToken cancelToken);
 
         /// <summary>
-        /// レコードのリビジョン+1
+        /// 指定した戦闘のREVISIONのみを1加算する。
+        /// REVISIONの一致検証と更新の直列化は呼び出し元が担当する。
         /// </summary>
-        /// <param name="id">対象レコードのID</param>
-        public void AddRevision(int id);
+        /// <param name="id">戦闘ID</param>
+        /// <param name="cancelToken">キャンセルトークン</param>
+        Task AddRevision(int id, CancellationToken cancelToken);
 
         /// <summary>
-        /// UNDO/REDO用
-        /// あるレコードを完全に書き換える
+        /// 指定した戦闘のラウンド数を指定値に更新する。
+        /// Undo・Redoなどの復元処理に使用し、REVISIONは変更しない。
         /// </summary>
-        /// <param name="afterRecord">
-        /// 書き換え先レコード(ここからID取得)
-        /// </param>
-        public void OverWrite(Battle afterRecord);
+        /// <param name="id">戦闘ID</param>
+        /// <param name="round">復元先のラウンド数（1以上）</param>
+        /// <param name="cancelToken">キャンセルトークン</param>
+        Task SetRound(int id, int round, CancellationToken cancelToken);
     }
 }

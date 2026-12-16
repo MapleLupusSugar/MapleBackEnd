@@ -28,6 +28,10 @@ public static class ConstantValues
         public const string HTTP_CONTEXT_NONE = "HttpContextを取得できませんでした。";
 
         public const string CANT_MAKE_MOVIE_URL = "動画配信先URLの生成に失敗しました。";
+
+        public const string BATTLE_TRANSACTION_REQUIRED = "戦闘情報の更新にはDBトランザクションが必要です。";
+
+        public const string BATTLE_UPDATE_ROW_COUNT_INVALID = "戦闘情報の更新件数が1件ではありません。";
     }
     
 }
