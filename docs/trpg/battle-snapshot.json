@@ -1,0 +1,35 @@
+{
+    "round": 3,
+    "groups": [
+        {
+            "id": 1,
+            "status": 2
+        },
+        {
+            "id": 2,
+            "status": 1
+        }
+    ],
+    "effects": [
+        {
+            "id": 10,
+            "casterId": 1,
+            "targetId": 2,
+            "name": "攻撃力上昇",
+            "remainingTurns": 3,
+            "description": "攻撃力+2"
+        }
+    ],
+    "fieldEffects": [
+        {
+            "id": 5,
+            "casterId": 1,
+            "name": "火炎領域",
+            "centerX": 10,
+            "centerY": 0,
+            "radius": 5,
+            "remainingTurns": null,
+            "description": null
+        }
+    ]
+}

@@ -13,7 +13,7 @@ TRPG戦闘管理機能のユーザ向けAPIについて、HTTPメソッド、URI
 参照資料：
 
 - [TRPG要件定義書 v0.2（参照コミット）](https://github.com/MapleLupusSugar/MapleWebSite/blob/0aa849ccf2b4cab612ccbb809fc8a19b7b8de5fc/TRPG_REQUIREMENTS_v0.2.md)
-- [既存システム構成](ARCHITECTURE.md)
+- [既存システム構成](../architecture/ARCHITECTURE.md)
 
 WebAppがユーザ向けの画面・通信窓口を担い、BackEndが戦闘ルール、状態検証、更新および永続化を担当する。本書では合意済みの論理APIパスをBackEndの設計にも使用する案とする。WebAppの中継ルートおよび外部公開構成は別途決定し、BackEndの直接外部公開を前提としない。
 
@@ -303,9 +303,13 @@ Content-Type: application/json
 - 戦闘状態には現在ラウンド、REVISION、グループ行動状態、キャラクタ情報、有効なキャラクタ効果・フィールド効果が必要。
 - 操作履歴の閲覧に復元用JSONスナップショットを返す必要はない。
 
+戦闘状態一括取得用のJSON構造案は [JSON設計](JSON_DESIGN.md) および [レスポンス例](battle-response.json) を参照。GET APIの正式な契約は未確定とする。
+
 ## 6. 内部設計への引継ぎ
 
 ### 6.1 データ管理
+
+スナップショットのJSON構造は [JSON設計](JSON_DESIGN.md) および [スナップショット例](battle-snapshot.json) を参照。
 
 対象テーブルは dbo.BATTLE、dbo.CHARACTER_GROUP、dbo.CHARACTER、dbo.EFFECT、dbo.FIELD_EFFECT、dbo.OPERATION_HISTORY。
 

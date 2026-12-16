@@ -1,0 +1,60 @@
+{
+    "requestId": "example-request-01",
+    "timeStamp": "2026-12-16T12:00:00Z",
+    "data": {
+        "id": 1,
+        "round": 3,
+        "revision": 15,
+        "groups": [
+            {
+                "id": 1,
+                "name": "味方A",
+                "status": 2
+            },
+            {
+                "id": 2,
+                "name": "敵グループ",
+                "status": 1
+            }
+        ],
+        "characters": [
+            {
+                "id": 1,
+                "name": "魔法使い",
+                "groupId": 1
+            },
+            {
+                "id": 2,
+                "name": "戦士",
+                "groupId": 1
+            },
+            {
+                "id": 3,
+                "name": "ゴブリン",
+                "groupId": 2
+            }
+        ],
+        "effects": [
+            {
+                "id": 10,
+                "casterId": 1,
+                "targetId": 2,
+                "name": "攻撃力上昇",
+                "remainingTurns": 3,
+                "description": "攻撃力+2"
+            }
+        ],
+        "fieldEffects": [
+            {
+                "id": 5,
+                "casterId": 1,
+                "name": "火炎領域",
+                "centerX": 10,
+                "centerY": 0,
+                "radius": 5,
+                "remainingTurns": null,
+                "description": null
+            }
+        ]
+    }
+}
