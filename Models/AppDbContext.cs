@@ -13,8 +13,34 @@ namespace MapleBackEnd.Models
         /// </summary>
         public DbSet<MovieInfo> MovieInfos => Set<MovieInfo>();
 
-        // AI君！ここにEntity追加して！追加したらこのコメントは消してね！
-        // ちゃんとどういうテーブルなのかもコメントに書いてね！
-        
+        /// <summary>
+        /// 戦闘テーブル
+        /// </summary>
+        public DbSet<Battle> Battles => Set<Battle>();
+
+        /// <summary>
+        /// キャラクタグループテーブル
+        /// </summary>
+        public DbSet<CharacterGroup> CharacterGroups => Set<CharacterGroup>();
+
+        /// <summary>
+        /// キャラクタテーブル
+        /// </summary>
+        public DbSet<Character> Characters => Set<Character>();
+
+        /// <summary>
+        /// キャラクタ効果テーブル
+        /// </summary>
+        public DbSet<Effect> Effects => Set<Effect>();
+
+        /// <summary>
+        /// フィールド効果テーブル
+        /// </summary>
+        public DbSet<FieldEffect> FieldEffects => Set<FieldEffect>();
+
+        /// <summary>
+        /// 操作履歴テーブル
+        /// </summary>
+        public DbSet<OperationHistory> OperationHistories => Set<OperationHistory>();
     }
 }
