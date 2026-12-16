@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MapleBackEnd.Models.Entities
 {
+    /// <summary>
+    /// 動画情報テーブルのエンティティクラス
+    /// </summary>
     [Table("MOVIE_INFO", Schema = "dbo")]
     public class MovieInfo
     {
