@@ -14,7 +14,7 @@ public class Effect
     /// </summary>
     [Key]
     [Column("ID")]
-    public required int Id {get; set;}
+    public int Id {get; set;}
 
     /// <summary>
     /// 術者キャラクタID
@@ -35,15 +35,15 @@ public class Effect
     /// </summary>
     [Required]
     [Column("NAME")]
-    [MaxLength(100)]
+    [MaxLength(1000)]
     public required string Name {get; set;}
 
     /// <summary>
     /// 効果ラウンド数
     /// nullであれば、永続
     /// </summary>
-    [Column("REMINING_TURNS")]
-    public int? ReminingTurns {get; set;}
+    [Column("REMAINING_TURNS")]
+    public int? RemainingTurns {get; set;}
 
     /// <summary>
     /// 説明(なくてもいいよ)

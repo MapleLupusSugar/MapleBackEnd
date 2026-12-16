@@ -12,6 +12,9 @@ namespace MapleBackEnd.Models
         /// 動画情報テーブル
         /// </summary>
         public DbSet<MovieInfo> MovieInfos => Set<MovieInfo>();
+
+        // AI君！ここにEntity追加して！追加したらこのコメントは消してね！
+        // ちゃんとどういうテーブルなのかもコメントに書いてね！
         
     }
 }

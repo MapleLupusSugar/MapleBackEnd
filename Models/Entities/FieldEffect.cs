@@ -14,7 +14,7 @@ public class FieldEffect
     /// </summary>
     [Key]
     [Column("ID")]
-    public required int Id {get; set;}
+    public int Id {get; set;}
 
     /// <summary>
     /// 術者キャラクタID
@@ -35,14 +35,14 @@ public class FieldEffect
     /// 効果ラウンド数
     /// nullであれば、永続
     /// </summary>
-    [Column("REMINING_TURNS")]
-    public int? ReminingTurns {get; set;}
+    [Column("REMAINING_TURNS")]
+    public int? RemainingTurns {get; set;}
 
     /// <summary>
     /// 説明(なくてもいいよ)
     /// </summary>
     [Column("DESCRIPTION")]
-    [MaxLength(100)]
+    [MaxLength(1000)]
     public string? Description {get; set;}
 
     /// <summary>

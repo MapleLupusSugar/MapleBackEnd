@@ -14,16 +14,16 @@ public class Battle
     /// </summary>
     [Key]
     [Column("ID")]
-    public required int Id {get; set;}
+    public int Id {get; set;}
 
     /// <summary>
     /// 戦闘の現在ラウンド数
     /// 1以上の整数
     /// </summary>
     [Required]
-    [Column("BATTLE_ROUND")]
+    [Column("ROUND")]
     [Range(1, int.MaxValue)]
-    public required int BattleRound {get; set;} = 1;
+    public required int Round {get; set;} = 1;
 
     /// <summary>
     /// 戦闘のバージョン

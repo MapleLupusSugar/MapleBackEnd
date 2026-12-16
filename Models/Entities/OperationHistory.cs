@@ -4,34 +4,59 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace MapleBackEnd.Models.Entities;
 
 /// <summary>
-/// 戦闘テーブル
+/// 操作履歴テーブル
 /// </summary>
-[Table("BATTLE", Schema = "dbo")]
-public class Battle
+[Table("OPERATION_HISTORY", Schema = "dbo")]
+public class OperationHistory
 {
     /// <summary>
     /// ID
     /// </summary>
     [Key]
     [Column("ID")]
-    public required int Id {get; set;}
+    public int Id { get; set; }
 
     /// <summary>
-    /// 戦闘の現在ラウンド数
-    /// 1以上の整数
+    /// 戦闘テーブルの対応ID
     /// </summary>
     [Required]
-    [Column("BATTLE_ROUND")]
-    [Range(1, int.MaxValue)]
-    public required int BattleRound {get; set;} = 1;
+    [Column("BATTLE_ID")]
+    public required int BattleId { get; set; }
 
     /// <summary>
-    /// 戦闘のバージョン
-    /// 1操作によって+1される
-    /// 0スタート
+    /// 操作概要
     /// </summary>
     [Required]
-    [Column("REVISION")]
-    [Range(0, int.MaxValue)]
-    public required int Revision {get; set;} = 0;
+    [Column("OPERATION_DESCRIPTION")]
+    [MaxLength(1000)]
+    public required string Description { get; set; }
+
+    /// <summary>
+    /// 操作前Json
+    /// </summary>
+    [Required]
+    [Column("BEFORE_SNAPSHOT")]
+    public required string BeforeSnapshot { get; set; }
+
+    /// <summary>
+    ///　操作後Json
+    /// </summary>
+    [Required]
+    [Column("AFTER_SNAPSHOT")]
+    public required string AfterSnapshot { get; set; }
+
+
+    /// <summary>
+    ///　レコード作成日時UTC
+    /// </summary>
+    [Required]
+    [Column("CREATED_AT")]
+    public required DateTime CreatedAt { get; set; }
+
+    /// <summary>
+    /// この操作をUNDOしたかどうか
+    /// UNDO時 trueへ
+    /// REDO時 falseへ
+    /// </summary>
+    public bool IsUndone { get; set; }
 }

@@ -36,6 +36,5 @@ public class CharacterGroup
     /// </summary>
     [Required]
     [Column("STATUS")]
-    [MaxLength(32)]
     public required CharacterGroupStatus Status {get; set;} = CharacterGroupStatus.STANDBY;
 }

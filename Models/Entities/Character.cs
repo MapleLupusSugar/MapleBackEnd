@@ -14,20 +14,19 @@ public class Character
     /// </summary>
     [Key]
     [Column("ID")]
-    public required int Id {get; set;}
+    public int Id {get; set;}
 
     /// <summary>
     /// キャラクタ名
     /// </summary>
     [Required]
-    [Column("CHARACTER_NAME")]
-    public required string CharacterName {get; set;} = null!;
+    [Column("NAME")]
+    public required string Name {get; set;} = null!;
 
     /// <summary>
     /// キャラクタの属するグループID
     /// </summary>
     [Required]
     [Column("GROUP_ID")]
-    [Range(0, int.MaxValue)]
-    public required int GroupId {get; set;} = 0;
+    public required int GroupId {get; set;}
 }
