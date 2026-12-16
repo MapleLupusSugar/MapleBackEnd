@@ -41,7 +41,6 @@ namespace MapleBackEnd.Services
             if (movieInfo is null)
             {
                 _logger.ServiceResolveNoMovie(movieId);
-                _logger.ServiceResolveFinished();
                 return null;
             }
 

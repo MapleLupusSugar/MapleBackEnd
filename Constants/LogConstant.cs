@@ -64,21 +64,31 @@ public static partial class LogConstant
         string? action
     );
 
-    /// <summary>
-    /// リクエストが悪いよ
-    /// </summary>
     [LoggerMessage(
-        EventId = 1004,
-        Level = LogLevel.Information,
-        Message = "リクエスト中断 ElapsedMs:{ElapsedMs}")]
+    EventId = 1004,
+    Level = LogLevel.Information,
+    Message = "リクエスト中断 StatusCode:{StatusCode} HasStarted:{HasStarted} ElapsedMs:{ElapsedMs}")]
     public static partial void RequestStop(
+    this ILogger logger,
+    int statusCode,
+    bool hasStarted,
+    long elapsedMs
+);
+
+    [LoggerMessage(
+        EventId = 1005,
+        Level = LogLevel.Error,
+        Message = "リクエスト異常終了 StatusCode:{StatusCode} HasStarted:{HasStarted} ElapsedMs:{ElapsedMs}")]
+    public static partial void RequestFailed(
         this ILogger logger,
+        int statusCode,
+        bool hasStarted,
         long elapsedMs
     );
 
     [LoggerMessage(
         EventId = 1006,
-        Level = LogLevel.Debug,
+        Level = LogLevel.Error,
         Message = "応答生成時にリクエストIDを取得できませんでした。")]
     public static partial void RequestIdUnavailable(this ILogger logger);
 
@@ -187,7 +197,7 @@ public static partial class LogConstant
 
     [LoggerMessage(
         EventId = 3003,
-        Level = LogLevel.Debug,
+        Level = LogLevel.Error,
         Message = "動画配信先URL生成失敗 MovieId:{MovieId}")]
     public static partial void ServiceResolveUrlFail(this ILogger logger, Guid movieId);
 
@@ -233,7 +243,7 @@ public static partial class LogConstant
 
     [LoggerMessage(
         EventId = 4003,
-        Level = LogLevel.Debug,
+        Level = LogLevel.Error,
         Message = "DB接続文字列が未設定です。設定名:{ConnectionName}")]
     public static partial void ConnectionStringMissing(this ILogger logger, string connectionName);
 

@@ -28,21 +28,38 @@ namespace MapleBackEnd.Middlewares
 
             //開始ログ
             _logger.RequestStarted(context.Request.Method, context.Request.Path);
-                                    
+
             try
             {
-                //実処理
+                //リクエストに対する処理
                 await next(context);
 
-                //終了ログ
-                _logger.RequestFinished(context.Response.StatusCode, stopwatch.ElapsedMilliseconds);
+
             }
-            //中断の場合
-            catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+            //中断に関連する例外が伝搬した場合
+            catch (Exception exception)
+                when (context.RequestAborted.IsCancellationRequested
+                        && exception is OperationCanceledException or IOException)
             {
-                _logger.RequestStop(stopwatch.ElapsedMilliseconds);
+                _logger.RequestStop(context.Response.StatusCode, context.Response.HasStarted, stopwatch.ElapsedMilliseconds);
+            }
+            catch
+            {
+                //標準例外処理Middlewareで処理できなかった場合
+                _logger.RequestFailed(context.Response.StatusCode, context.Response.HasStarted, stopwatch.ElapsedMilliseconds);
                 throw;
             }
+            // 例外のない中断、または標準Middlewareで処理済みの中断
+            if (context.RequestAborted.IsCancellationRequested)
+            {
+                _logger.RequestStop(context.Response.StatusCode, context.Response.HasStarted, stopwatch.ElapsedMilliseconds);
+                return;
+            }
+
+            //通常終了　中断なし
+            _logger.RequestFinished(
+                context.Response.StatusCode,
+                stopwatch.ElapsedMilliseconds);
         }
     }
 }
