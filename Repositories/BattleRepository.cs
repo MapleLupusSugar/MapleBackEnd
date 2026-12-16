@@ -20,7 +20,9 @@ namespace MapleBackEnd.Repositories
         /// </summary>
         private readonly AppDbContext _dbContext = dbContext;
 
-        // ロガー
+        /// <summary>
+        /// ロガー
+        /// </summary>
         private readonly ILogger<BattleRepository> _logger = logger;
 
         /// <inheritdoc />
