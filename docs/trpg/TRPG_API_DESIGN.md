@@ -332,7 +332,7 @@ ARCHITECTURE.mdに従いController・Service・Repositoryの責務を分離す�
 - IBattleRepositoryは GetFromId、AddRound、AddRevision、SetRound を非同期メソッドとして提供する。CancellationTokenをDB処理まで伝達する。
 - GetFromIdはAsNoTrackingで現在のDB値を取得し、不存在時はnullを返す。
 - AddRound / SetRoundはROUNDのみ、AddRevisionはREVISIONのみを更新する。
-- 更新にはExecuteUpdateAsyncを使用する。呼び出し元でAppDbContext.Database.BeginTransactionAsync等により明示的なトランザクションを開始し、同じScoped AppDbContextを共有する。RepositoryはSaveChanges・コミット・ロールバックを行わない。更新SQLは即時実行されるため、更新後のスナップショットは同一トランザクション内で取得する。
+- 更新にはExecuteUpdateAsyncを使用する。ServiceがITransactionManager.Beginで開始し、各RepositoryはTransactionManagerと同じScoped AppDbContextを共有する。RepositoryはSaveChanges・コミット・ロールバックを行わない。更新SQLは即時実行されるため、更新後のスナップショットは同一トランザクション内で取得する。
 - ExecuteUpdateAsyncは変更トラッカーを同期しないため、Battleを追跡状態で併用しないこと。その他のRepositoryが追跡型更新を採用する場合のSaveChangesとスナップショット取得の順序は共通更新処理設計で決定する。
 - トランザクション未開始（4010）または更新件数が1件でない場合（4011）は、Errorログを出してInvalidOperationExceptionを送出する。呼び出し元がロールバックする。業務上の不存在、REVISION不一致、状態遷移条件は共通更新処理で事前に判定する。
 - 更新の直列化・revision一致検証は呼び出し元の責務であり、このRepository単独では競合制御を完結しない。
@@ -359,6 +359,17 @@ ARCHITECTURE.mdに従いController・Service・Repositoryの責務を分離す�
 1. 辞書の値が定義済みで、ACTIVE が最大1件であることを検証する。キー集合を戦闘所属の全 ID と照合し、過不足・別戦闘の ID を更新前に拒否する。双方が空なら更新は0件で完了する。
 2. STANDBY、DONE、ACTIVE の順に、戦闘 ID と対象グループ ID の両方で絞り込んで更新する。旧 ACTIVE が別の状態に移った後に新 ACTIVE を設定するため、[UX_CHARACTER_GROUP_ACTING](../../DBQuery/CHARACTER_GROUP.sql) を更新途中も満たす。
 3. 同じ復元先の ID は最大1,000件ずつ更新し、各 SQL の対象件数と更新件数を照合する。トランザクション未開始・検証失敗・件数不一致では Error を記録して `InvalidOperationException` を送出する。
+
+### 6.6 トランザクションの実行範囲
+
+Service は [ITransactionManager](../../Transactions/Interfaces/ITransactionManager.cs) と各 Repository を同一 DI スコープで受け取る。管理クラスの状態と例外は [システム構成](../architecture/ARCHITECTURE.md) を参照。以下は Service 実装時の呼び出し方針。
+
+1. `Begin(cancelToken)` が成功した後に、その操作の取消責任を引き受ける。二重開始に失敗した側が先行処理を取り消さないようにする。
+2. 同じスコープで必要な検証・スナップショット取得・各 Repository の更新・履歴処理を順に実行する。業務上の早期終了で更新を破棄するときも `Rollback` を呼ぶ。
+3. 全処理の成功後に `Commit(cancelToken)` を呼ぶ。更新中の例外や DB の確定失敗時には `Rollback` を試行する。リクエスト中断時は取消用に有効なトークンを渡す。取消自体が失敗した場合も元の例外を保持する。
+4. 通信断などで確定結果が不明な場合は、取消成功を前提に再実行しない。DB の確定成功後に破棄だけが失敗した場合、管理クラスには取消対象が残らない。
+
+トランザクションの開始・確定・取消は管理クラスが担当する。更新の直列化方式、分離レベル、戦闘単位のロック方式は別途決定する。
 
 ## 7. 確認項目（テスト設計への引継ぎ案）
 

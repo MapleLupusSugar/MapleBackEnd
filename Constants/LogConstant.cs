@@ -633,6 +633,95 @@ public static partial class LogConstant
 
     #endregion
 
+    #region DBトランザクション管理
+
+    /// <summary>
+    /// 開始・確定・取消の呼び出しを記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4030,
+        Level = LogLevel.Debug,
+        Message = "DBトランザクション操作開始 Operation:{Operation}")]
+    public static partial void TransactionOperationStarted(
+        this ILogger logger,
+        string operation
+    );
+
+    /// <summary>
+    /// 確定・取消を実行する直前に対象を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4031,
+        Level = LogLevel.Debug,
+        Message = "DBトランザクション操作対象 Operation:{Operation} TransactionId:{TransactionId}")]
+    public static partial void TransactionCompleting(
+        this ILogger logger,
+        string operation,
+        Guid transactionId
+    );
+
+    /// <summary>
+    /// DB操作と必要な後処理が完了した時点で記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4032,
+        Level = LogLevel.Debug,
+        Message = "DBトランザクション操作完了 Operation:{Operation} TransactionId:{TransactionId}")]
+    public static partial void TransactionOperationFinished(
+        this ILogger logger,
+        string operation,
+        Guid transactionId
+    );
+
+    /// <summary>
+    /// スコープ終了時に残っていたトランザクションの破棄開始を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4033,
+        Level = LogLevel.Debug,
+        Message = "未破棄のDBトランザクションを破棄開始 TransactionId:{TransactionId}")]
+    public static partial void TransactionScopeCleanup(
+        this ILogger logger,
+        Guid transactionId
+    );
+
+    /// <summary>
+    /// 二重開始の例外送出直前に記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4034,
+        Level = LogLevel.Error,
+        Message = "DBトランザクションが既に存在します。")]
+    public static partial void TransactionAlreadyActive(
+        this ILogger logger
+    );
+
+    /// <summary>
+    /// 開始されていないトランザクションの確定・取消を拒否する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4035,
+        Level = LogLevel.Error,
+        Message = "操作対象のDBトランザクションがありません。 Operation:{Operation}")]
+    public static partial void TransactionNotActive(
+        this ILogger logger,
+        string operation
+    );
+
+    /// <summary>
+    /// 破棄済みの管理クラスに対する操作を拒否する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4036,
+        Level = LogLevel.Error,
+        Message = "破棄済みのTransactionManagerが呼び出されました。 Operation:{Operation}")]
+    public static partial void TransactionManagerDisposed(
+        this ILogger logger,
+        string operation
+    );
+
+    #endregion
+
     #region 共通例外・システム障害関連
 
     /// <summary>

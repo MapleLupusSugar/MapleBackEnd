@@ -40,6 +40,12 @@ public static class ConstantValues
         public const string GROUP_IDS_MISMATCH = "復元対象のグループIDが指定戦闘の所属グループと一致しません。";
 
         public const string GROUP_STATUS_INVALID = "復元先の行動状態が不正、または行動中のグループが複数あります。";
+
+        public const string TRANSACTION_ALREADY_ACTIVE = "既にDBトランザクションが開始されています。";
+
+        public const string TRANSACTION_NOT_ACTIVE = "このTransactionManagerで開始したDBトランザクションがありません。";
+
+        public const string TRANSACTION_MANAGER_DISPOSED = "破棄済みのTransactionManagerは使用できません。";
     }
     
 }

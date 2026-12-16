@@ -5,6 +5,7 @@ using MapleBackEnd.Models;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Repositories;
 using MapleBackEnd.Services;
+using MapleBackEnd.Transactions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -15,6 +16,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 // サービスクラスのDI登録
 builder.Services.AddScoped<IMovieDnsService, MovieDnsService>();
+
+// Repositoryと同じScoped AppDbContextを使って更新範囲を管理する。
+builder.Services.AddScoped<ITransactionManager, TransactionManager>();
 
 // リポジトリクラスのDI登録
 builder.Services.AddScoped<IMovieInfoRepository, MovieInfoRepository>();

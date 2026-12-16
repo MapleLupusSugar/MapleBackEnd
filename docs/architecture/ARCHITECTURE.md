@@ -94,6 +94,7 @@ Host: 127.0.0.1:5100
 |---|---|---|
 | `IMovieDnsService` | `MovieDnsService` | Scoped（リクエスト単位） |
 | `IMovieInfoRepository` | `MovieInfoRepository` | Scoped |
+| `ITransactionManager` | [TransactionManager](../../Transactions/TransactionManager.cs) | Scoped |
 | `AppDbContext` | EF Core 10 SQL Server プロバイダー | Scoped |
 | `ResponseFactory` | `IHttpContextAccessor` から`HttpContext.TraceIdentifier` を取得し、応答の `RequestId` に設定 | Singleton（アプリ全体で共有） |
 | `IExceptionHandler` | [GlobalExceptionHandler](../../Handlers/GlobalExceptionHandler.cs) | Singleton |
@@ -108,6 +109,21 @@ Host: 127.0.0.1:5100
 | `CREATE_DATETIME` / `UPDATE_DATETIME` | 登録・更新日時。テーブル仕様では UTC 管理 |
 
 現在の検索はエンティティ全体を取得する。列型、制約、更新方針は [TABLES.md](../database/TABLES.md) を参照。現行リポジトリが提供する操作は ID 検索のみ。
+
+### 複数のRepositoryにまたがるトランザクション
+
+Service は [ITransactionManager](../../Transactions/Interfaces/ITransactionManager.cs) を通して一連の更新の開始・確定・取消を指示する。公開する型は `Task` と `CancellationToken` のみ。テーブル単位の Repository から独立した `MapleBackEnd.Transactions` に DB 操作を集約する。
+
+| メソッド | 実行内容と状態 |
+|---|---|
+| `Task Begin(CancellationToken cancelToken)` | 開始に成功したトランザクションを保持する。既に管理中、または同じコンテキストにトランザクションが存在する場合は二重開始を拒否する。 |
+| `Task Commit(CancellationToken cancelToken)` | 確定に成功したら保持を解除して破棄する。確定処理の失敗・キャンセル時は取消を試行できるよう保持する。 |
+| `Task Rollback(CancellationToken cancelToken)` | 取消に成功したら保持を解除して破棄する。取消失敗時もスコープ終了時の破棄対象に残す。 |
+
+- 同一 DI スコープで解決した管理クラスと Repository は同じ `AppDbContext` を使う。開始以降の更新 SQL はこのトランザクションに参加する。Service は各呼び出しを順番に await する。
+- 二重開始、未開始・完了後の確定や取消は `InvalidOperationException`。完了後は同じ管理クラスで次のトランザクションを開始できる。
+- DI スコープ終了時は同期・非同期いずれでも残ったトランザクションを破棄する。コンテキストは DI コンテナが破棄する。管理クラスの破棄後に操作すると `ObjectDisposedException` になる。
+- 管理クラス内部の操作は直列に実行する。戦闘単位の排他制御と分離レベルの選定は未確定。業務条件・REVISION・更新件数の検証は各処理の担当層で行う。
 
 ## 4. 実行環境と設定
 
@@ -191,6 +207,9 @@ Host: 127.0.0.1:5100
 | 4023～4025 | Debug | 復元対象検証完了・復元 SQL 完了・グループ更新完了 |
 | 4026 / 4027 | Error | 更新トランザクション未開始 / 更新件数不一致 |
 | 4028 / 4029 | Error | 復元 ID 集合の不一致 / 不正な状態値または複数の ACTIVE |
+| 4030 / 4031 / 4032 | Debug | トランザクション操作開始 / 確定・取消の対象 / 操作完了 |
+| 4033 | Debug | スコープ終了時に残っていたトランザクションの破棄開始 |
+| 4034 / 4035 / 4036 | Error | 二重開始 / 未開始の確定・取消 / 破棄後の操作 |
 | 9001 | Error | 共通例外ハンドラでサーバーエラーと例外詳細を記録 |
 
 想定内のクライアント切断は 1004（Information）で記録する。1005 は例外を再送出する異常終了のイベント。同一障害の送出元と共通例外ハンドラのログは `RequestId` で照合する。
