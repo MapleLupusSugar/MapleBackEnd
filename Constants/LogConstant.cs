@@ -328,7 +328,7 @@ public static partial class LogConstant
     /// </summary>
     [LoggerMessage(
         EventId = 4010,
-        Level = LogLevel.Debug,
+        Level = LogLevel.Error,
         Message = "戦闘情報 Repository-{Operation} トランザクションなし BattleId:{BattleId}")]
     public static partial void RepositoryBattleTransactionMissing(
         this ILogger logger,
@@ -341,7 +341,7 @@ public static partial class LogConstant
     /// </summary>
     [LoggerMessage(
         EventId = 4011,
-        Level = LogLevel.Debug,
+        Level = LogLevel.Error,
         Message = "戦闘情報 Repository-{Operation} 更新件数不正 BattleId:{BattleId} AffectedRows:{AffectedRows}")]
     public static partial void RepositoryBattleUnexpectedRows(
         this ILogger logger,

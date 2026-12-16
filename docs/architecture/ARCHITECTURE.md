@@ -132,7 +132,7 @@ Host: 127.0.0.1:5100
 ### リクエストを追跡する
 
 1. 成功・エラー応答の JSON にある `requestId` の値でログを検索する。[ResponseFactory](../../Models/Responses/ResponseFactory.cs) は `HttpContext.TraceIdentifier` を応答の `RequestId` に設定する。ログの `RequestId` は ASP.NET Core のリクエストスコープから取り込む。
-2. 同じリクエストの開始（1001）で HTTP メソッドとパス、終了（1002）で `StatusCode` と `ElapsedMs` を確認する。[RequestLoggingMiddleware](../../Middlewares/RequestLoggingMiddleware.cs) が例外処理の外側で計測するため、共通ハンドラが返した 500 も終了ログに含まれる。クライアント切断によるキャンセルを捕捉した場合は 1004 を記録して再送出する。
+2. 同じリクエストの開始（1001）で HTTP メソッドとパス、終了（1002）で `StatusCode` と `ElapsedMs` を確認する。[RequestLoggingMiddleware](../../Middlewares/RequestLoggingMiddleware.cs) が例外処理の外側で計測するため、共通ハンドラが返した 500 も終了ログに含まれる。クライアント切断によるキャンセルを捕捉した場合は 1004 に中断時の状態を記録する。
 3. 詳細を調べる場合は、下表の `EventId` で処理箇所を特定する。動画情報の取得と配信先へのアクセスには別々の `RequestId` が付く。
 
 ### Serilog の出力設定
@@ -163,9 +163,9 @@ Host: 127.0.0.1:5100
 | Debug | Controller・Service・Repository の開始、内部経過、分岐結果、早期リターンを含む終了。想定内の入力不正や該当データなしも含む |
 | Information | HTTP リクエストの開始・終了、クライアント切断による中断 |
 | Warning | 異常を検出しても代替処理などで続行できる場合 |
-| Error | 処理を継続できない例外を最終的に処理する箇所。例外オブジェクトを渡す |
+| Error | 明示的な例外送出・再送出の直前と、未処理例外を受けた共通例外ハンドラ |
 
-明示的な `throw` と再送出の `throw;` の直前に、判断理由や識別子を Debug で記録する。未処理例外は [GlobalExceptionHandler](../../Handlers/GlobalExceptionHandler.cs) で例外詳細を一度記録する。各層でログ専用の `catch` や `try-finally`、終了結果を保持する `outcome` は設けない。例外が発生した経路では、その層の完了イベントは出ない。例外を捕捉して処理を完結する場合は、その場で必要な情報を記録する。
+明示的な `throw` と再送出の `throw;` の直前に、判断理由や識別子を Error で記録する。未処理例外は [GlobalExceptionHandler](../../Handlers/GlobalExceptionHandler.cs) で例外詳細を一度記録する。各層でログ専用の `catch` や `try-finally`、終了結果を保持する `outcome` は設けない。例外が発生した経路では、その層の完了イベントは出ない。例外を捕捉して処理を完結する場合は、その場で必要な情報を記録する。
 
 ### イベント一覧
 
@@ -173,19 +173,21 @@ Host: 127.0.0.1:5100
 |---|---|---|
 | 1001 / 1002 / 1004 | Information | HTTP 開始 / 終了（ステータス・所要時間） / 中断 |
 | 1003 | Debug | MVC モデル検証失敗。アクション実行前に 400 を返す |
-| 1005 | Debug | リクエスト中断例外の再送出直前に経過時間を記録 |
-| 1006 | Debug | ResponseFactory でリクエスト ID を取得できず例外を送出 |
+| 1005 | Error | 例外がリクエストログミドルウェアまで伝搬した場合、再送出直前に HTTP ステータス、応答開始の有無、経過時間を記録 |
+| 1006 | Error | ResponseFactory でリクエスト ID を取得できず例外を送出 |
 | 2001 / 2002 / 2003 | Debug | 動画情報取得アクション開始 / 空の GUID / ID 検証成功 |
 | 2004 / 2005 | Debug | 該当動画なし / アクション終了（200・400・404） |
 | 2006 / 2007 | Debug | 動画配信アクションの開始 / 終了 |
 | 3001 / 3002 | Debug | サービス開始 / 配信先 URL 生成開始 |
-| 3003 | Debug | 配信先 URL の生成失敗。例外送出前に MovieId を記録 |
+| 3003 | Error | 配信先 URL の生成失敗。例外送出前に MovieId を記録 |
 | 3004 / 3005 | Debug | サービス終了 / 動画なしの判定 |
 | 4001 / 4002 | Debug | DB 検索開始 / 完了。完了時の `Found` で動画の有無を確認 |
-| 4003 | Debug | DB 接続文字列が未設定。設定名だけを記録 |
+| 4003 | Error | DB 接続文字列が未設定。設定名だけを記録 |
+| 4010 | Error | 戦闘更新時にトランザクションが未開始。操作名と BattleId を記録 |
+| 4011 | Error | 戦闘の更新件数が1件以外。操作名、BattleId、AffectedRows を記録 |
 | 9001 | Error | 共通例外ハンドラでサーバーエラーと例外詳細を記録 |
 
-リクエスト中断時は 1004（Information）に続いて 1005（Debug）を記録し、元の例外を再送出する。既定の基本設定では Debug の送出ログは出力対象外となる。
+想定内のクライアント切断は 1004（Information）で記録する。1005 は例外を再送出する異常終了のイベント。同一障害の送出元と共通例外ハンドラのログは `RequestId` で照合する。
 
 ### 調査例
 

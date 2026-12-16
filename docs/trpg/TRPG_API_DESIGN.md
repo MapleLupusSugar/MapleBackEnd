@@ -325,7 +325,7 @@ IS_UNDONEだけでは、Undo後に新規操作した場合の無効になったR
 
 ### 6.3 既存実装規則への準拠
 
-ARCHITECTURE.mdに従いController・Service・Repositoryの責務を分離する。APIパス・エラー定義・ログ定義は既存の定数管理方針に従う。Controller/Service/Repositoryの開始・内部経過・分岐・終了および明示throw直前をDebug、HTTP開始・終了をInformation、続行可能な異常をWarning、最終的な未処理例外をErrorとする。具体的なクラス名・EventId・トランザクション実装は未定義。スナップショットや説明文全文を無条件にログ出力しない。
+ARCHITECTURE.mdに従いController・Service・Repositoryの責務を分離する。APIパス・エラー定義・ログ定義は既存の定数管理方針に従う。Controller/Service/Repositoryの開始・内部経過・分岐・終了をDebug、HTTP開始・終了をInformation、続行可能な異常をWarning、明示的な例外送出・再送出の直前と共通例外ハンドラでの未処理例外の記録をErrorとする。具体的なクラス名・EventId・トランザクション実装は未定義。スナップショットや説明文全文を無条件にログ出力しない。
 
 ### 6.4 BattleRepositoryの実装方針
 
@@ -334,7 +334,7 @@ ARCHITECTURE.mdに従いController・Service・Repositoryの責務を分離す�
 - AddRound / SetRoundはROUNDのみ、AddRevisionはREVISIONのみを更新する。
 - 更新にはExecuteUpdateAsyncを使用する。呼び出し元でAppDbContext.Database.BeginTransactionAsync等により明示的なトランザクションを開始し、同じScoped AppDbContextを共有する。RepositoryはSaveChanges・コミット・ロールバックを行わない。更新SQLは即時実行されるため、更新後のスナップショットは同一トランザクション内で取得する。
 - ExecuteUpdateAsyncは変更トラッカーを同期しないため、Battleを追跡状態で併用しないこと。その他のRepositoryが追跡型更新を採用する場合のSaveChangesとスナップショット取得の順序は共通更新処理設計で決定する。
-- トランザクション未開始または更新件数が1件でない場合はDebugログを出してInvalidOperationExceptionを送出する。呼び出し元がロールバックする。業務上の不存在、REVISION不一致、状態遷移条件は共通更新処理で事前に判定する。
+- トランザクション未開始（4010）または更新件数が1件でない場合（4011）は、Errorログを出してInvalidOperationExceptionを送出する。呼び出し元がロールバックする。業務上の不存在、REVISION不一致、状態遷移条件は共通更新処理で事前に判定する。
 - 更新の直列化・revision一致検証は呼び出し元の責務であり、このRepository単独では競合制御を完結しない。
 - DIはScoped。ログEventIdは4004～4011。更新完了ログはSQL実行完了を示し、トランザクションのコミット完了ではない。
 
