@@ -21,6 +21,7 @@ public class Character
     /// </summary>
     [Required]
     [Column("NAME")]
+    [MaxLength(32)]
     public required string Name {get; set;} = null!;
 
     /// <summary>

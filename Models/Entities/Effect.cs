@@ -35,7 +35,7 @@ public class Effect
     /// </summary>
     [Required]
     [Column("NAME")]
-    [MaxLength(1000)]
+    [MaxLength(100)]
     public required string Name {get; set;}
 
     /// <summary>
@@ -49,6 +49,6 @@ public class Effect
     /// 説明(なくてもいいよ)
     /// </summary>
     [Column("DESCRIPTION")]
-    [MaxLength(100)]
+    [MaxLength(1000)]
     public string? Description {get; set;}
 }

@@ -58,5 +58,6 @@ public class OperationHistory
     /// UNDO時 trueへ
     /// REDO時 falseへ
     /// </summary>
+    [Column("IS_UNDONE")]
     public bool IsUndone { get; set; }
 }
