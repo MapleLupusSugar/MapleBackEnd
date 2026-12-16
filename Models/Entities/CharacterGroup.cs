@@ -14,7 +14,7 @@ public class CharacterGroup
     /// </summary>
     [Key]
     [Column("ID")]
-    public required int Id {get; set;}
+    public int Id {get; set;}
 
     /// <summary>
     /// 戦闘テーブルの対応ID
