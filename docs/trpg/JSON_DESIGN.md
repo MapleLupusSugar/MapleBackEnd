@@ -4,7 +4,7 @@
 
 ## 参照先
 
-- [API設計書](../../TRPG_API_DESIGN.md)
+- [API設計書](TRPG_API_DESIGN.md)
 - [DB定義（SQL）](../../DBQuery/)
 - [スナップショット例](battle-snapshot.json)
 - [戦闘状態一括取得レスポンス例](battle-response.json)

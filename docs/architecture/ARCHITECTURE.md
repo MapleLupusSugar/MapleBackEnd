@@ -34,16 +34,16 @@ flowchart TD
 
 | メソッド・パス | ルート名 | 実装と役割 |
 |---|---|---|
-| `GET /api/movie-dns?id={GUID}` | `GetStreamUrl` | [MovieDnsController.Resolve](Controllers/MovieDnsController.cs) が動画情報を JSON で返す |
-| `GET /api/stream?id={GUID}` | `GetMovieStream` | [MovieStreamController.Foobar](Controllers/MovieStreamController.cs) は引数を取らず、常に `Ok()` を返す。ID による検索、ファイル読み出し、Range 配信は未実装 |
+| `GET /api/movie-dns?id={GUID}` | `GetStreamUrl` | [MovieDnsController.Resolve](../../Controllers/MovieDnsController.cs) が動画情報を JSON で返す |
+| `GET /api/stream?id={GUID}` | `GetMovieStream` | [MovieStreamController.Foobar](../../Controllers/MovieStreamController.cs) は引数を取らず、常に `Ok()` を返す。ID による検索、ファイル読み出し、Range 配信は未実装 |
 
 ### 動画情報を取得する場合
 
-1. MVC がクエリを [MovieDnsRequest](Models/Requests/MovieDnsRequest.cs) にバインドする。GUID への変換エラーなどでモデル検証に失敗すると、[Program.cs](Program.cs) の共通処理が 400 を返す。
+1. MVC がクエリを [MovieDnsRequest](../../Models/Requests/MovieDnsRequest.cs) にバインドする。GUID への変換エラーなどでモデル検証に失敗すると、[Program.cs](../../Program.cs) の共通処理が 400 を返す。
 2. コントローラは `Guid.Empty` を拒否し、有効な ID とキャンセルトークンをサービスに渡す。
-3. [MovieDnsService](Services/MovieDnsService.cs) は [MovieInfoRepository](Repositories/MovieInfoRepository.cs) に検索を依頼する。リポジトリは `AsNoTracking()` と `FirstOrDefaultAsync` で主キーが一致する先頭の1件を取得する。キャンセルトークンは DB 検索まで伝わる。
+3. [MovieDnsService](../../Services/MovieDnsService.cs) は [MovieInfoRepository](../../Repositories/MovieInfoRepository.cs) に検索を依頼する。リポジトリは `AsNoTracking()` と `FirstOrDefaultAsync` で主キーが一致する先頭の1件を取得する。キャンセルトークンは DB 検索まで伝わる。
 4. 取得結果が `null` ならサービスも `null` を返し、コントローラが 404 を返す。取得できた場合は `LinkGenerator.GetPathByName` で配信先を生成する。ルートに ID のパス変数がないため、ID はクエリに入る。
-5. サービスが動画名・投稿者名・配信先を [MovieDnsResponseData](Models/Responses/ResponseData/MovieDnsResponseData.cs) に詰め、コントローラが [ResponseFactory](Models/Responses/ResponseFactory.cs) で成功応答を作る。
+5. サービスが動画名・投稿者名・配信先を [MovieDnsResponseData](../../Models/Responses/ResponseData/MovieDnsResponseData.cs) に詰め、コントローラが [ResponseFactory](../../Models/Responses/ResponseFactory.cs) で成功応答を作る。
 
 ### リクエストと応答の例
 
@@ -84,11 +84,11 @@ Host: 127.0.0.1:5100
 }
 ```
 
-[BaseResponse](Models/Responses/BaseResponse.cs) の共通項目は、HTTP リクエストを識別する `requestId` と応答オブジェクト生成時の UTC 日時 `timeStamp`。成功時は `data`、失敗時は `errorCode` と `errorMessage` を加える。
+[BaseResponse](../../Models/Responses/BaseResponse.cs) の共通項目は、HTTP リクエストを識別する `requestId` と応答オブジェクト生成時の UTC 日時 `timeStamp`。成功時は `data`、失敗時は `errorCode` と `errorMessage` を加える。
 
 ## 3. 依存関係とデータ管理
 
-[Program.cs](Program.cs) が依存関係と HTTP パイプラインを構成する。
+[Program.cs](../../Program.cs) が依存関係と HTTP パイプラインを構成する。
 
 | 登録先 | 実装 | 有効期間 |
 |---|---|---|
@@ -96,9 +96,9 @@ Host: 127.0.0.1:5100
 | `IMovieInfoRepository` | `MovieInfoRepository` | Scoped |
 | `AppDbContext` | EF Core 10 SQL Server プロバイダー | Scoped |
 | `ResponseFactory` | `IHttpContextAccessor` から`HttpContext.TraceIdentifier` を取得し、応答の `RequestId` に設定 | Singleton（アプリ全体で共有） |
-| `IExceptionHandler` | [GlobalExceptionHandler](Handlers/GlobalExceptionHandler.cs) | Singleton |
+| `IExceptionHandler` | [GlobalExceptionHandler](../../Handlers/GlobalExceptionHandler.cs) | Singleton |
 
-[AppDbContext.MovieInfos](Models/AppDbContext.cs) は [MovieInfo](Models/Entities/MovieInfo.cs) を通して `dbo.MOVIE_INFO` に対応する。1行で動画1件を管理する。
+[AppDbContext.MovieInfos](../../Models/AppDbContext.cs) は [MovieInfo](../../Models/Entities/MovieInfo.cs) を通して `dbo.MOVIE_INFO` に対応する。1行で動画1件を管理する。
 
 | 列 | 用途 |
 |---|---|
@@ -107,15 +107,15 @@ Host: 127.0.0.1:5100
 | `PATH` | サーバー内の動画ファイルの物理パス。最大2048文字。API 応答から除外 |
 | `CREATE_DATETIME` / `UPDATE_DATETIME` | 登録・更新日時。テーブル仕様では UTC 管理 |
 
-現在の検索はエンティティ全体を取得する。列型、制約、更新方針は [TABLES.md](TABLES.md) を参照。現行リポジトリが提供する操作は ID 検索のみ。
+現在の検索はエンティティ全体を取得する。列型、制約、更新方針は [TABLES.md](../database/TABLES.md) を参照。現行リポジトリが提供する操作は ID 検索のみ。
 
 ## 4. 実行環境と設定
 
 | 設定 | 内容 |
 |---|---|
-| 実行基盤 | [.NET 10 / ASP.NET Core Web SDK](MapleBackEnd.csproj) |
-| Kestrel の既定値 | [appsettings.json](appsettings.json) の `http://127.0.0.1:5000` |
-| Development | [appsettings.Development.json](appsettings.Development.json) の `http://127.0.0.1:5100`。[http プロファイル](Properties/launchSettings.json) が Development を指定 |
+| 実行基盤 | [.NET 10 / ASP.NET Core Web SDK](../../MapleBackEnd.csproj) |
+| Kestrel の既定値 | [appsettings.json](../../appsettings.json) の `http://127.0.0.1:5000` |
+| Development | [appsettings.Development.json](../../appsettings.Development.json) の `http://127.0.0.1:5100`。[http プロファイル](../../Properties/launchSettings.json) が Development を指定 |
 | DB 接続 | `ConnectionStrings:MapleBackEndConnection`。環境変数名は `ConnectionStrings__MapleBackEndConnection`。設定が欠けると DbContext の構成時に例外が発生する |
 | OpenAPI | Development のみ `/openapi/v1.json` で定義を公開 |
 | 認可 | `UseAuthorization()` を呼び出す。現行の両コントローラには個別の閲覧権限チェックがない |
@@ -124,20 +124,20 @@ Host: 127.0.0.1:5100
 
 ### 定数とエラー応答の管理
 
-- [ConstantValues.cs](Constants/ConstantValues.cs) に API のパス、ルート名、接続文字列のキー、検証ログのカテゴリ、内部例外のメッセージを集約する。配信先の生成と配信アクションは同じ `RouteName.GET_MOVIE_STREAM` を参照する。
-- [Errors.cs](Constants/Errors.cs) は公開用のコードと文言を [ErrorDefinition](Constants/ErrorDefinition.cs) の組で定義する。呼び出し側が HTTP ステータスを決め、`ResponseFactory.CreateError` が定義とリクエスト情報から本文を作る。
+- [ConstantValues.cs](../../Constants/ConstantValues.cs) に API のパス、ルート名、接続文字列のキー、検証ログのカテゴリ、内部例外のメッセージを集約する。配信先の生成と配信アクションは同じ `RouteName.GET_MOVIE_STREAM` を参照する。
+- [Errors.cs](../../Constants/Errors.cs) は公開用のコードと文言を [ErrorDefinition](../../Constants/ErrorDefinition.cs) の組で定義する。呼び出し側が HTTP ステータスを決め、`ResponseFactory.CreateError` が定義とリクエスト情報から本文を作る。
 
 ## 5. ログと障害調査
 
 ### リクエストを追跡する
 
-1. 成功・エラー応答の JSON にある `requestId` の値でログを検索する。[ResponseFactory](Models/Responses/ResponseFactory.cs) は `HttpContext.TraceIdentifier` を応答の `RequestId` に設定する。ログの `RequestId` は ASP.NET Core のリクエストスコープから取り込む。
-2. 同じリクエストの開始（1001）で HTTP メソッドとパス、終了（1002）で `StatusCode` と `ElapsedMs` を確認する。[RequestLoggingMiddleware](Middlewares/RequestLoggingMiddleware.cs) が例外処理の外側で計測するため、共通ハンドラが返した 500 も終了ログに含まれる。クライアント切断によるキャンセルを捕捉した場合は 1004 を記録して再送出する。
+1. 成功・エラー応答の JSON にある `requestId` の値でログを検索する。[ResponseFactory](../../Models/Responses/ResponseFactory.cs) は `HttpContext.TraceIdentifier` を応答の `RequestId` に設定する。ログの `RequestId` は ASP.NET Core のリクエストスコープから取り込む。
+2. 同じリクエストの開始（1001）で HTTP メソッドとパス、終了（1002）で `StatusCode` と `ElapsedMs` を確認する。[RequestLoggingMiddleware](../../Middlewares/RequestLoggingMiddleware.cs) が例外処理の外側で計測するため、共通ハンドラが返した 500 も終了ログに含まれる。クライアント切断によるキャンセルを捕捉した場合は 1004 を記録して再送出する。
 3. 詳細を調べる場合は、下表の `EventId` で処理箇所を特定する。動画情報の取得と配信先へのアクセスには別々の `RequestId` が付く。
 
 ### Serilog の出力設定
 
-[Program.cs](Program.cs) で標準のログプロバイダーをクリアし、Serilog を登録する。各層は `ILogger<T>` に出力し、Serilog が `Enrich.FromLogContext()` でスコープの情報を取り込む。
+[Program.cs](../../Program.cs) で標準のログプロバイダーをクリアし、Serilog を登録する。各層は `ILogger<T>` に出力し、Serilog が `Enrich.FromLogContext()` でスコープの情報を取り込む。
 
 | 出力先 | 記録項目 |
 |---|---|
@@ -146,7 +146,7 @@ Host: 127.0.0.1:5100
 
 ファイルの設定パスは `Logs/MapleBackEnd-.log`。日付ごとに切り替え、同日でも 100 MiB に達すると次のファイルに切り替える。保持上限は **合計30ファイル**。1日に複数ファイルを出力すると、保存期間は30日より短くなる。
 
-| カテゴリ | [基本設定](appsettings.json) | [Development 適用時](appsettings.Development.json) |
+| カテゴリ | [基本設定](../../appsettings.json) | [Development 適用時](../../appsettings.Development.json) |
 |---|---|---|
 | 既定 | Warning | Warning |
 | `MapleBackEnd` | Information | Debug |
@@ -156,7 +156,7 @@ Host: 127.0.0.1:5100
 
 ### ログを追加するときのルール
 
-[LogConstant.cs](Constants/LogConstant.cs) の `LoggerMessage` に EventId、レベル、メッセージテンプレートを定義し、各層から拡張メソッドを呼ぶ。動画 ID などの値は構造化ログの引数で渡す。
+[LogConstant.cs](../../Constants/LogConstant.cs) の `LoggerMessage` に EventId、レベル、メッセージテンプレートを定義し、各層から拡張メソッドを呼ぶ。動画 ID などの値は構造化ログの引数で渡す。
 
 | レベル | 出力する箇所 |
 |---|---|
@@ -165,7 +165,7 @@ Host: 127.0.0.1:5100
 | Warning | 異常を検出しても代替処理などで続行できる場合 |
 | Error | 処理を継続できない例外を最終的に処理する箇所。例外オブジェクトを渡す |
 
-明示的な `throw` と再送出の `throw;` の直前に、判断理由や識別子を Debug で記録する。未処理例外は [GlobalExceptionHandler](Handlers/GlobalExceptionHandler.cs) で例外詳細を一度記録する。各層でログ専用の `catch` や `try-finally`、終了結果を保持する `outcome` は設けない。例外が発生した経路では、その層の完了イベントは出ない。例外を捕捉して処理を完結する場合は、その場で必要な情報を記録する。
+明示的な `throw` と再送出の `throw;` の直前に、判断理由や識別子を Debug で記録する。未処理例外は [GlobalExceptionHandler](../../Handlers/GlobalExceptionHandler.cs) で例外詳細を一度記録する。各層でログ専用の `catch` や `try-finally`、終了結果を保持する `outcome` は設けない。例外が発生した経路では、その層の完了イベントは出ない。例外を捕捉して処理を完結する場合は、その場で必要な情報を記録する。
 
 ### イベント一覧
 
