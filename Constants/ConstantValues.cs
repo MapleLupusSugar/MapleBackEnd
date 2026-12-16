@@ -32,6 +32,14 @@ public static class ConstantValues
         public const string BATTLE_TRANSACTION_REQUIRED = "戦闘情報の更新にはDBトランザクションが必要です。";
 
         public const string BATTLE_UPDATE_ROW_COUNT_INVALID = "戦闘情報の更新件数が1件ではありません。";
+
+        public const string GROUP_TRANSACTION_REQUIRED = "グループの行動状態更新にはDBトランザクションが必要です。";
+
+        public const string GROUP_UPDATE_ROW_COUNT_INVALID = "グループの更新件数が想定件数と一致しません。";
+
+        public const string GROUP_IDS_MISMATCH = "復元対象のグループIDが指定戦闘の所属グループと一致しません。";
+
+        public const string GROUP_STATUS_INVALID = "復元先の行動状態が不正、または行動中のグループが複数あります。";
     }
     
 }
