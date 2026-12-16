@@ -40,8 +40,8 @@ public static partial class LogConstant
     /// <summary>
     /// リクエスト終了
     /// </summary>
-    /// <param name="statusCode">リクエストHTTPメソッド</param>
-    /// <param name="elapsedMs">APIエンドポイント</param>
+    /// <param name="statusCode">応答のHTTPステータスコード</param>
+    /// <param name="elapsedMs">リクエスト開始からの経過時間（ミリ秒）</param>
     [LoggerMessage(
         EventId = 1002,
         Level = LogLevel.Information,
@@ -53,7 +53,7 @@ public static partial class LogConstant
     );
 
     /// <summary>
-    /// リクエストが悪いよ
+    /// モデル検証に失敗したアクションを記録する。
     /// </summary>
     [LoggerMessage(
         EventId = 1003,
@@ -64,6 +64,9 @@ public static partial class LogConstant
         string? action
     );
 
+    /// <summary>
+    /// クライアント切断による中断時に、応答の開始状況と経過時間を記録する。
+    /// </summary>
     [LoggerMessage(
     EventId = 1004,
     Level = LogLevel.Information,
@@ -75,6 +78,9 @@ public static partial class LogConstant
     long elapsedMs
 );
 
+    /// <summary>
+    /// 処理できなかった例外を再送出する直前に、HTTP応答の状態を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 1005,
         Level = LogLevel.Error,
@@ -86,6 +92,9 @@ public static partial class LogConstant
         long elapsedMs
     );
 
+    /// <summary>
+    /// 応答の生成に必要なリクエストIDを取得できず、例外を送出する直前に記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 1006,
         Level = LogLevel.Error,
@@ -143,7 +152,7 @@ public static partial class LogConstant
     );
 
     /// <summary>
-    /// 動画情報取得API Controller-動画存在しない
+    /// 動画情報取得アクションが応答を返す直前に記録する。
     /// </summary>
     [LoggerMessage(
         EventId = 2005,
@@ -153,12 +162,18 @@ public static partial class LogConstant
         this ILogger logger
     );
 
+    /// <summary>
+    /// 動画配信アクションの開始を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 2006,
         Level = LogLevel.Debug,
         Message = "動画配信API Controller-Foobar開始")]
     public static partial void ControllerStreamStarted(this ILogger logger);
 
+    /// <summary>
+    /// 動画配信アクションが応答を返す直前に記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 2007,
         Level = LogLevel.Debug,
@@ -195,6 +210,9 @@ public static partial class LogConstant
         Guid movieId
     );
 
+    /// <summary>
+    /// 配信先URLを生成できず、例外を送出する直前に対象の動画IDを記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 3003,
         Level = LogLevel.Error,
@@ -212,6 +230,9 @@ public static partial class LogConstant
         this ILogger logger
     );
 
+    /// <summary>
+    /// 動画が見つからず、配信先URLの生成を省略する場合に記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 3005,
         Level = LogLevel.Debug,
@@ -222,6 +243,9 @@ public static partial class LogConstant
 
     #region Repository・DB関連
 
+    /// <summary>
+    /// 動画IDによる検索の開始を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 4001,
         Level = LogLevel.Debug,
@@ -231,6 +255,9 @@ public static partial class LogConstant
         Guid movieId
     );
 
+    /// <summary>
+    /// 動画の検索完了時に、該当レコードの有無を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 4002,
         Level = LogLevel.Debug,
@@ -241,6 +268,9 @@ public static partial class LogConstant
         bool isFound
     );
 
+    /// <summary>
+    /// DB接続文字列が未設定の場合に、例外送出前に設定名だけを記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 4003,
         Level = LogLevel.Error,
@@ -350,6 +380,9 @@ public static partial class LogConstant
         int affectedRows
     );
 
+    /// <summary>
+    /// キャラクタIDによる検索開始を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 4012,
         Level = LogLevel.Debug,
@@ -359,6 +392,9 @@ public static partial class LogConstant
         int characterId
     );
 
+    /// <summary>
+    /// キャラクタの検索結果の有無を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 4013,
         Level = LogLevel.Debug,
@@ -369,6 +405,9 @@ public static partial class LogConstant
         bool found
     );
 
+    /// <summary>
+    /// 指定グループに所属するキャラクタの一覧取得開始を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 4014,
         Level = LogLevel.Debug,
@@ -378,6 +417,9 @@ public static partial class LogConstant
         int groupId
     );
 
+    /// <summary>
+    /// 指定グループから取得したキャラクタ数を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 4015,
         Level = LogLevel.Debug,
@@ -388,6 +430,9 @@ public static partial class LogConstant
         int count
     );
 
+    /// <summary>
+    /// グループIDによる検索開始を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 4016,
         Level = LogLevel.Debug,
@@ -397,6 +442,9 @@ public static partial class LogConstant
         int groupId
     );
 
+    /// <summary>
+    /// グループの検索結果の有無を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 4017,
         Level = LogLevel.Debug,
@@ -407,6 +455,9 @@ public static partial class LogConstant
         bool found
     );
 
+    /// <summary>
+    /// 指定戦闘に所属するグループの一覧取得開始を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 4018,
         Level = LogLevel.Debug,
@@ -416,6 +467,9 @@ public static partial class LogConstant
         int battleId
     );
 
+    /// <summary>
+    /// 指定戦闘から取得したグループ数を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 4019,
         Level = LogLevel.Debug,
@@ -426,6 +480,9 @@ public static partial class LogConstant
         int count
     );
 
+    /// <summary>
+    /// 行動状態を1段階進める処理の開始を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 4020,
         Level = LogLevel.Debug,
@@ -435,6 +492,9 @@ public static partial class LogConstant
         int groupId
     );
 
+    /// <summary>
+    /// Undo・Redoによる行動状態の復元開始を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 4021,
         Level = LogLevel.Debug,
@@ -444,6 +504,9 @@ public static partial class LogConstant
         int battleId
     );
 
+    /// <summary>
+    /// 戦闘内の全グループを未行動に戻す処理の開始を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 4022,
         Level = LogLevel.Debug,
@@ -453,6 +516,9 @@ public static partial class LogConstant
         int battleId
     );
 
+    /// <summary>
+    /// 復元先の状態と所属グループIDの照合を終えた時点の対象件数を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 4023,
         Level = LogLevel.Debug,
@@ -463,6 +529,13 @@ public static partial class LogConstant
         int count
     );
 
+    /// <summary>
+    /// 復元用の更新SQLごとに、復元先の状態と更新件数を記録する。
+    /// </summary>
+    /// <param name="logger">出力先のロガー</param>
+    /// <param name="battleId">対象の戦闘ID</param>
+    /// <param name="status">復元先の状態（0：未行動、1：行動中、2：行動済）</param>
+    /// <param name="affectedRows">今回のバッチで更新した件数</param>
     [LoggerMessage(
         EventId = 4024,
         Level = LogLevel.Debug,
@@ -474,6 +547,13 @@ public static partial class LogConstant
         int affectedRows
     );
 
+    /// <summary>
+    /// 更新件数の検証後、コミット前に操作単位の合計更新件数を記録する。
+    /// </summary>
+    /// <param name="logger">出力先のロガー</param>
+    /// <param name="operation">更新メソッド名</param>
+    /// <param name="targetId">TransitStatusではグループID、SetStatuses・ResetStatusesでは戦闘ID</param>
+    /// <param name="affectedRows">操作全体の更新件数</param>
     [LoggerMessage(
         EventId = 4025,
         Level = LogLevel.Debug,
@@ -485,6 +565,12 @@ public static partial class LogConstant
         int affectedRows
     );
 
+    /// <summary>
+    /// トランザクション未開始で更新を拒否する際に、操作名と対象IDを記録する。
+    /// </summary>
+    /// <param name="logger">出力先のロガー</param>
+    /// <param name="operation">更新メソッド名</param>
+    /// <param name="targetId">TransitStatusではグループID、SetStatuses・ResetStatusesでは戦闘ID</param>
     [LoggerMessage(
         EventId = 4026,
         Level = LogLevel.Error,
@@ -495,6 +581,14 @@ public static partial class LogConstant
         int targetId
     );
 
+    /// <summary>
+    /// 更新件数が一致せず例外を送出する直前に、期待件数と実際の更新件数を記録する。
+    /// </summary>
+    /// <param name="logger">出力先のロガー</param>
+    /// <param name="operation">更新メソッド名</param>
+    /// <param name="targetId">TransitStatusではグループID、SetStatuses・ResetStatusesでは戦闘ID</param>
+    /// <param name="expectedRows">今回のSQLで更新する予定の件数</param>
+    /// <param name="affectedRows">今回のSQLで実際に更新した件数</param>
     [LoggerMessage(
         EventId = 4027,
         Level = LogLevel.Error,
@@ -507,6 +601,13 @@ public static partial class LogConstant
         int affectedRows
     );
 
+    /// <summary>
+    /// 所属グループと復元対象のID集合が異なる場合に、双方の件数を記録する。
+    /// </summary>
+    /// <param name="logger">出力先のロガー</param>
+    /// <param name="battleId">対象の戦闘ID</param>
+    /// <param name="expectedCount">DB上で戦闘に所属するグループ数</param>
+    /// <param name="suppliedCount">復元用辞書のキー数</param>
     [LoggerMessage(
         EventId = 4028,
         Level = LogLevel.Error,
@@ -518,6 +619,9 @@ public static partial class LogConstant
         int suppliedCount
     );
 
+    /// <summary>
+    /// 未定義の状態または複数の行動中グループを検出した戦闘IDを記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 4029,
         Level = LogLevel.Error,
@@ -531,6 +635,9 @@ public static partial class LogConstant
 
     #region 共通例外・システム障害関連
 
+    /// <summary>
+    /// 共通例外ハンドラで未処理例外の詳細を記録する。
+    /// </summary>
     [LoggerMessage(
         EventId = 9001,
         Level = LogLevel.Error,
