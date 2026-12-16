@@ -20,6 +20,8 @@ namespace MapleBackEnd.Repositories
         public async Task<Character?> GetFromId(int id, CancellationToken cancelToken)
         {
             _logger.GetCharacterStarted(id);
+
+            // キャラクタIDで1件検索し、未登録の場合はnullをそのまま呼び出し元へ返す。
             var result = await _dbContext.Characters.AsNoTracking()
                 .FirstOrDefaultAsync(record => record.Id == id, cancelToken);
 
@@ -31,6 +33,8 @@ namespace MapleBackEnd.Repositories
         public async Task<List<Character>> GetFromGroupId(int groupId, CancellationToken cancelToken)
         {
             _logger.GetCharactersStarted(groupId);
+
+            // 指定グループの全キャラクタをID昇順で取得する。所属者がいない場合は空リストになる。
             var results = await _dbContext.Characters.AsNoTracking()
                 .Where(record => record.GroupId == groupId)
                 .OrderBy(record => record.Id)
