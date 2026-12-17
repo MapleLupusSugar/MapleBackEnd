@@ -9,6 +9,7 @@ namespace MapleBackEnd.Repositories
     {
         /// <summary>
         /// 効果を付与する。
+        /// 同対象に同名効果を付与する場合は上書きする。
         /// </summary>
         /// <param name="effect">付与する効果DTO</param>
         /// <param name="cancellationToken">キャンセルトークン</param>
@@ -17,8 +18,10 @@ namespace MapleBackEnd.Repositories
 
         /// <summary>
         /// 術者に紐づく効果全ての残りラウンド数を-1する。
+        /// 残りラウンド数が現在1である場合は削除。
+        /// nullのものは無視。
         /// </summary>
-        /// <param name="casterId">術者のキャラクタID</param>
+        /// <param name="casterId">術者のキャラクタグループID</param>
         /// <param name="cancellationToken">キャンセルトークン</param>
         /// <returns></returns>
         Task SubtractRemainingByCaster(int casterId, CancellationToken cancellationToken);
@@ -39,11 +42,5 @@ namespace MapleBackEnd.Repositories
         /// <returns></returns>
         Task ClearEffectByTarget(int targetId, CancellationToken cancellationToken);
 
-        /// <summary>
-        /// 残りラウンドが0である効果を削除する。
-        /// </summary>
-        /// <param name="cancellationToken"></param>
-        /// <returns></returns>
-        Task ClearEffectRemainingZero(CancellationToken cancellationToken);
     }
 }
