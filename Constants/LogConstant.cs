@@ -631,6 +631,51 @@ public static partial class LogConstant
         int battleId
     );
 
+    /// <summary>
+    /// キャラクタ効果付与の開始を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4037,
+        Level = LogLevel.Debug,
+        Message = "効果付与開始 CasterId:{CasterId} TargetCount:{TargetCount}")]
+    public static partial void EffectAddStarted(this ILogger logger, int casterId, int targetCount);
+
+    /// <summary>
+    /// 効果更新の開始を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4038,
+        Level = LogLevel.Debug,
+        Message = "効果操作開始 Operation:{Operation} TargetId:{TargetId}")]
+    public static partial void EffectOperationStarted(this ILogger logger, string operation, int targetId);
+
+    /// <summary>
+    /// 効果更新SQLの完了を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4039,
+        Level = LogLevel.Debug,
+        Message = "効果更新SQL完了 Operation:{Operation} AffectedRows:{AffectedRows}")]
+    public static partial void EffectOperationFinished(this ILogger logger, string operation, int affectedRows);
+
+    /// <summary>
+    /// トランザクション未開始による例外送出直前に記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4040,
+        Level = LogLevel.Error,
+        Message = "効果更新トランザクションなし Operation:{Operation}")]
+    public static partial void EffectTransactionMissing(this ILogger logger, string operation);
+
+    /// <summary>
+    /// 効果の失効削除と残りターン数の更新件数を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4041,
+        Level = LogLevel.Debug,
+        Message = "効果ターン更新SQL完了 GroupId:{GroupId} DeletedRows:{DeletedRows} UpdatedRows:{UpdatedRows}")]
+    public static partial void EffectTurnsUpdated(this ILogger logger, int groupId, int deletedRows, int updatedRows);
+
     #endregion
 
     #region DBトランザクション管理
