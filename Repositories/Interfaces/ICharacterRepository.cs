@@ -1,30 +1,25 @@
-using MapleBackEnd.Models.Entities;
+namespace MapleBackEnd.Repositories;
 
-namespace MapleBackEnd.Repositories
+/// <summary>
+/// グループの行動状態の操作を担当するリポジトリインターフェース。
+/// </summary>
+public interface ICharacterRepository
 {
     /// <summary>
-    /// グループの行動状態の操作を担当するリポジトリインターフェース
+    /// 指定したグループの行動状態を1段階遷移させる。
+    /// STANDBYからACTIVE、ACTIVEからDONEへ遷移する。
+    /// DONEの場合は更新しない。
     /// </summary>
-    public interface ICharacterRepository
-    {
-        /// <summary>
-        /// グループIDから、行動状態を遷移させる
-        /// 未行動(STANDBY)->行動中(ACTIVE)
-        /// 行動中(ACTIVE)->行動済(STANDBY)
-        /// </summary>
-        /// <param name="groupId">キャラクタグループID</param>
-        /// <param name="cancellationToken">キャンセルトークン</param>
-        /// <return>更新したならtrue してない(ID不一致やDONEのとき)ならfalse</return>
-        Task<bool> TransitStatus(int groupId, CancellationToken cancellationToken);
+    /// <param name="groupId">キャラクタグループID。</param>
+    /// <param name="cancellationToken">キャンセルトークン。</param>
+    /// <returns>更新した場合はtrue、対象が存在しないかDONEの場合はfalse。</returns>
+    Task<bool> TransitStatus(int groupId, CancellationToken cancellationToken);
 
-        /// <summary>
-        /// 戦闘に属する全グループの行動状態を未行動(STANDBY)にする
-        /// </summary>
-        /// <param name="battleId">戦闘ID</param>
-        /// <param name="cancellationToken">キャンセルトークン</param>
-        /// <returns></returns>
-        Task InitStatus(int battleId, CancellationToken cancellationToken);
-
-
-    }
+    /// <summary>
+    /// 指定した戦闘に属する全グループの行動状態をSTANDBYに初期化する。
+    /// </summary>
+    /// <param name="battleId">戦闘ID。</param>
+    /// <param name="cancellationToken">キャンセルトークン。</param>
+    /// <returns>初期化処理の完了を表すタスク。</returns>
+    Task InitStatus(int battleId, CancellationToken cancellationToken);
 }
