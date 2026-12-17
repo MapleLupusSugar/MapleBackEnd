@@ -325,40 +325,28 @@ IS_UNDONEだけでは、Undo後に新規操作した場合の無効になったR
 
 ### 6.3 既存実装規則への準拠
 
-ARCHITECTURE.mdに従いController・Service・Repositoryの責務を分離する。APIパス・エラー定義・ログ定義は既存の定数管理方針に従う。Controller/Service/Repositoryの開始・内部経過・分岐・終了をDebug、HTTP開始・終了をInformation、続行可能な異常をWarning、明示的な例外送出・再送出の直前と共通例外ハンドラでの未処理例外の記録をErrorとする。実装済みのRepositoryは6.4・6.5を参照。CharacterRepositoryとCharacterGroupRepositoryのEventIdは[ログ一覧](../architecture/ARCHITECTURE.md)の4012～4029を使用する。スナップショットや説明文全文を無条件にログ出力しない。
+ARCHITECTURE.mdに従いController・Service・Repositoryの責務を分離する。APIパス・エラー定義・ログ定義は既存の定数管理方針に従う。Controller/Service/Repositoryの開始・内部経過・分岐・終了をDebug、HTTP開始・終了をInformation、続行可能な異常をWarning、明示的な例外送出・再送出の直前と共通例外ハンドラでの未処理例外の記録をErrorとする。Repositoryの再設計方針は6.4を参照。スナップショットや説明文全文を無条件にログ出力しない。
 
-### 6.4 BattleRepositoryの実装方針
+### 6.4 リソース単位のRepository構成
 
-- IBattleRepositoryは GetFromId、AddRound、AddRevision、SetRound を非同期メソッドとして提供する。CancellationTokenをDB処理まで伝達する。
-- GetFromIdはAsNoTrackingで現在のDB値を取得し、不存在時はnullを返す。
-- AddRound / SetRoundはROUNDのみ、AddRevisionはREVISIONのみを更新する。
-- 更新にはExecuteUpdateAsyncを使用する。ServiceがITransactionManager.Beginで開始し、各RepositoryはTransactionManagerと同じScoped AppDbContextを共有する。RepositoryはSaveChanges・コミット・ロールバックを行わない。更新SQLは即時実行されるため、更新後のスナップショットは同一トランザクション内で取得する。
-- ExecuteUpdateAsyncは変更トラッカーを同期しないため、Battleを追跡状態で併用しないこと。その他のRepositoryが追跡型更新を採用する場合のSaveChangesとスナップショット取得の順序は共通更新処理設計で決定する。
-- トランザクション未開始（4010）または更新件数が1件でない場合（4011）は、Errorログを出してInvalidOperationExceptionを送出する。呼び出し元がロールバックする。業務上の不存在、REVISION不一致、状態遷移条件は共通更新処理で事前に判定する。
-- 更新の直列化・revision一致検証は呼び出し元の責務であり、このRepository単独では競合制御を完結しない。
-- DIはScoped。ログEventIdは4004～4011。更新完了ログはSQL実行完了を示し、トランザクションのコミット完了ではない。
+テーブルとRepositoryの一対一対応を廃止し、操作対象のリソース単位で分割する。必要な取得・更新条件に応じて複数テーブルの参照やJOINを許容する。
 
-### 6.5 CharacterRepository・CharacterGroupRepository
+| Repository | 責務 | 主な対象テーブル |
+|---|---|---|
+| CharacterRepository | キャラクタ情報取得、行動状態遷移・初期化 | CHARACTER、CHARACTER_GROUP |
+| EffectRepository | キャラクタ効果取得・付与・剥奪・ターン数更新 | EFFECT、CHARACTER |
+| BattleRepository | 戦闘情報取得、ラウンド進行・REVISION管理 | BATTLE |
+| FieldEffectRepository | フィールド効果取得・生成・削除・ターン数更新 | FIELD_EFFECT、CHARACTER |
+| BattleStateRepository | 戦闘状態一括取得、履歴用スナップショット取得・復元 | OPERATION_HISTORYを除く5テーブル |
+| OperationHistoryRepository | 操作履歴取得・登録・更新 | OPERATION_HISTORY |
 
-[ICharacterRepository](../../Repositories/Interfaces/ICharacterRepository.cs) と [ICharacterGroupRepository](../../Repositories/Interfaces/ICharacterGroupRepository.cs) は Scoped で登録する。以下は末尾の共通引数 `CancellationToken cancelToken` を省略した表記。すべての DB 操作にこのトークンを渡す。取得は `AsNoTracking` を使用し、単件の該当なしは null、一覧の該当なしは空リストを返す。
+ラウンド進行ではBattleRepositoryがROUNDを操作し、CharacterRepositoryが行動状態を初期化する。Serviceが同一トランザクション内で両操作を制御する。
 
-| Repository | メソッド | 戻り値 | 処理 |
-|---|---|---|---|
-| Character | `GetFromId(int id)` | `Task<Character?>` | ID で1件取得 |
-| Character | `GetFromGroupId(int groupId)` | `Task<List<Character>>` | グループ所属の全キャラクタを ID 昇順で取得 |
-| CharacterGroup | `GetFromId(int id)` | `Task<CharacterGroup?>` | ID で1件取得 |
-| CharacterGroup | `GetFromBattleId(int battleId)` | `Task<List<CharacterGroup>>` | 戦闘所属の全グループを ID 昇順で取得 |
-| CharacterGroup | `TransitStatus(int groupId)` | `Task` | STANDBY(0) → ACTIVE(1) → DONE(2) の1段階を単一 SQL で進める。対象なし・DONE は更新0件で例外 |
-| CharacterGroup | `SetStatuses(int battleId, Dictionary<int, CharacterGroupStatus> statuses)` | `Task` | Undo・Redo 用にグループ ID ごとの STATUS を復元 |
-| CharacterGroup | `ResetStatuses(int battleId)` | `Task` | ラウンド更新・一括初期化で全件を STANDBY に戻し、事前の所属件数と更新件数を照合 |
+Undo・RedoではServiceが復元する履歴・スナップショットを決定し、BattleStateRepositoryが指定された状態を復元する。OperationHistoryRepositoryは履歴を管理し、BattleRepositoryはREVISIONを加算する。REVISIONとキャラクタ・グループ基本情報は復元対象外。
 
-更新は呼び出し元が開始した同一 AppDbContext の明示的なトランザクション内で、`ExecuteUpdateAsync` により STATUS のみを変更する。ID・BATTLE_ID・NAME を保ち、削除・再登録は行わない。他グループの状態確認、戦闘単位の直列化、競合判定、REVISION 加算は Service 側が担う。途中失敗・キャンセル時には呼び出し元が全体をロールバックする。
+### 6.5 再設計の進捗
 
-**復元の手順**
-
-1. 辞書の値が定義済みで、ACTIVE が最大1件であることを検証する。キー集合を戦闘所属の全 ID と照合し、過不足・別戦闘の ID を更新前に拒否する。双方が空なら更新は0件で完了する。
-2. STANDBY、DONE、ACTIVE の順に、戦闘 ID と対象グループ ID の両方で絞り込んで更新する。旧 ACTIVE が別の状態に移った後に新 ACTIVE を設定するため、[UX_CHARACTER_GROUP_ACTING](../../DBQuery/CHARACTER_GROUP.sql) を更新途中も満たす。
-3. 同じ復元先の ID は最大1,000件ずつ更新し、各 SQL の対象件数と更新件数を照合する。トランザクション未開始・検証失敗・件数不一致では Error を記録して `InvalidOperationException` を送出する。
+旧インターフェース・実装は取り下げ、新構成の6種類について空のインターフェースと実装クラスを用意する。CharacterGroupRepositoryはCharacterRepositoryへ統合する方針とし、旧ファイルを廃止する。各メソッドの定義、実装、DI登録の追加、旧ログ・例外定数の整理は今後の設計・製造で行う。
 
 ### 6.6 トランザクションの実行範囲
 

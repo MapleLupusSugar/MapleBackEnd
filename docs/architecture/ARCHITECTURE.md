@@ -112,7 +112,7 @@ Host: 127.0.0.1:5100
 
 ### 複数のRepositoryにまたがるトランザクション
 
-Service は [ITransactionManager](../../Transactions/Interfaces/ITransactionManager.cs) を通して一連の更新の開始・確定・取消を指示する。公開する型は `Task` と `CancellationToken` のみ。テーブル単位の Repository から独立した `MapleBackEnd.Transactions` に DB 操作を集約する。
+Service は [ITransactionManager](../../Transactions/Interfaces/ITransactionManager.cs) を通して一連の更新の開始・確定・取消を指示する。公開する型は `Task` と `CancellationToken` のみ。リソース単位の Repository から独立した `MapleBackEnd.Transactions` に DB 操作を集約する。
 
 | メソッド | 実行内容と状態 |
 |---|---|

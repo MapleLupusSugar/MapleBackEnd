@@ -24,7 +24,6 @@ builder.Services.AddScoped<ITransactionManager, TransactionManager>();
 builder.Services.AddScoped<IMovieInfoRepository, MovieInfoRepository>();
 builder.Services.AddScoped<IBattleRepository, BattleRepository>();
 builder.Services.AddScoped<ICharacterRepository, CharacterRepository>();
-builder.Services.AddScoped<ICharacterGroupRepository, CharacterGroupRepository>();
 
 //HTTPコンテキストアクセサ登録
 builder.Services.AddHttpContextAccessor();

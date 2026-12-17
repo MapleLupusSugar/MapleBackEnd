@@ -1,7 +1,7 @@
 namespace MapleBackEnd.Repositories
 {
     /// <summary>
-    /// OperationHistoryリポジトリインターフェース
+    /// 操作履歴の取得・登録および更新を担当するリポジトリインターフェース
     /// </summary>
     public interface IOperationHistoryRepository
     {
