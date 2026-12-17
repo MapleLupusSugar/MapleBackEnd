@@ -22,7 +22,7 @@ public sealed class CharacterRepository(
         CancellationToken cancellationToken)
     {
         _logger.GroupTransitionStarted(groupId);
-        EnsureUpdateTransaction(nameof(TransitStatus), groupId);
+        EnsureTransactionActive(nameof(TransitStatus), groupId);
 
         // STANDBYからACTIVE、ACTIVEからDONEへの遷移のみを許可する。
         // DONEはWHERE条件に含めず、他グループのACTIVE状態も確認しない。
@@ -51,7 +51,7 @@ public sealed class CharacterRepository(
         CancellationToken cancellationToken)
     {
         _logger.GroupResetStarted(battleId);
-        EnsureUpdateTransaction(nameof(InitStatus), battleId);
+        EnsureTransactionActive(nameof(InitStatus), battleId);
 
         // 指定戦闘に所属する全グループを未行動状態に戻す。
         var affectedRows = await _dbContext.CharacterGroups
@@ -74,7 +74,7 @@ public sealed class CharacterRepository(
     /// <exception cref="InvalidOperationException">
     /// DBトランザクションが開始されていない場合。
     /// </exception>
-    private void EnsureUpdateTransaction(string operation, int targetId)
+    private void EnsureTransactionActive(string operation, int targetId)
     {
         if (_dbContext.Database.CurrentTransaction is null)
         {
