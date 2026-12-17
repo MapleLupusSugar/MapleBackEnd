@@ -308,8 +308,8 @@ public static partial class LogConstant
     [LoggerMessage(
         EventId = 4006,
         Level = LogLevel.Debug,
-        Message = "戦闘情報 Repository-AddRound 開始 BattleId:{BattleId}")]
-    public static partial void RepositoryAddRoundStarted(
+        Message = "戦闘情報 Repository-IncrementRound 開始 BattleId:{BattleId}")]
+    public static partial void RepositoryIncrementRoundStarted(
         this ILogger logger,
         int battleId
     );
@@ -320,8 +320,8 @@ public static partial class LogConstant
     [LoggerMessage(
         EventId = 4007,
         Level = LogLevel.Debug,
-        Message = "戦闘情報 Repository-AddRevision 開始 BattleId:{BattleId}")]
-    public static partial void RepositoryAddRevisionStarted(
+        Message = "戦闘情報 Repository-IncrementRevision 開始 BattleId:{BattleId}")]
+    public static partial void RepositoryIncrementRevisionStarted(
         this ILogger logger,
         int battleId
     );
