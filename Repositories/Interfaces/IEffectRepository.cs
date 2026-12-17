@@ -13,18 +13,18 @@ namespace MapleBackEnd.Repositories
         /// </summary>
         /// <param name="effect">付与する効果DTO</param>
         /// <param name="cancellationToken">キャンセルトークン</param>
-        /// <returns>更新件数</returns>
-        Task<int> AddEffect(EffectDto effect,  CancellationToken cancellationToken);
+        /// <returns>新規登録件数と上書き更新件数の合計</returns>
+        Task<int> AddEffect(EffectDto effect, CancellationToken cancellationToken);
 
         /// <summary>
-        /// 術者に紐づく効果全ての残りラウンド数を-1する。
-        /// 残りラウンド数が現在1である場合は削除。
-        /// nullのものは無視。
+        /// 指定グループに所属するキャラクタが術者となっている
+        /// 全効果の残りターン数を1減算する。
+        /// 残りターン数が1の効果は削除する。
+        /// 永続効果は変更しない。
         /// </summary>
-        /// <param name="casterId">術者のキャラクタグループID</param>
-        /// <param name="cancellationToken">キャンセルトークン</param>
-        /// <returns></returns>
-        Task SubtractRemainingByCaster(int casterId, CancellationToken cancellationToken);
+        Task SubtractRemainingByGroup(
+            int groupId,
+            CancellationToken cancellationToken);
 
         /// <summary>
         /// 効果を剥奪する。
