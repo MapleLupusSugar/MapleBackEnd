@@ -676,6 +676,42 @@ public static partial class LogConstant
         Message = "効果ターン更新SQL完了 GroupId:{GroupId} DeletedRows:{DeletedRows} UpdatedRows:{UpdatedRows}")]
     public static partial void EffectTurnsUpdated(this ILogger logger, int groupId, int deletedRows, int updatedRows);
 
+    /// <summary>
+    /// フィールド効果操作の開始を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4042,
+        Level = LogLevel.Debug,
+        Message = "フィールド効果操作開始 Operation:{Operation} TargetId:{TargetId}")]
+    public static partial void FieldEffectOperationStarted(this ILogger logger, string operation, int targetId);
+
+    /// <summary>
+    /// フィールド効果更新の完了を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4043,
+        Level = LogLevel.Debug,
+        Message = "フィールド効果更新SQL完了 Operation:{Operation} AffectedRows:{AffectedRows}")]
+    public static partial void FieldEffectOperationFinished(this ILogger logger, string operation, int affectedRows);
+
+    /// <summary>
+    /// トランザクション未開始による例外送出直前に記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4044,
+        Level = LogLevel.Error,
+        Message = "フィールド効果更新トランザクションなし Operation:{Operation}")]
+    public static partial void FieldEffectTransactionMissing(this ILogger logger, string operation);
+
+    /// <summary>
+    /// フィールド効果の失効削除と残りターン数の更新件数を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4045,
+        Level = LogLevel.Debug,
+        Message = "フィールド効果ターン更新SQL完了 GroupId:{GroupId} DeletedRows:{DeletedRows} UpdatedRows:{UpdatedRows}")]
+    public static partial void FieldEffectTurnsUpdated(this ILogger logger, int groupId, int deletedRows, int updatedRows);
+
     #endregion
 
     #region DBトランザクション管理

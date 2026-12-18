@@ -13,7 +13,7 @@ namespace MapleBackEnd.Repositories
         /// <param name="fEffect">付与するフィールド効果DTO</param>
         /// <param name="cancellationToken">キャンセルトークン</param>
         /// <returns>追加できたならtrue</returns>
-        Task<bool> AddFieldEffect (FieldEffectDto fEffect, CancellationToken cancellationToken);
+        Task<bool> AddFieldEffect(FieldEffectDto fEffect, CancellationToken cancellationToken);
 
         /// <summary>
         /// 指定グループに所属するキャラクタが術者となっている
@@ -31,6 +31,6 @@ namespace MapleBackEnd.Repositories
         /// <param name="fEffectId">フィールド効果ID</param>
         /// <param name="cancellationToken">キャンセルトークン</param>
         /// <returns>削除できたならtrue</returns>
-        Task<bool> DeleteEffect(int fEffectId, CancellationToken cancellationToken);
+        Task<bool> DeleteFieldEffect(int fEffectId, CancellationToken cancellationToken);
     }
 }

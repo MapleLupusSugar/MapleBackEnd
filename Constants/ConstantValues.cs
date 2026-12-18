@@ -35,6 +35,8 @@ public static class ConstantValues
 
         public const string EFFECT_TRANSACTION_REQUIRED = "効果の更新にはDBトランザクションが必要です。";
 
+        public const string FIELD_EFFECT_TRANSACTION_REQUIRED = "フィールド効果の更新にはDBトランザクションが必要です。";
+
         public const string GROUP_TRANSACTION_REQUIRED = "グループの行動状態更新にはDBトランザクションが必要です。";
 
         public const string GROUP_UPDATE_ROW_COUNT_INVALID = "グループの更新件数が想定件数と一致しません。";

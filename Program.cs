@@ -25,6 +25,7 @@ builder.Services.AddScoped<IMovieInfoRepository, MovieInfoRepository>();
 builder.Services.AddScoped<IBattleRepository, BattleRepository>();
 builder.Services.AddScoped<ICharacterRepository, CharacterRepository>();
 builder.Services.AddScoped<IEffectRepository, EffectRepository>();
+builder.Services.AddScoped<IFieldEffectRepository, FieldEffectRepository>();
 
 //HTTPコンテキストアクセサ登録
 builder.Services.AddHttpContextAccessor();
