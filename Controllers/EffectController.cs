@@ -27,20 +27,20 @@ public sealed class EffectController(
     /// キャラクタ効果を付与・上書きする。
     /// </summary>
     [HttpPut(Name = RouteName.TRPG_ADD_EFFECT)]
-    public Task<IActionResult> AddEffect(
+    public async Task<IActionResult> AddEffect(
         [FromBody] AddEffectRequest request,
         CancellationToken cancellationToken)
     {
         //C0. 開始ログ
 
         //C1. サービス呼び出し
-        var responseData = _effectService.AddEffect(request, cancellationToken);
+        var responseData = await _effectService.AddEffect(request, cancellationToken);
 
         //C2. サービス実行結果判定
 
 
         //C3. レスポンス生成
-        var response = Ok(_responseFactory.CreateSuccess());
+        var response = Ok(_responseFactory.CreateSuccess(responseData));
 
         //C99. 終了ログ・返却
         return response;
@@ -51,11 +51,22 @@ public sealed class EffectController(
     /// 指定したキャラクタ効果を剥奪する。
     /// </summary>
     [HttpDelete(API_TRPG_ID_ROUTE, Name = RouteName.TRPG_DELETE_EFFECT)]
-    public Task<IActionResult> DeleteEffect(
+    public async Task<IActionResult> DeleteEffect(
         [FromRoute, Range(1, int.MaxValue)] int id,
         [FromQuery] DeleteEffectRequest request,
         CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        //C0. 開始ログ
+
+        //C1. サービス呼び出し
+        var responseData = await _effectService.DeleteEffect(request, cancellationToken);
+
+        //C2. サービス実行結果判定
+
+        //C3. レスポンス生成
+        var response = Ok(_responseFactory.CreateSuccess(responseData));
+
+        //C99. 終了ログ・返却
+        return response;
     }
 }

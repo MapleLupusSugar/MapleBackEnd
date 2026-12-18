@@ -9,4 +9,6 @@ namespace MapleBackEnd.Services;
 public interface IEffectService
 {
     Task<EffectResponseData> AddEffect(AddEffectRequest request, CancellationToken cancellationToken);
+
+    Task<bool> DeleteEffect(DeleteEffectRequest request, CancellationToken cancellationToken);
 }
