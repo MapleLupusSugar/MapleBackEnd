@@ -5,5 +5,8 @@ namespace MapleBackEnd.Repositories
     /// </summary>
     public interface IBattleStateRepository
     {
+        Task GetBattleState();
+
+        Task RestoreFromSnapShot();
     }
 }

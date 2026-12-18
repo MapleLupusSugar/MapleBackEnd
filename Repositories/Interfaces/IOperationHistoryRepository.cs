@@ -5,5 +5,6 @@ namespace MapleBackEnd.Repositories
     /// </summary>
     public interface IOperationHistoryRepository
     {
+        
     }
 }

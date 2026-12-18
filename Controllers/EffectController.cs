@@ -31,7 +31,20 @@ public sealed class EffectController(
         [FromBody] AddEffectRequest request,
         CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        //C0. 開始ログ
+
+        //C1. サービス呼び出し
+        var responseData = _effectService.AddEffect(request, cancellationToken);
+
+        //C2. サービス実行結果判定
+
+
+        //C3. レスポンス生成
+        var response = Ok(_responseFactory.CreateSuccess());
+
+        //C99. 終了ログ・返却
+        return response;
+
     }
 
     /// <summary>

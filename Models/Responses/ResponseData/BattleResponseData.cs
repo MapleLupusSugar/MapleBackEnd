@@ -33,7 +33,7 @@ public record BattleResponseData
     /// <summary>
     /// 有効なキャラクタ効果。
     /// </summary>
-    public required EffectData[] Effects { get; init; }
+    public required EffectResponseData[] Effects { get; init; }
 
     /// <summary>
     /// 有効なフィールド効果。

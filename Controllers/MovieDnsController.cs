@@ -39,7 +39,7 @@ public sealed class MovieDnsController(
 
             //C1.リクエスト検証
 
-            //空文字非許容
+            //全0のGUID非許容
             if (request.Id == Guid.Empty)
             {
                 _logger.ControllerResolveEmptyId();

@@ -3,7 +3,7 @@ namespace MapleBackEnd.Models.Responses;
 /// <summary>
 /// 戦闘状態に含まれるキャラクタ効果情報。
 /// </summary>
-public record EffectData
+public record EffectResponseData
 {
     /// <summary>
     /// レコードID。
