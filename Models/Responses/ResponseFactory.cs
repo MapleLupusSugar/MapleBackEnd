@@ -9,7 +9,7 @@ namespace MapleBackEnd.Models.Responses
     public sealed class ResponseFactory(
         IHttpContextAccessor httpContextAccessor,
         ILogger<ResponseFactory> logger
-    )
+    ) : IResponseFactory
     {
         /// <summary>
         /// HTTPコンテキストアクセサ

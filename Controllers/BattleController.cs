@@ -16,11 +16,11 @@ namespace MapleBackEnd.Controllers;
 [Route(API_TRPG_BATTLES_ROUTE)]
 public sealed class BattleController(
     IBattleService battleService,
-    ResponseFactory responseFactory,
+    IResponseFactory responseFactory,
     ILogger<BattleController> logger) : ControllerBase
 {
     private readonly IBattleService _battleService = battleService;
-    private readonly ResponseFactory _responseFactory = responseFactory;
+    private readonly IResponseFactory _responseFactory = responseFactory;
     private readonly ILogger<BattleController> _logger = logger;
 
     /// <summary>

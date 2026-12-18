@@ -16,11 +16,11 @@ namespace MapleBackEnd.Controllers;
 [Route(API_TRPG_GROUPS_ROUTE)]
 public sealed class GroupController(
     IGroupService groupService,
-    ResponseFactory responseFactory,
+    IResponseFactory responseFactory,
     ILogger<GroupController> logger) : ControllerBase
 {
     private readonly IGroupService _groupService = groupService;
-    private readonly ResponseFactory _responseFactory = responseFactory;
+    private readonly IResponseFactory _responseFactory = responseFactory;
     private readonly ILogger<GroupController> _logger = logger;
 
     /// <summary>

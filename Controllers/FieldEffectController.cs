@@ -16,11 +16,11 @@ namespace MapleBackEnd.Controllers;
 [Route(API_TRPG_FIELD_EFFECTS_ROUTE)]
 public sealed class FieldEffectController(
     IFieldEffectService fieldEffectService,
-    ResponseFactory responseFactory,
+    IResponseFactory responseFactory,
     ILogger<FieldEffectController> logger) : ControllerBase
 {
     private readonly IFieldEffectService _fieldEffectService = fieldEffectService;
-    private readonly ResponseFactory _responseFactory = responseFactory;
+    private readonly IResponseFactory _responseFactory = responseFactory;
     private readonly ILogger<FieldEffectController> _logger = logger;
 
     /// <summary>
