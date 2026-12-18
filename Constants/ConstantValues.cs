@@ -5,8 +5,6 @@ namespace MapleBackEnd.Constants;
 /// </summary>
 public static class ConstantValues
 {
-    public const string PROGRAM_CS_LOGGER = "MapleBackEnd.Validation";
-
     public const string CONNECTION_STRING_NAME = "MapleBackEndConnection";
 
     public const string API_ROUTE = "api/";
