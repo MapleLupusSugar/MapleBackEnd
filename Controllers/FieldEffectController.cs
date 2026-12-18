@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System.ComponentModel.DataAnnotations;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Models.Responses;
@@ -37,9 +38,9 @@ public sealed class FieldEffectController(
     /// <summary>
     /// 指定したフィールド効果を剥奪する。
     /// </summary>
-    [HttpDelete(API_TRPG_ID_ROUTE, Name = RouteName.TRPG_DELETE_FIELD_EFFECT)]
+    [HttpDelete(Name = RouteName.TRPG_DELETE_FIELD_EFFECT)]
     public Task<IActionResult> DeleteFieldEffect(
-        [FromRoute, Range(1, int.MaxValue)] int id,
+        [FromQuery, BindRequired, Range(1, int.MaxValue)] int id,
         [FromQuery] DeleteFieldEffectRequest request,
         CancellationToken cancellationToken)
     {

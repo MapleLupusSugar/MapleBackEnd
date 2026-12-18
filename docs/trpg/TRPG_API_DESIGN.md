@@ -21,14 +21,14 @@ WebAppがユーザ向けの画面・通信窓口を担い、BackEndが戦闘ル�
 
 | ID | Method | URI | 概要 | 優先度 |
 |---|---|---|---|---|
-| API-01 | PATCH | `/api/trpg/groups/{id}` | 手番開始・終了 | 必須 |
+| API-01 | PATCH | `/api/trpg/groups?id={id}` | 手番開始・終了 | 必須 |
 | API-02 | PUT | `/api/trpg/effects` | キャラクタ効果付与・上書き | 必須 |
-| API-03 | DELETE | `/api/trpg/effects/{id}` | キャラクタ効果剥奪 | 必須 |
+| API-03 | DELETE | `/api/trpg/effects?id={id}` | キャラクタ効果剥奪 | 必須 |
 | API-04 | POST | `/api/trpg/field-effects` | フィールド効果付与 | 必須 |
-| API-05 | DELETE | `/api/trpg/field-effects/{id}` | フィールド効果剥奪 | 必須 |
-| API-06 | PATCH | `/api/trpg/battles/{id}/round` | ラウンド更新 | 必須 |
-| API-07 | POST | `/api/trpg/battles/{id}/undo` | Undo | 必須 |
-| API-08 | POST | `/api/trpg/battles/{id}/redo` | Redo | 必須 |
+| API-05 | DELETE | `/api/trpg/field-effects?id={id}` | フィールド効果剥奪 | 必須 |
+| API-06 | PATCH | `/api/trpg/battles/round?id={id}` | ラウンド更新 | 必須 |
+| API-07 | POST | `/api/trpg/battles/undo?id={id}` | Undo | 必須 |
+| API-08 | POST | `/api/trpg/battles/redo?id={id}` | Redo | 必須 |
 | API-09 | GET | 未定義 | 戦闘状態一括取得 | 必須 |
 | API-10 | GET | 未定義 | 操作履歴取得 | 必須 |
 | API-11 | PATCH（候補） | 未定義 | キャラクタ効果直接編集 | 努力目標 |
@@ -38,11 +38,13 @@ WebAppがユーザ向けの画面・通信窓口を担い、BackEndが戦闘ル�
 
 ### 3.1 リクエスト
 
+URIは固定パスとし、操作対象IDはすべてクエリパラメータで受け取る。ルートパラメータは使用しない。
+
 JSONプロパティ名はcamelCaseとする。型はC#の論理型で記載する。
 
 | 項目 | 型 | 制約 |
 |---|---|---|
-| id（パス） | int | 必須、正の整数。各APIで指定するテーブルの主キー |
+| id（クエリ） | int | 必須、正の整数。各APIで指定するテーブルの主キー |
 | revision | int | 全更新系APIで必須、0以上。クライアントが最後に取得した戦闘状態のREVISION |
 
 revisionは必須であり、省略を0とみなしてはならない。実際の伝達方法は未確定。本書の例ではPUT・POST・PATCHのJSONボディに含め、DELETEはクエリパラメータ（例：`?revision=10`）とする暫定案を示す。DELETEの本文には一般に定義された意味がなく、中継機器等の対応も考慮するためである。If-Matchへの統一も詳細設計時の選択肢とする。
@@ -102,13 +104,13 @@ REVISIONはスナップショットによる復元対象外。同一revisionの�
 ### 4.1 API-01 手番開始・終了
 
 ```http
-PATCH /api/trpg/groups/3
+PATCH /api/trpg/groups?id=3
 Content-Type: application/json
 ```
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Path | int | ○ | CHARACTER_GROUP.ID |
+| id | Query | int | ○ | CHARACTER_GROUP.ID |
 | revision | Body（暫定） | int | ○ | 共通仕様 |
 
 ```json
@@ -163,12 +165,12 @@ Content-Type: application/json
 ### 4.3 API-03 キャラクタ効果剥奪
 
 ```http
-DELETE /api/trpg/effects/10?revision=11
+DELETE /api/trpg/effects?id=10&revision=11
 ```
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Path | int | ○ | EFFECT.ID |
+| id | Query | int | ○ | EFFECT.ID |
 | revision | Query（暫定） | int | ○ | 共通仕様 |
 
 固有パラメータなし。指定した1件の効果を物理削除する。複数対象に付与された他の効果は変更しない。削除された効果はスナップショットから復元できる。
@@ -213,12 +215,12 @@ Content-Type: application/json
 ### 4.5 API-05 フィールド効果剥奪
 
 ```http
-DELETE /api/trpg/field-effects/5?revision=11
+DELETE /api/trpg/field-effects?id=5&revision=11
 ```
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Path | int | ○ | FIELD_EFFECT.ID |
+| id | Query | int | ○ | FIELD_EFFECT.ID |
 | revision | Query（暫定） | int | ○ | 共通仕様 |
 
 固有パラメータなし。指定した1件のフィールド効果を物理削除する。同名・重複範囲の他の効果には影響しない。
@@ -228,13 +230,13 @@ DELETE /api/trpg/field-effects/5?revision=11
 ### 4.6 API-06 ラウンド更新
 
 ```http
-PATCH /api/trpg/battles/1/round
+PATCH /api/trpg/battles/round?id=1
 Content-Type: application/json
 ```
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Path | int | ○ | BATTLE.ID |
+| id | Query | int | ○ | BATTLE.ID |
 | revision | Body（暫定） | int | ○ | 共通仕様 |
 
 ```json
@@ -250,13 +252,13 @@ Content-Type: application/json
 ### 4.7 API-07 Undo
 
 ```http
-POST /api/trpg/battles/1/undo
+POST /api/trpg/battles/undo?id=1
 Content-Type: application/json
 ```
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Path | int | ○ | BATTLE.ID |
+| id | Query | int | ○ | BATTLE.ID |
 | revision | Body（暫定） | int | ○ | 共通仕様 |
 
 ```json
@@ -272,13 +274,13 @@ Content-Type: application/json
 ### 4.8 API-08 Redo
 
 ```http
-POST /api/trpg/battles/1/redo
+POST /api/trpg/battles/redo?id=1
 Content-Type: application/json
 ```
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Path | int | ○ | BATTLE.ID |
+| id | Query | int | ○ | BATTLE.ID |
 | revision | Body（暫定） | int | ○ | 共通仕様 |
 
 ```json
