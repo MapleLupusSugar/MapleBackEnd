@@ -1,0 +1,37 @@
+using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
+using MapleBackEnd.Models.Requests;
+using MapleBackEnd.Models.Responses;
+using MapleBackEnd.Services;
+using static MapleBackEnd.Constants.ConstantValues;
+
+namespace MapleBackEnd.Controllers;
+
+/// <summary>
+/// キャラクタグループの手番操作を担当するコントローラクラス。
+/// </summary>
+// Serviceの実装・DI登録が完了するまでAPIとして公開しない。
+[NonController]
+[ApiController]
+[Route(API_TRPG_GROUPS_ROUTE)]
+public sealed class GroupController(
+    IGroupService groupService,
+    ResponseFactory responseFactory,
+    ILogger<GroupController> logger) : ControllerBase
+{
+    private readonly IGroupService _groupService = groupService;
+    private readonly ResponseFactory _responseFactory = responseFactory;
+    private readonly ILogger<GroupController> _logger = logger;
+
+    /// <summary>
+    /// グループの手番を開始・終了する。
+    /// </summary>
+    [HttpPatch(API_TRPG_ID_ROUTE, Name = RouteName.TRPG_TRANSIT_STATUS)]
+    public Task<IActionResult> TransitStatus(
+        [FromRoute, Range(1, int.MaxValue)] int id,
+        [FromBody] TransitStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+}

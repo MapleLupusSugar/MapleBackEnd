@@ -1,0 +1,48 @@
+using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
+using MapleBackEnd.Models.Requests;
+using MapleBackEnd.Models.Responses;
+using MapleBackEnd.Services;
+using static MapleBackEnd.Constants.ConstantValues;
+
+namespace MapleBackEnd.Controllers;
+
+/// <summary>
+/// フィールド効果の生成・剥奪を担当するコントローラクラス。
+/// </summary>
+// Serviceの実装・DI登録が完了するまでAPIとして公開しない。
+[NonController]
+[ApiController]
+[Route(API_TRPG_FIELD_EFFECTS_ROUTE)]
+public sealed class FieldEffectController(
+    IFieldEffectService fieldEffectService,
+    ResponseFactory responseFactory,
+    ILogger<FieldEffectController> logger) : ControllerBase
+{
+    private readonly IFieldEffectService _fieldEffectService = fieldEffectService;
+    private readonly ResponseFactory _responseFactory = responseFactory;
+    private readonly ILogger<FieldEffectController> _logger = logger;
+
+    /// <summary>
+    /// フィールド効果を生成する。
+    /// </summary>
+    [HttpPost(Name = RouteName.TRPG_ADD_FIELD_EFFECT)]
+    public Task<IActionResult> AddFieldEffect(
+        [FromBody] AddFieldEffectRequest request,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <summary>
+    /// 指定したフィールド効果を剥奪する。
+    /// </summary>
+    [HttpDelete(API_TRPG_ID_ROUTE, Name = RouteName.TRPG_DELETE_FIELD_EFFECT)]
+    public Task<IActionResult> DeleteFieldEffect(
+        [FromRoute, Range(1, int.MaxValue)] int id,
+        [FromQuery] DeleteFieldEffectRequest request,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+}

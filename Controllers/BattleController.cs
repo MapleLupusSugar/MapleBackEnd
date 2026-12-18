@@ -1,0 +1,61 @@
+using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
+using MapleBackEnd.Models.Requests;
+using MapleBackEnd.Models.Responses;
+using MapleBackEnd.Services;
+using static MapleBackEnd.Constants.ConstantValues;
+
+namespace MapleBackEnd.Controllers;
+
+/// <summary>
+/// 戦闘のラウンド進行・Undo・Redoを担当するコントローラクラス。
+/// </summary>
+// Serviceの実装・DI登録が完了するまでAPIとして公開しない。
+[NonController]
+[ApiController]
+[Route(API_TRPG_BATTLES_ROUTE)]
+public sealed class BattleController(
+    IBattleService battleService,
+    ResponseFactory responseFactory,
+    ILogger<BattleController> logger) : ControllerBase
+{
+    private readonly IBattleService _battleService = battleService;
+    private readonly ResponseFactory _responseFactory = responseFactory;
+    private readonly ILogger<BattleController> _logger = logger;
+
+    /// <summary>
+    /// ラウンドを進める。
+    /// </summary>
+    [HttpPatch(API_TRPG_ROUND_ROUTE, Name = RouteName.TRPG_INCREMENT_ROUND)]
+    public Task<IActionResult> IncrementRound(
+        [FromRoute, Range(1, int.MaxValue)] int id,
+        [FromBody] IncrementRoundRequest request,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <summary>
+    /// 直前の取り消し可能な操作をUndoする。
+    /// </summary>
+    [HttpPost(API_TRPG_UNDO_ROUTE, Name = RouteName.TRPG_UNDO)]
+    public Task<IActionResult> Undo(
+        [FromRoute, Range(1, int.MaxValue)] int id,
+        [FromBody] UndoRequest request,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+
+    /// <summary>
+    /// 再適用可能な操作をRedoする。
+    /// </summary>
+    [HttpPost(API_TRPG_REDO_ROUTE, Name = RouteName.TRPG_REDO)]
+    public Task<IActionResult> Redo(
+        [FromRoute, Range(1, int.MaxValue)] int id,
+        [FromBody] RedoRequest request,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
+}

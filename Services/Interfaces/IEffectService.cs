@@ -1,0 +1,8 @@
+namespace MapleBackEnd.Services;
+
+/// <summary>
+/// キャラクタ効果の付与・剥奪の業務処理を担当するサービスインターフェース。
+/// </summary>
+public interface IEffectService
+{
+}

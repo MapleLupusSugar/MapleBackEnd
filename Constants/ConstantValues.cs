@@ -15,10 +15,31 @@ public static class ConstantValues
 
     public const string API_MOVIE_STREAM_ENDPOINT = "stream";
 
+    public const string API_TRPG_ROUTE = API_ROUTE + "trpg/";
+
+    public const string API_TRPG_GROUPS_ROUTE = API_TRPG_ROUTE + "groups";
+    public const string API_TRPG_EFFECTS_ROUTE = API_TRPG_ROUTE + "effects";
+    public const string API_TRPG_FIELD_EFFECTS_ROUTE = API_TRPG_ROUTE + "field-effects";
+    public const string API_TRPG_BATTLES_ROUTE = API_TRPG_ROUTE + "battles";
+
+    public const string API_TRPG_ID_ROUTE = "{id}";
+    public const string API_TRPG_ROUND_ROUTE = "{id}/round";
+    public const string API_TRPG_UNDO_ROUTE = "{id}/undo";
+    public const string API_TRPG_REDO_ROUTE = "{id}/redo";
+
     public static class RouteName
     {
         public const string GET_STREAM_URL = "GetStreamUrl";
         public const string GET_MOVIE_STREAM = "GetMovieStream";
+
+        public const string TRPG_TRANSIT_STATUS = "TrpgTransitStatus";
+        public const string TRPG_ADD_EFFECT = "TrpgAddEffect";
+        public const string TRPG_DELETE_EFFECT = "TrpgDeleteEffect";
+        public const string TRPG_ADD_FIELD_EFFECT = "TrpgAddFieldEffect";
+        public const string TRPG_DELETE_FIELD_EFFECT = "TrpgDeleteFieldEffect";
+        public const string TRPG_INCREMENT_ROUND = "TrpgIncrementRound";
+        public const string TRPG_UNDO = "TrpgUndo";
+        public const string TRPG_REDO = "TrpgRedo";
     }
 
     public static class ExceptionMessage
