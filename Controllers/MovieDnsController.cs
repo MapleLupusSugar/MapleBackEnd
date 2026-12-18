@@ -14,7 +14,7 @@ namespace MapleBackEnd.Controllers;
 [Route(ConstantValues.API_ROUTE + ConstantValues.API_MOVIE_DNS_ENDPOINT)]
 public sealed class MovieDnsController(
     IMovieDnsService movieDnsService,
-    ResponseFactory responseFactory,
+    IResponseFactory responseFactory,
     ILogger<MovieDnsController> logger) : ControllerBase
 {
     /// <summary>
@@ -23,7 +23,7 @@ public sealed class MovieDnsController(
     private readonly IMovieDnsService _movieDnsService = movieDnsService;
 
     //レスポンスファクトリ
-    private readonly ResponseFactory _responseFactory = responseFactory;
+    private readonly IResponseFactory _responseFactory = responseFactory;
 
     // ロガー
     private readonly ILogger<MovieDnsController> _logger = logger;

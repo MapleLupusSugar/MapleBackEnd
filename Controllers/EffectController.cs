@@ -16,11 +16,11 @@ namespace MapleBackEnd.Controllers;
 [Route(API_TRPG_EFFECTS_ROUTE)]
 public sealed class EffectController(
     IEffectService effectService,
-    ResponseFactory responseFactory,
+    IResponseFactory responseFactory,
     ILogger<EffectController> logger) : ControllerBase
 {
     private readonly IEffectService _effectService = effectService;
-    private readonly ResponseFactory _responseFactory = responseFactory;
+    private readonly IResponseFactory _responseFactory = responseFactory;
     private readonly ILogger<EffectController> _logger = logger;
 
     /// <summary>

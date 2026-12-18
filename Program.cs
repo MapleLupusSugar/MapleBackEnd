@@ -29,7 +29,7 @@ builder.Services.AddScoped<IFieldEffectRepository, FieldEffectRepository>();
 //HTTPコンテキストアクセサ登録
 builder.Services.AddHttpContextAccessor();
 // レスポンスファクトリクラスのシングルトン登録
-builder.Services.AddSingleton<ResponseFactory>();
+builder.Services.AddSingleton<IResponseFactory, ResponseFactory>();
 
 // 例外ハンドラクラスのDI登録
 // こいつらはシングルトンとして登録される

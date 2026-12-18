@@ -8,13 +8,13 @@ namespace MapleBackEnd.Handlers
     /// 例外処理に対する共通ハンドラクラス
     /// </summary>
     public class GlobalExceptionHandler(
-        ResponseFactory responseFactory,
+        IResponseFactory responseFactory,
         ILogger<GlobalExceptionHandler> logger
     ) : IExceptionHandler
     {
 
         //レスポンスファクトリ
-        private readonly ResponseFactory _responseFactory = responseFactory;
+        private readonly IResponseFactory _responseFactory = responseFactory;
         // ロガー
         private readonly ILogger<GlobalExceptionHandler> _logger = logger;
 

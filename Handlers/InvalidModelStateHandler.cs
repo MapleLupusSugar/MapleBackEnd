@@ -18,7 +18,7 @@ public static class InvalidModelStateHandler
     public static IActionResult Handle(ActionContext context)
     {
         var services = context.HttpContext.RequestServices;
-        var factory = services.GetRequiredService<ResponseFactory>();
+        var factory = services.GetRequiredService<IResponseFactory>();
         var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(InvalidModelStateHandler));
 
         logger.RequestInvalid(context.ActionDescriptor.DisplayName);
