@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System.ComponentModel.DataAnnotations;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Models.Responses;
@@ -26,9 +27,9 @@ public sealed class GroupController(
     /// <summary>
     /// グループの手番を開始・終了する。
     /// </summary>
-    [HttpPatch(API_TRPG_ID_ROUTE, Name = RouteName.TRPG_TRANSIT_STATUS)]
+    [HttpPatch(Name = RouteName.TRPG_TRANSIT_STATUS)]
     public Task<IActionResult> TransitStatus(
-        [FromRoute, Range(1, int.MaxValue)] int id,
+        [FromQuery, BindRequired, Range(1, int.MaxValue)] int id,
         [FromBody] TransitStatusRequest request,
         CancellationToken cancellationToken)
     {

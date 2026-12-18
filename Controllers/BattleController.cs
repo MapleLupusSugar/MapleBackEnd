@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System.ComponentModel.DataAnnotations;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Models.Responses;
@@ -28,7 +29,7 @@ public sealed class BattleController(
     /// </summary>
     [HttpPatch(API_TRPG_ROUND_ROUTE, Name = RouteName.TRPG_INCREMENT_ROUND)]
     public Task<IActionResult> IncrementRound(
-        [FromRoute, Range(1, int.MaxValue)] int id,
+        [FromQuery, BindRequired, Range(1, int.MaxValue)] int id,
         [FromBody] IncrementRoundRequest request,
         CancellationToken cancellationToken)
     {
@@ -40,7 +41,7 @@ public sealed class BattleController(
     /// </summary>
     [HttpPost(API_TRPG_UNDO_ROUTE, Name = RouteName.TRPG_UNDO)]
     public Task<IActionResult> Undo(
-        [FromRoute, Range(1, int.MaxValue)] int id,
+        [FromQuery, BindRequired, Range(1, int.MaxValue)] int id,
         [FromBody] UndoRequest request,
         CancellationToken cancellationToken)
     {
@@ -52,7 +53,7 @@ public sealed class BattleController(
     /// </summary>
     [HttpPost(API_TRPG_REDO_ROUTE, Name = RouteName.TRPG_REDO)]
     public Task<IActionResult> Redo(
-        [FromRoute, Range(1, int.MaxValue)] int id,
+        [FromQuery, BindRequired, Range(1, int.MaxValue)] int id,
         [FromBody] RedoRequest request,
         CancellationToken cancellationToken)
     {

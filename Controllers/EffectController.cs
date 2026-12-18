@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System.ComponentModel.DataAnnotations;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Models.Responses;
@@ -37,9 +38,9 @@ public sealed class EffectController(
     /// <summary>
     /// 指定したキャラクタ効果を剥奪する。
     /// </summary>
-    [HttpDelete(API_TRPG_ID_ROUTE, Name = RouteName.TRPG_DELETE_EFFECT)]
+    [HttpDelete(Name = RouteName.TRPG_DELETE_EFFECT)]
     public Task<IActionResult> DeleteEffect(
-        [FromRoute, Range(1, int.MaxValue)] int id,
+        [FromQuery, BindRequired, Range(1, int.MaxValue)] int id,
         [FromQuery] DeleteEffectRequest request,
         CancellationToken cancellationToken)
     {

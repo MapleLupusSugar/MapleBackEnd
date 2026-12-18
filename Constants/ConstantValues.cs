@@ -20,10 +20,9 @@ public static class ConstantValues
     public const string API_TRPG_FIELD_EFFECTS_ROUTE = API_TRPG_ROUTE + "field-effects";
     public const string API_TRPG_BATTLES_ROUTE = API_TRPG_ROUTE + "battles";
 
-    public const string API_TRPG_ID_ROUTE = "{id}";
-    public const string API_TRPG_ROUND_ROUTE = "{id}/round";
-    public const string API_TRPG_UNDO_ROUTE = "{id}/undo";
-    public const string API_TRPG_REDO_ROUTE = "{id}/redo";
+    public const string API_TRPG_ROUND_ROUTE = "round";
+    public const string API_TRPG_UNDO_ROUTE = "undo";
+    public const string API_TRPG_REDO_ROUTE = "redo";
 
     public static class RouteName
     {
