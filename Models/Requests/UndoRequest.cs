@@ -3,6 +3,6 @@ namespace MapleBackEnd.Models.Requests;
 /// <summary>
 /// Undoリクエスト。
 /// </summary>
-public record UndoRequest : BaseTrpgRequest
+public record UndoRequest : BaseTrpgIdRequest
 {
 }

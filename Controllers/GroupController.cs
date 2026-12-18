@@ -1,6 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
-using System.ComponentModel.DataAnnotations;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Services;
@@ -29,7 +27,6 @@ public sealed class GroupController(
     /// </summary>
     [HttpPatch(Name = RouteName.TRPG_TRANSIT_STATUS)]
     public Task<IActionResult> TransitStatus(
-        [FromQuery, BindRequired, Range(1, int.MaxValue)] int id,
         [FromBody] TransitStatusRequest request,
         CancellationToken cancellationToken)
     {
