@@ -1,6 +1,7 @@
 using MapleBackEnd.Constants;
 using MapleBackEnd.Models;
 using MapleBackEnd.Models.Dtos;
+using MapleBackEnd.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 using static MapleBackEnd.Constants.ConstantValues;
 
@@ -25,30 +26,40 @@ public sealed class EffectRepository(
         _logger.EffectAddStarted(effect.CasterId, effect.TargetIds.Length);
         EnsureTransactionActive(nameof(AddEffect));
 
-        var affectedRows = 0;
-        foreach (var targetId in effect.TargetIds)
-        {
-            // DBの照合順序で同名判定し、既存の効果IDを維持する。
-            // 更新対象が存在しない場合もキー範囲を保護し、INSERTとの競合を防ぐ。
-            affectedRows += await _dbContext.Database.ExecuteSqlInterpolatedAsync(
-                $"""
-                UPDATE dbo.EFFECT WITH (UPDLOCK, HOLDLOCK)
-                SET CASTER_ID = {effect.CasterId},
-                    REMAINING_TURNS = {effect.RemainingTurns},
-                    DESCRIPTION = {effect.Description}
-                WHERE TARGET_ID = {targetId} AND NAME = {effect.Name};
+        // 対象キャラクタの同名効果を一括取得する。
+        var existingEffects = await _dbContext.Effects
+            .Where(existingEffect =>
+                effect.TargetIds.Contains(existingEffect.TargetId) &&
+                existingEffect.Name == effect.Name)
+            .ToListAsync(cancellationToken);
 
-                IF @@ROWCOUNT = 0
-                BEGIN
-                    INSERT INTO dbo.EFFECT
-                        (CASTER_ID, TARGET_ID, NAME, REMAINING_TURNS, DESCRIPTION)
-                    VALUES
-                        ({effect.CasterId}, {targetId}, {effect.Name},
-                         {effect.RemainingTurns}, {effect.Description});
-                END;
-                """,
-                cancellationToken);
+        foreach (var targetId in effect.TargetIds.Distinct())
+        {
+            var existingEffect = existingEffects
+                .SingleOrDefault(candidate => candidate.TargetId == targetId);
+
+            if (existingEffect is null)
+            {
+                _dbContext.Effects.Add(new Effect
+                {
+                    CasterId = effect.CasterId,
+                    TargetId = targetId,
+                    Name = effect.Name,
+                    RemainingTurns = effect.RemainingTurns,
+                    Description = effect.Description
+                });
+            }
+            else
+            {
+                // 既存の効果IDと効果名を維持し、内容を上書きする。
+                existingEffect.CasterId = effect.CasterId;
+                existingEffect.RemainingTurns = effect.RemainingTurns;
+                existingEffect.Description = effect.Description;
+            }
         }
+
+        // 新規登録と更新をまとめて保存する。
+        var affectedRows = await _dbContext.SaveChangesAsync(cancellationToken);
 
         _logger.EffectOperationFinished(nameof(AddEffect), affectedRows);
         return affectedRows;
