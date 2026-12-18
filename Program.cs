@@ -6,7 +6,6 @@ using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Repositories;
 using MapleBackEnd.Services;
 using MapleBackEnd.Transactions;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 using static MapleBackEnd.Constants.ConstantValues;
@@ -53,20 +52,11 @@ builder.Services.AddDbContext<AppDbContext>((services, options) =>
     options.UseSqlServer(connectionString);
 });
 
-//ここでModelStateの検証でリクエスト不正だった場合のレスポンス生成設定
+// ModelState不正時の共通ハンドラを設定
 builder.Services.AddControllers()
     .ConfigureApiBehaviorOptions(options =>
     {
-        options.InvalidModelStateResponseFactory = context =>
-        {
-            //DIコンテナからレスポンスファクトリを取り出す ロガーも
-            var factory = context.HttpContext.RequestServices.GetRequiredService<ResponseFactory>();
-            var logger = context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(PROGRAM_CS_LOGGER);
-
-            logger.RequestInvalid(context.ActionDescriptor.DisplayName);
-
-            return new BadRequestObjectResult(factory.CreateError(Errors.InvalidRequest));
-        };
+        options.InvalidModelStateResponseFactory = InvalidModelStateHandler.Handle;
     });
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
