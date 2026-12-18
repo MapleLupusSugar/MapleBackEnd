@@ -13,8 +13,8 @@ namespace MapleBackEnd.Controllers
     {
         private readonly ILogger<MovieStreamController> _logger = logger;
 
-        [HttpGet(Name = RouteName.GET_MOVIE_STREAM)]
-        public IActionResult Foobar()
+        [HttpGet(API_ID_ROUTE, Name = RouteName.GET_MOVIE_STREAM)]
+        public IActionResult Foobar([FromRoute] Guid id)
         {
             _logger.ControllerStreamStarted();
             var response = Ok();

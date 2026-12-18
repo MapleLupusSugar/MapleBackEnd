@@ -1,6 +1,6 @@
 # MapleBackEnd システム構成
 
-対象は `infrastructure/v1.2.0/logging`。2026年12月12日時点のソースコードと設定ファイルに基づく。以下の応答例は説明用。
+対象は `infrastructure/v1.2.0/logging`。2026年12月12日時点のソースコードと設定ファイルに基づく。動画APIのURI・入力位置については `feature/v1.2.0/buff_manager_API` の変更を反映した。以下の応答例は説明用。
 
 MapleBackEnd は ASP.NET Core 10 で動作する動画情報 API である。動画 ID を受け取り、SQL Server から動画名と投稿者名を取得し、配信先の相対 URL を生成する。**動画情報の取得まで実装済み。配信先は現在、本文のない HTTP 200 を返す。**
 
@@ -13,8 +13,8 @@ flowchart TD
         host --> log["RequestLoggingMiddleware"]
         log --> err["例外処理ミドルウェア"]
         err --> mvc["認可・MVC モデルバインド・検証"]
-        mvc -->|GET /api/movie-dns| dns["MovieDnsController"]
-        mvc -->|GET /api/stream| stream["MovieStreamController"]
+        mvc -->|GET /api/movie-dns/ID| dns["MovieDnsController"]
+        mvc -->|GET /api/stream/ID| stream["MovieStreamController"]
         stream --> stub["200 OK・本文なし"]
         dns --> service["MovieDnsService"]
         service --> link["LinkGenerator"]
@@ -34,21 +34,21 @@ flowchart TD
 
 | メソッド・パス | ルート名 | 実装と役割 |
 |---|---|---|
-| `GET /api/movie-dns?id={GUID}` | `GetStreamUrl` | [MovieDnsController.Resolve](../../Controllers/MovieDnsController.cs) が動画情報を JSON で返す |
-| `GET /api/stream?id={GUID}` | `GetMovieStream` | [MovieStreamController.Foobar](../../Controllers/MovieStreamController.cs) は引数を取らず、常に `Ok()` を返す。ID による検索、ファイル読み出し、Range 配信は未実装 |
+| `GET /api/movie-dns/{GUID}` | `GetStreamUrl` | [MovieDnsController.Resolve](../../Controllers/MovieDnsController.cs) が動画情報を JSON で返す |
+| `GET /api/stream/{GUID}` | `GetMovieStream` | [MovieStreamController.Foobar](../../Controllers/MovieStreamController.cs) はルートからGUIDを受け取り、モデルバインディング成功時は `Ok()` を返す。ID による検索、ファイル読み出し、Range 配信は未実装 |
 
 ### 動画情報を取得する場合
 
-1. MVC がクエリを [MovieDnsRequest](../../Models/Requests/MovieDnsRequest.cs) にバインドする。GUID への変換エラーなどでモデル検証に失敗すると、[Program.cs](../../Program.cs) の共通処理が 400 を返す。
+1. MVC がルートのIDを [MovieDnsRequest](../../Models/Requests/MovieDnsRequest.cs) にバインドする。GUID への変換エラーなどでモデル検証に失敗すると、[Program.cs](../../Program.cs) の共通処理が 400 を返す。
 2. コントローラは `Guid.Empty` を拒否し、有効な ID とキャンセルトークンをサービスに渡す。
 3. [MovieDnsService](../../Services/MovieDnsService.cs) は [MovieInfoRepository](../../Repositories/MovieInfoRepository.cs) に検索を依頼する。リポジトリは `AsNoTracking()` と `FirstOrDefaultAsync` で主キーが一致する先頭の1件を取得する。キャンセルトークンは DB 検索まで伝わる。
-4. 取得結果が `null` ならサービスも `null` を返し、コントローラが 404 を返す。取得できた場合は `LinkGenerator.GetPathByName` で配信先を生成する。ルートに ID のパス変数がないため、ID はクエリに入る。
+4. 取得結果が `null` ならサービスも `null` を返し、コントローラが 404 を返す。取得できた場合は `LinkGenerator.GetPathByName` で配信先を生成する。ルートの `{id}` に動画IDを設定する。
 5. サービスが動画名・投稿者名・配信先を [MovieDnsResponseData](../../Models/Responses/ResponseData/MovieDnsResponseData.cs) に詰め、コントローラが [ResponseFactory](../../Models/Responses/ResponseFactory.cs) で成功応答を作る。
 
 ### リクエストと応答の例
 
 ```http
-GET /api/movie-dns?id=82c1c074-c27a-4385-b239-cf024a05f1ef HTTP/1.1
+GET /api/movie-dns/82c1c074-c27a-4385-b239-cf024a05f1ef HTTP/1.1
 Host: 127.0.0.1:5100
 ```
 
@@ -59,7 +59,7 @@ Host: 127.0.0.1:5100
   "data": {
     "name": "サンプル動画",
     "author": "投稿者名",
-    "movieUrl": "/api/stream?id=82c1c074-c27a-4385-b239-cf024a05f1ef"
+    "movieUrl": "/api/stream/82c1c074-c27a-4385-b239-cf024a05f1ef"
   }
 }
 ```
@@ -70,7 +70,7 @@ Host: 127.0.0.1:5100
 
 | HTTP | errorCode | 発生条件 |
 |---|---|---|
-| 400 | `INVALID_REQUEST` | モデル検証失敗。例として `?id=abc` |
+| 400 | `INVALID_REQUEST` | モデル検証失敗。例として `/api/movie-dns/abc` |
 | 400 | `INVALID_MOVIE_ID` | アクションで ID が `Guid.Empty` と判定された |
 | 404 | `MOVIE_NOT_FOUND` | 指定 ID に一致する行がない |
 | 500 | `SERVER_ERROR` | 配信先 URL の生成失敗や DB 例外などを共通例外ハンドラが処理した |

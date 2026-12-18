@@ -10,5 +10,5 @@ public interface IEffectService
 {
     Task<EffectResponseData> AddEffect(AddEffectRequest request, CancellationToken cancellationToken);
 
-    Task<bool> DeleteEffect(DeleteEffectRequest request, CancellationToken cancellationToken);
+    Task<bool> DeleteEffect(int id, DeleteEffectRequest request, CancellationToken cancellationToken);
 }

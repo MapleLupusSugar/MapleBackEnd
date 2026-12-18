@@ -21,14 +21,14 @@ WebAppがユーザ向けの画面・通信窓口を担い、BackEndが戦闘ル�
 
 | ID | Method | URI | 概要 | 優先度 |
 |---|---|---|---|---|
-| API-01 | PATCH | `/api/trpg/groups` | 手番開始・終了 | 必須 |
+| API-01 | PATCH | `/api/trpg/groups/{id}` | 手番開始・終了 | 必須 |
 | API-02 | PUT | `/api/trpg/effects` | キャラクタ効果付与・上書き | 必須 |
-| API-03 | DELETE | `/api/trpg/effects?id={id}` | キャラクタ効果剥奪 | 必須 |
+| API-03 | DELETE | `/api/trpg/effects/{id}` | キャラクタ効果剥奪 | 必須 |
 | API-04 | POST | `/api/trpg/field-effects` | フィールド効果付与 | 必須 |
-| API-05 | DELETE | `/api/trpg/field-effects?id={id}` | フィールド効果剥奪 | 必須 |
-| API-06 | PATCH | `/api/trpg/battles/round` | ラウンド更新 | 必須 |
-| API-07 | POST | `/api/trpg/battles/undo` | Undo | 必須 |
-| API-08 | POST | `/api/trpg/battles/redo` | Redo | 必須 |
+| API-05 | DELETE | `/api/trpg/field-effects/{id}` | フィールド効果剥奪 | 必須 |
+| API-06 | PATCH | `/api/trpg/battles/{id}/round` | ラウンド更新 | 必須 |
+| API-07 | POST | `/api/trpg/battles/{id}/undo` | Undo | 必須 |
+| API-08 | POST | `/api/trpg/battles/{id}/redo` | Redo | 必須 |
 | API-09 | GET | 未定義 | 戦闘状態一括取得 | 必須 |
 | API-10 | GET | 未定義 | 操作履歴取得 | 必須 |
 | API-11 | PATCH（候補） | 未定義 | キャラクタ効果直接編集 | 努力目標 |
@@ -38,16 +38,16 @@ WebAppがユーザ向けの画面・通信窓口を担い、BackEndが戦闘ル�
 
 ### 3.1 リクエスト
 
-URIは固定パスとし、ルートパラメータは使用しない。Bodyを使用するAPIはid・revisionを含む全リクエスト項目を単一のJSONボディにまとめる。Bodyを使用しないAPIは全項目をクエリパラメータにまとめる。Controllerは各APIの入力を単一のリクエストクラスで受け取る。
+単一リソースの識別子はルートパラメータに配置し、検索・絞り込み等の条件はクエリパラメータに配置する。更新内容や複数対象の指定はJSONボディに含める。ControllerはルートのidとBodyまたはQueryのリクエストクラスを別々に受け取り、入力検証後にServiceへ渡す。
 
 JSONプロパティ名はcamelCaseとする。型はC#の論理型で記載する。
 
 | 項目 | 型 | 制約 |
 |---|---|---|
-| id | int | 必須、正の整数。各APIで指定するテーブルの主キー |
+| id（Path） | int | 対象を単一IDで指定するAPIで必須、正の整数 |
 | revision | int | 全更新系APIで必須、0以上。クライアントが最後に取得した戦闘状態のREVISION |
 
-revisionは必須であり、省略を0とみなしてはならない。PUT・POST・PATCHはJSONボディに含め、DELETEはidとともにクエリパラメータ（例：`?id=1&revision=10`）に含める。DELETEは本文を使用しない。
+revisionは必須であり、省略を0とみなしてはならない。PUT・POST・PATCHはJSONボディに含め、DELETEはクエリパラメータ（例：`?revision=10`）に含める。DELETEは本文を使用しない。ETag/If-Matchによる条件付きリクエストへの変更は今回の対象外とする。
 
 nullableなremainingTurnsは必須プロパティとし、明示的なnull（永続）と省略（入力不正）を区別する。descriptionは省略およびnullを許容する。
 
@@ -104,18 +104,17 @@ REVISIONはスナップショットによる復元対象外。同一revisionの�
 ### 4.1 API-01 手番開始・終了
 
 ```http
-PATCH /api/trpg/groups
+PATCH /api/trpg/groups/3
 Content-Type: application/json
 ```
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Body | int | ○ | CHARACTER_GROUP.ID |
+| id | Path | int | ○ | CHARACTER_GROUP.ID |
 | revision | Body | int | ○ | 共通仕様 |
 
 ```json
 {
-  "id": 3,
   "revision": 10
 }
 ```
@@ -166,12 +165,12 @@ Content-Type: application/json
 ### 4.3 API-03 キャラクタ効果剥奪
 
 ```http
-DELETE /api/trpg/effects?id=10&revision=11
+DELETE /api/trpg/effects/10?revision=11
 ```
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Query | int | ○ | EFFECT.ID |
+| id | Path | int | ○ | EFFECT.ID |
 | revision | Query | int | ○ | 共通仕様 |
 
 固有パラメータなし。指定した1件の効果を物理削除する。複数対象に付与された他の効果は変更しない。削除された効果はスナップショットから復元できる。
@@ -216,12 +215,12 @@ Content-Type: application/json
 ### 4.5 API-05 フィールド効果剥奪
 
 ```http
-DELETE /api/trpg/field-effects?id=5&revision=11
+DELETE /api/trpg/field-effects/5?revision=11
 ```
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Query | int | ○ | FIELD_EFFECT.ID |
+| id | Path | int | ○ | FIELD_EFFECT.ID |
 | revision | Query | int | ○ | 共通仕様 |
 
 固有パラメータなし。指定した1件のフィールド効果を物理削除する。同名・重複範囲の他の効果には影響しない。
@@ -231,18 +230,17 @@ DELETE /api/trpg/field-effects?id=5&revision=11
 ### 4.6 API-06 ラウンド更新
 
 ```http
-PATCH /api/trpg/battles/round
+PATCH /api/trpg/battles/1/round
 Content-Type: application/json
 ```
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Body | int | ○ | BATTLE.ID |
+| id | Path | int | ○ | BATTLE.ID |
 | revision | Body | int | ○ | 共通仕様 |
 
 ```json
 {
-  "id": 1,
   "revision": 10
 }
 ```
@@ -254,18 +252,17 @@ Content-Type: application/json
 ### 4.7 API-07 Undo
 
 ```http
-POST /api/trpg/battles/undo
+POST /api/trpg/battles/1/undo
 Content-Type: application/json
 ```
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Body | int | ○ | BATTLE.ID |
+| id | Path | int | ○ | BATTLE.ID |
 | revision | Body | int | ○ | 共通仕様 |
 
 ```json
 {
-  "id": 1,
   "revision": 10
 }
 ```
@@ -277,18 +274,17 @@ Content-Type: application/json
 ### 4.8 API-08 Redo
 
 ```http
-POST /api/trpg/battles/redo
+POST /api/trpg/battles/1/redo
 Content-Type: application/json
 ```
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Body | int | ○ | BATTLE.ID |
+| id | Path | int | ○ | BATTLE.ID |
 | revision | Body | int | ○ | 共通仕様 |
 
 ```json
 {
-  "id": 1,
   "revision": 10
 }
 ```
@@ -369,7 +365,7 @@ Service は [ITransactionManager](../../Transactions/Interfaces/ITransactionMana
 
 | 対象 | 主な確認事項 |
 |---|---|
-| 共通 | id欠落・型不正・範囲外、revision欠落・不一致・同時更新、失敗時に状態・履歴・REVISIONが変わらない |
+| 共通 | 対象IDのルート欠落（ルート不一致）、型不正・範囲外、revision欠落・不一致・同時更新、失敗時に状態・履歴・REVISIONが変わらない |
 | 手番 | 未行動→行動中→行動済、異なるグループの同時行動拒否、所属全術者の減算、永続効果の保持、失効削除 |
 | キャラクタ効果 | 複数付与、同名上書き、自己付与、対象重複・戦闘不一致の拒否、個別剥奪 |
 | フィールド効果 | 同名重複、整数座標、半径0以下・小数の拒否、個別剥奪 |
