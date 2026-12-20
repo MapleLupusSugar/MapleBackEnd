@@ -5,6 +5,14 @@ namespace MapleBackEnd.Repositories
     /// </summary>
     public sealed class BattleStateRepository : IBattleStateRepository
     {
-        
+        public Task GetBattleState()
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task RestoreFromSnapShot()
+        {
+            throw new NotImplementedException();
+        }
     }
 }

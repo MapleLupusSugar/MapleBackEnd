@@ -1,6 +1,8 @@
+using System.Data;
 using MapleBackEnd.Constants;
 using MapleBackEnd.Models;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.EntityFrameworkCore;
 using static MapleBackEnd.Constants.ConstantValues;
 
 namespace MapleBackEnd.Transactions;
@@ -23,7 +25,7 @@ public sealed class TransactionManager(
     private bool _disposed;
 
     /// <inheritdoc />
-    public async Task Begin(CancellationToken cancelToken)
+    public async Task Begin(IsolationLevel isolationLevel, CancellationToken cancelToken)
     {
         _logger.TransactionOperationStarted(nameof(Begin));
         await _gate.WaitAsync(cancelToken).ConfigureAwait(false);
@@ -38,7 +40,8 @@ public sealed class TransactionManager(
                 throw new InvalidOperationException(ExceptionMessage.TRANSACTION_ALREADY_ACTIVE);
             }
 
-            _transaction = await _dbContext.Database.BeginTransactionAsync(cancelToken).ConfigureAwait(false);
+            //分離レベルはここで指定している。
+            _transaction = await _dbContext.Database.BeginTransactionAsync(isolationLevel, cancelToken).ConfigureAwait(false);
             _logger.TransactionOperationFinished(nameof(Begin), _transaction.TransactionId);
         }
         finally

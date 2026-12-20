@@ -8,7 +8,14 @@ namespace MapleBackEnd.Services;
 /// </summary>
 public interface IEffectService
 {
+    /// <summary>
+    /// 効果付与のAPIロジック
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
     Task<EffectResponseData> AddEffect(AddEffectRequest request, CancellationToken cancellationToken);
 
+    
     Task<bool> DeleteEffect(int id, DeleteEffectRequest request, CancellationToken cancellationToken);
 }

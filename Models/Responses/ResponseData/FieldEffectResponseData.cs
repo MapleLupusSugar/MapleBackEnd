@@ -3,7 +3,7 @@ namespace MapleBackEnd.Models.Responses;
 /// <summary>
 /// 戦闘状態に含まれるフィールド効果情報。
 /// </summary>
-public record FieldEffectData
+public record FieldEffectResponseData
 {
     /// <summary>
     /// レコードID。

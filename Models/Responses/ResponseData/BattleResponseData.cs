@@ -38,5 +38,5 @@ public record BattleResponseData
     /// <summary>
     /// 有効なフィールド効果。
     /// </summary>
-    public required FieldEffectData[] FieldEffects { get; init; }
+    public required FieldEffectResponseData[] FieldEffects { get; init; }
 }

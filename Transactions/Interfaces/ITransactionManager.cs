@@ -1,3 +1,5 @@
+using System.Data;
+
 namespace MapleBackEnd.Transactions;
 
 /// <summary>
@@ -9,10 +11,11 @@ public interface ITransactionManager
     /// <summary>
     /// トランザクションを開始する。入れ子の開始は許可しない。
     /// </summary>
+    /// <param name="isolationLevel">分離レベル。取得はsnapshot, 更新はreadcomittedに指定する。</param>
     /// <param name="cancelToken">開始処理のキャンセルトークン。</param>
     /// <returns>開始の完了を表すタスク。</returns>
     /// <exception cref="InvalidOperationException">既にトランザクションが存在する場合。</exception>
-    Task Begin(CancellationToken cancelToken);
+    Task Begin(IsolationLevel isolationLevel, CancellationToken cancelToken);
 
     /// <summary>
     /// 開始したトランザクションを確定する。DBの確定処理に失敗した場合はRollbackを試行できる。
