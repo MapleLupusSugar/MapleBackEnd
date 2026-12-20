@@ -77,6 +77,9 @@ builder.Services.AddSerilog((services, configuration) =>
 // アプリをビルド
 var app = builder.Build();
 
+// API識別子を取得できるように、リクエストログ処理の前にルーティングを実行する。
+app.UseRouting();
+
 // ミドルウェア使用
 app.UseMiddleware<RequestLoggingMiddleware>();
 

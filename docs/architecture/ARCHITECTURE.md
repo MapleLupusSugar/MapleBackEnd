@@ -149,7 +149,28 @@ Service は [ITransactionManager](../../Transactions/Interfaces/ITransactionMana
 
 1. 成功・エラー応答の JSON にある `requestId` の値でログを検索する。[ResponseFactory](../../Models/Responses/ResponseFactory.cs) は `HttpContext.TraceIdentifier` を応答の `RequestId` に設定する。ログの `RequestId` は ASP.NET Core のリクエストスコープから取り込む。
 2. 同じリクエストの開始（1001）で HTTP メソッドとパス、終了（1002）で `StatusCode` と `ElapsedMs` を確認する。[RequestLoggingMiddleware](../../Middlewares/RequestLoggingMiddleware.cs) が例外処理の外側で計測するため、共通ハンドラが返した 500 も終了ログに含まれる。クライアント切断によるキャンセルを捕捉した場合は 1004 に中断時の状態を記録する。
-3. 詳細を調べる場合は、下表の `EventId` で処理箇所を特定する。動画情報の取得と配信先へのアクセスには別々の `RequestId` が付く。
+3. APIの種類で絞り込む場合は `ApiId` を使用する。詳細を調べる場合は、下表の `EventId` で処理箇所を特定する。動画情報の取得と配信先へのアクセスには別々の `RequestId` が付く。
+
+### API識別子（ApiId）
+
+APIごとに固定の数値を [ConstantValues.cs](../../Constants/ConstantValues.cs) の `ApiId` に定義し、ルート名と対応付ける。ルーティング後の RequestLoggingMiddleware が Serilog の LogContext に設定するため、Controller・Service・Repository・共通例外ハンドラ・開始終了ログに同じ値が付与される。
+
+| ApiId | API |
+|---|---|
+| 101 | 戦闘情報取得 |
+| 102 | ラウンド進行 |
+| 103 | Undo |
+| 104 | Redo |
+| 105 | グループ行動状態遷移 |
+| 106 | 効果付与 |
+| 107 | 効果剥奪 |
+| 108 | フィールド効果付与 |
+| 109 | フィールド効果剥奪 |
+| 201 | 動画情報取得 |
+| 202 | 動画配信 |
+| 0 | ルート未選択・未登録 |
+
+新規APIの追加時は固有のルート名と未使用の ApiId を登録し、割り当て済みIDは変更・再利用しない。EventId はログの種類、RequestId は個々のリクエストの識別に引き続き使用する。HTTPリクエストのスコープ外のログでは ApiId は付与されない。無効化中のAPIは有効化されるまで実際のリクエストには対応しない。
 
 ### Serilog の出力設定
 
@@ -157,7 +178,7 @@ Service は [ITransactionManager](../../Transactions/Interfaces/ITransactionMana
 
 | 出力先 | 記録項目 |
 |---|---|
-| コンソール | 日時（ミリ秒まで）、レベル、RequestId、EventId、メッセージ、例外 |
+| コンソール | 日時（ミリ秒まで）、レベル、RequestId、ApiId、EventId、メッセージ、例外 |
 | ファイル | 上記に加えて出力元のカテゴリ（SourceContext） |
 
 ファイルの設定パスは `Logs/MapleBackEnd-.log`。日付ごとに切り替え、同日でも 100 MiB に達すると次のファイルに切り替える。保持上限は **合計30ファイル**。1日に複数ファイルを出力すると、保存期間は30日より短くなる。

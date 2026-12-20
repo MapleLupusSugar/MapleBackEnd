@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using MapleBackEnd.Constants;
+using Microsoft.AspNetCore.Routing;
+using Serilog.Context;
 
 namespace MapleBackEnd.Middlewares
 {
@@ -25,6 +27,10 @@ namespace MapleBackEnd.Middlewares
         {
             //時間計測開始
             var stopwatch = Stopwatch.StartNew();
+
+            // 選択されたルートからAPI識別子を取得し、リクエスト全体のログに付与する。
+            var routeName = context.GetEndpoint()?.Metadata.GetMetadata<IRouteNameMetadata>()?.RouteName;
+            using var apiIdScope = LogContext.PushProperty("ApiId", ConstantValues.ApiId.FromRouteName(routeName));
 
             //開始ログ
             _logger.RequestStarted(context.Request.Method, context.Request.Path);
