@@ -42,6 +42,41 @@ public static class ConstantValues
         public const string TRPG_REDO = "TrpgRedo";
     }
 
+    /// <summary>
+    /// APIを識別する固定のログ用ID。未登録のエンドポイントは0とする。
+    /// </summary>
+    public static class ApiId
+    {
+        public const int UNKNOWN = 0;
+        public const int GET_STREAM_URL = 201;
+        public const int GET_MOVIE_STREAM = 202;
+        public const int TRPG_GET_BATTLE_STATE = 101;
+        public const int TRPG_INCREMENT_ROUND = 102;
+        public const int TRPG_UNDO = 103;
+        public const int TRPG_REDO = 104;
+        public const int TRPG_TRANSIT_STATUS = 105;
+        public const int TRPG_ADD_EFFECT = 106;
+        public const int TRPG_DELETE_EFFECT = 107;
+        public const int TRPG_ADD_FIELD_EFFECT = 108;
+        public const int TRPG_DELETE_FIELD_EFFECT = 109;
+
+        public static int FromRouteName(string? routeName) => routeName switch
+        {
+            RouteName.GET_STREAM_URL => GET_STREAM_URL,
+            RouteName.GET_MOVIE_STREAM => GET_MOVIE_STREAM,
+            RouteName.TRPG_GET_BATTLE_STATE => TRPG_GET_BATTLE_STATE,
+            RouteName.TRPG_INCREMENT_ROUND => TRPG_INCREMENT_ROUND,
+            RouteName.TRPG_UNDO => TRPG_UNDO,
+            RouteName.TRPG_REDO => TRPG_REDO,
+            RouteName.TRPG_TRANSIT_STATUS => TRPG_TRANSIT_STATUS,
+            RouteName.TRPG_ADD_EFFECT => TRPG_ADD_EFFECT,
+            RouteName.TRPG_DELETE_EFFECT => TRPG_DELETE_EFFECT,
+            RouteName.TRPG_ADD_FIELD_EFFECT => TRPG_ADD_FIELD_EFFECT,
+            RouteName.TRPG_DELETE_FIELD_EFFECT => TRPG_DELETE_FIELD_EFFECT,
+            _ => UNKNOWN
+        };
+    }
+
     public static class ExceptionMessage
     {
         public const string NO_CONNECTION_STRING = "DB接続文字列が設定されていません。";
