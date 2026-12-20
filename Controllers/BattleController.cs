@@ -9,7 +9,7 @@ using static MapleBackEnd.Constants.ConstantValues;
 namespace MapleBackEnd.Controllers;
 
 /// <summary>
-/// 戦闘のラウンド進行・Undo・Redoを担当するコントローラクラス。
+/// 戦闘状態取得・ラウンド進行・Undo・Redoを担当するコントローラクラス。
 /// </summary>
 // Serviceの実装・DI登録が完了するまでAPIとして公開しない。
 [NonController]
@@ -23,6 +23,19 @@ public sealed class BattleController(
     private readonly IBattleService _battleService = battleService;
     private readonly IResponseFactory _responseFactory = responseFactory;
     private readonly ILogger<BattleController> _logger = logger;
+
+    /// <summary>
+    /// 指定した戦闘の現在状態を一括取得する。
+    /// Revisionが一致する場合は本文なしで応答する。
+    /// </summary>
+    [HttpGet(API_ID_ROUTE, Name = RouteName.TRPG_GET_BATTLE_STATE)]
+    public Task<IActionResult> GetBattleState(
+        [FromRoute, BindRequired, Range(1, int.MaxValue)] int id,
+        [FromQuery] GetBattleRequest request,
+        CancellationToken cancellationToken)
+    {
+        throw new NotImplementedException();
+    }
 
     /// <summary>
     /// ラウンドを進める。

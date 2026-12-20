@@ -36,6 +36,7 @@ public static class ConstantValues
         public const string TRPG_DELETE_EFFECT = "TrpgDeleteEffect";
         public const string TRPG_ADD_FIELD_EFFECT = "TrpgAddFieldEffect";
         public const string TRPG_DELETE_FIELD_EFFECT = "TrpgDeleteFieldEffect";
+        public const string TRPG_GET_BATTLE_STATE = "TrpgGetBattleState";
         public const string TRPG_INCREMENT_ROUND = "TrpgIncrementRound";
         public const string TRPG_UNDO = "TrpgUndo";
         public const string TRPG_REDO = "TrpgRedo";
