@@ -12,7 +12,6 @@ namespace MapleBackEnd.Controllers;
 /// 戦闘状態取得・ラウンド進行・Undo・Redoを担当するコントローラクラス。
 /// </summary>
 // Serviceの実装・DI登録が完了するまでAPIとして公開しない。
-[NonController]
 [ApiController]
 [Route(API_TRPG_BATTLES_ROUTE)]
 public sealed class BattleController(
@@ -29,12 +28,23 @@ public sealed class BattleController(
     /// Revisionが一致する場合は本文なしで応答する。
     /// </summary>
     [HttpGet(API_ID_ROUTE, Name = RouteName.TRPG_GET_BATTLE_STATE)]
-    public Task<IActionResult> GetBattleState(
+    public async Task<IActionResult> GetBattleState(
         [FromRoute, BindRequired, Range(1, int.MaxValue)] int id,
         [FromQuery] GetBattleRequest request,
         CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        //C0. 開始ログ
+
+        //C1. サービス呼び出し
+        var responseData = await _battleService.GetBattleData(id, request, cancellationToken);
+
+        //C2. サービス実行結果判定
+
+        //C3. レスポンス生成
+        var response = Ok(_responseFactory.CreateSuccess(responseData));
+
+        //C99. 終了ログ・返却
+        return response;
     }
 
     /// <summary>

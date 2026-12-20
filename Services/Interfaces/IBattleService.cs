@@ -1,3 +1,6 @@
+using MapleBackEnd.Models.Requests;
+using MapleBackEnd.Models.Responses;
+
 namespace MapleBackEnd.Services;
 
 /// <summary>
@@ -5,4 +8,5 @@ namespace MapleBackEnd.Services;
 /// </summary>
 public interface IBattleService
 {
+    Task<BattleResponseData> GetBattleData(int battleId, GetBattleRequest requestQuery, CancellationToken cancellationToken);
 }

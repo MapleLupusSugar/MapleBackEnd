@@ -6,6 +6,14 @@ namespace MapleBackEnd.Repositories
     public interface IBattleRepository
     {
         /// <summary>
+        /// 指定した戦闘の現在のREVISIONを取得する。
+        /// </summary>
+        /// <returns>現在のREVISION。戦闘が存在しない場合はnull。</returns>
+        Task<int?> GetRevision(
+            int battleId,
+            CancellationToken cancellationToken);
+
+        /// <summary>
         /// 指定した戦闘のラウンド数を1加算する。
         /// </summary>
         Task<bool> IncrementRound(
