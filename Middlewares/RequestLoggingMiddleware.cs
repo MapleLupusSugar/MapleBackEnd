@@ -2,6 +2,7 @@ using System.Diagnostics;
 using MapleBackEnd.Constants;
 using Microsoft.AspNetCore.Routing;
 using Serilog.Context;
+using MapleBackEnd.Utils;
 
 namespace MapleBackEnd.Middlewares
 {
@@ -23,8 +24,10 @@ namespace MapleBackEnd.Middlewares
         /// </summary>
         /// <param name="context">HTTPコンテキスト</param>
         /// <returns></returns>
-        public async Task InvokeAsync(HttpContext context)
+        public async Task InvokeAsync(HttpContext context, ErrorEmailNotifier notifier)
         {
+            using var notificationScope = notifier.Begin(context.TraceIdentifier);
+
             //時間計測開始
             var stopwatch = Stopwatch.StartNew();
 
