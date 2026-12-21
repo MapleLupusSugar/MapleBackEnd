@@ -15,6 +15,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // サービスクラスのDI登録
 builder.Services.AddScoped<IMovieDnsService, MovieDnsService>();
+builder.Services.AddScoped<IBattleService, BattleService>();
 
 // Repositoryと同じScoped AppDbContextを使って更新範囲を管理する。
 builder.Services.AddScoped<ITransactionManager, TransactionManager>();

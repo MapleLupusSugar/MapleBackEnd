@@ -1,5 +1,6 @@
 using System.Data;
 using MapleBackEnd.Constants;
+using MapleBackEnd.Models.Dtos;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Repositories;
@@ -53,44 +54,7 @@ public sealed class BattleService(
 
             //4. レスポンスデータへの変換
             _logger.ServiceGetBattleDataMappingStarted(battleId);
-            var responseData = new BattleResponseData()
-            {
-                Id = battleState.Id,
-                Round = battleState.Round,
-                Revision = battleState.Revision,
-                Groups = battleState.Groups.Select(group => new GroupData
-                {
-                    Id = group.Id,
-                    Name = group.Name,
-                    Status = group.Status
-                }).ToArray(),
-                Characters = battleState.Characters.Select(character => new CharacterData
-                {
-                    Id = character.Id,
-                    Name = character.Name,
-                    GroupId = character.GroupId
-                }).ToArray(),
-                Effects = battleState.Effects.Select(effect => new EffectResponseData
-                {
-                    Id = effect.Id,
-                    CasterId = effect.CasterId,
-                    TargetId = effect.TargetId,
-                    Name = effect.Name,
-                    RemainingTurns = effect.RemainingTurns,
-                    Description = effect.Description
-                }).ToArray(),
-                FieldEffects = battleState.FieldEffects.Select(effect => new FieldEffectResponseData
-                {
-                    Id = effect.Id,
-                    CasterId = effect.CasterId,
-                    Name = effect.Name,
-                    CenterX = effect.CenterX,
-                    CenterY = effect.CenterY,
-                    Radius = effect.Radius,
-                    RemainingTurns = effect.RemainingTurns,
-                    Description = effect.Description
-                }).ToArray()
-            };
+            var responseData = ToResponseData(battleState);
 
             //99.コミット(要る？)、データ返却、終了ログ
             await _transactionManager.Commit(cancellationToken);
@@ -106,5 +70,50 @@ public sealed class BattleService(
             _logger.ServiceGetBattleDataFailed(battleId, exception);
             throw;
         }
+    }
+
+    /// <summary>
+    /// 戦闘状態の内部DTOをAPIレスポンスデータに変換する。
+    /// </summary>
+    private static BattleResponseData ToResponseData(BattleStateDto battleState)
+    {
+        return new BattleResponseData()
+        {
+            Id = battleState.Id,
+            Round = battleState.Round,
+            Revision = battleState.Revision,
+            Groups = battleState.Groups.Select(group => new GroupData
+            {
+                Id = group.Id,
+                Name = group.Name,
+                Status = group.Status
+            }).ToArray(),
+            Characters = battleState.Characters.Select(character => new CharacterData
+            {
+                Id = character.Id,
+                Name = character.Name,
+                GroupId = character.GroupId
+            }).ToArray(),
+            Effects = battleState.Effects.Select(effect => new EffectResponseData
+            {
+                Id = effect.Id,
+                CasterId = effect.CasterId,
+                TargetId = effect.TargetId,
+                Name = effect.Name,
+                RemainingTurns = effect.RemainingTurns,
+                Description = effect.Description
+            }).ToArray(),
+            FieldEffects = battleState.FieldEffects.Select(effect => new FieldEffectResponseData
+            {
+                Id = effect.Id,
+                CasterId = effect.CasterId,
+                Name = effect.Name,
+                CenterX = effect.CenterX,
+                CenterY = effect.CenterY,
+                Radius = effect.Radius,
+                RemainingTurns = effect.RemainingTurns,
+                Description = effect.Description
+            }).ToArray()
+        };
     }
 }
