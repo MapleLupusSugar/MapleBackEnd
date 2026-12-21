@@ -1,3 +1,5 @@
+using MapleBackEnd.Models.Dtos;
+
 namespace MapleBackEnd.Repositories
 {
     /// <summary>
@@ -5,7 +7,7 @@ namespace MapleBackEnd.Repositories
     /// </summary>
     public interface IBattleStateRepository
     { 
-        Task GetBattleState();
+        Task<BattleStateDto> GetBattleState(int battleId, CancellationToken cancellationToken);
 
         Task RestoreFromSnapShot();
     }

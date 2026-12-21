@@ -18,23 +18,45 @@ public sealed class BattleService(
     private readonly ITransactionManager _transactionManager = transactionManager;
     private readonly ILogger<BattleService> _logger = logger;
 
-    public Task<BattleResponseData?> GetBattleData(int battleId, GetBattleRequest requestQuery, CancellationToken cancellationToken)
+    public async Task<(BattleStateResultKind, BattleResponseData?)> GetBattleData(int battleId, GetBattleRequest requestQuery, CancellationToken cancellationToken)
     {
         //0.開始ログ
 
         try
         {
             //1.トランザクション開始(取得なのでSNAPSHOTで)
-            _transactionManager.Begin(IsolationLevel.Snapshot, cancellationToken);            
+            await _transactionManager.Begin(IsolationLevel.Snapshot, cancellationToken);
+            
+            //2.リクエストにREVISIONがあるなら、初回取得ではないので検証
+            if(requestQuery.Revision is not null)
+            {
+                //2-1.テーブルのREVISION取得
+                int? revisionCurrent = await _battleRepository.GetRevision(battleId, cancellationToken);
+
+                //2-2.REVISION一致なら、データを返す必要はない
+                if (requestQuery.Revision == revisionCurrent)
+                {
+                    return (BattleStateResultKind.Unchanged, null);
+                }
+                //2-3.テーブルからREVISION=nullが帰ってきた場合も同様　そんな戦闘はないってこと
+                else if(revisionCurrent is null)
+                {
+                    return (BattleStateResultKind.NotFound, null);
+                }
+            }
+
+            //3. 戦闘状態取得
+            var battleState = await _battleStateRepository.GetBattleState();
+
+            //99.コミット(要る？)、データ返却、終了ログ
+            await _transactionManager.Commit(cancellationToken);
             
 
-            //99.コミット(要る？)、データ返却
-            _transactionManager.Commit(cancellationToken);
         }
         catch
         {
             //e1.何かあった場合、ログを出しつつロールバック処理(取得だからいらないか？)
-            _transactionManager.Rollback(cancellationToken);
+            await _transactionManager.Rollback(cancellationToken);
         }
 
         //99.終了ログ、データ返却
