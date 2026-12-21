@@ -66,8 +66,8 @@ public sealed class BattleService(
         catch (Exception exception)
         {
             //e1.何かあった場合、ログを出しつつロールバック処理(取得だからいらないか？)
-            await _transactionManager.Rollback(CancellationToken.None);
             _logger.ServiceGetBattleDataFailed(battleId, exception);
+            await _transactionManager.Rollback(CancellationToken.None);
             throw;
         }
     }
