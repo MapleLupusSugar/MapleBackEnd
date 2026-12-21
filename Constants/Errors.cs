@@ -17,6 +17,13 @@ public static class Errors
     public static readonly ErrorDefinition BattleNotFound
         = new ("RESOURCE_NOT_FOUND", "指定された戦闘が見つかりません。");
 
+    public static readonly ErrorDefinition ConflictRevision
+        = new ("CONFLICT", "操作が競合しました。再実行してください。");
+
+    public static readonly ErrorDefinition RoundNotCompleted
+        = new ("RoundNotCompleted", "行動済みでないキャラクタグループが存在します。");
+
+
     public static readonly ErrorDefinition InternalServerError
         = new ("SERVER_ERROR", "サーバ内部でエラーが発生しました。");
 }

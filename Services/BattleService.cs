@@ -1,5 +1,6 @@
 using System.Data;
 using MapleBackEnd.Constants;
+using MapleBackEnd.Models;
 using MapleBackEnd.Models.Dtos;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Models.Responses;
@@ -11,12 +12,16 @@ namespace MapleBackEnd.Services;
 public sealed class BattleService(
     IBattleRepository battleRepository,
     IBattleStateRepository battleStateRepository,
+    ICharacterRepository characterRepository,
+    IOperationHistoryRepository operationHistoryRepository,
     ITransactionManager transactionManager,
     ILogger<BattleService> logger
 ) : IBattleService
 {
     private readonly IBattleRepository _battleRepository = battleRepository;
     private readonly IBattleStateRepository _battleStateRepository = battleStateRepository;
+    private readonly ICharacterRepository _characterRepository = characterRepository;
+    private readonly IOperationHistoryRepository _operationHistoryRepository = operationHistoryRepository;
     private readonly ITransactionManager _transactionManager = transactionManager;
     private readonly ILogger<BattleService> _logger = logger;
 
@@ -67,6 +72,99 @@ public sealed class BattleService(
         {
             //e1.何かあった場合、ログを出しつつロールバック処理(取得だからいらないか？)
             _logger.ServiceGetBattleDataFailed(battleId, exception);
+            await _transactionManager.Rollback(CancellationToken.None);
+            throw;
+        }
+    }
+
+    public async Task<IncrementRoundResultKind> AddRound(int battleId, IncrementRoundRequest request, CancellationToken cancellationToken)
+    {
+        //0.開始ログ
+
+        //1.トランザクション開始(更新なのでREADUNCOMMITEDで)
+        await _transactionManager.Begin(IsolationLevel.ReadUncommitted, cancellationToken);
+
+        try
+        {  
+           //2-1.初手にRevision更新
+           bool isSuceedAddRevision = await _battleRepository.IncrementRevision(battleId, request.Revision, cancellationToken);
+
+            //2-2.Revision更新ができないのであれば衝突のため操作拒否
+            if (!isSuceedAddRevision)
+            {
+                await _transactionManager.Rollback(CancellationToken.None);
+                return IncrementRoundResultKind.RevisionConflict;
+            }
+
+            //3.更新前のSNAPSHOT取得
+            var snapshotBefore = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
+
+            //4.行動済みでないグループがいるか確認
+            //SNAPSHOTを流用して判定
+            if(snapshotBefore.Groups.Any(g => g.Status != (byte)CharacterGroupStatus.DONE))
+            {
+                //いるなら操作拒否
+                await _transactionManager.Rollback(CancellationToken.None);
+                return IncrementRoundResultKind.RoundNotCompleted;
+            }
+            
+            //5.ラウンド加算
+            await _battleRepository.IncrementRound(battleId, cancellationToken);
+
+            //6.全グループを未行動へ
+            await _characterRepository.InitStatus(battleId, cancellationToken);
+
+            //7.更新後のSNAPSHOTを取得
+            var snapshotAfter = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
+
+            //8.操作履歴登録
+
+            //99.コミット、終了ログ、結果返却
+            await _transactionManager.Commit(cancellationToken);
+            return IncrementRoundResultKind.Success;
+
+        }
+        catch (Exception exception)
+        {
+            //e1.何かあった場合、ログを出しつつロールバック処理
+            await _transactionManager.Rollback(CancellationToken.None);
+            throw;
+        }
+    }
+
+    public async Task<bool> Undo(int battleId, UndoRequest request, CancellationToken cancellationToken)
+    {
+        //0.開始ログ
+
+        //1.トランザクション開始(更新なのでREADUNCOMMITEDで)
+        await _transactionManager.Begin(IsolationLevel.ReadUncommitted, cancellationToken);
+
+        try
+        {  
+           throw new NotImplementedException();
+        }
+        catch (Exception exception)
+        {
+            //e1.何かあった場合、ログを出しつつロールバック処理
+            await _transactionManager.Rollback(CancellationToken.None);
+            throw;
+        }
+    }
+
+    public async Task<bool> Redo(int battleId, RedoRequest request, CancellationToken cancellationToken)
+    {
+        //0.開始ログ
+
+        //1.トランザクション開始(更新なのでREADUNCOMMITEDで)
+        await _transactionManager.Begin(IsolationLevel.ReadUncommitted, cancellationToken);
+
+        try
+        {  
+           throw new NotImplementedException();
+        }
+        catch (Exception exception)
+        {
+            //e1.何かあった場合、ログを出しつつロールバック処理
             await _transactionManager.Rollback(CancellationToken.None);
             throw;
         }

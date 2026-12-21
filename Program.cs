@@ -27,6 +27,7 @@ builder.Services.AddScoped<ICharacterRepository, CharacterRepository>();
 builder.Services.AddScoped<IEffectRepository, EffectRepository>();
 builder.Services.AddScoped<IFieldEffectRepository, FieldEffectRepository>();
 builder.Services.AddScoped<IBattleStateRepository, BattleStateRepository>();
+builder.Services.AddScoped<IOperationHistoryRepository, OperationHistoryRepository>();
 
 //HTTPコンテキストアクセサ登録
 builder.Services.AddHttpContextAccessor();
