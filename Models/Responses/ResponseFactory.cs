@@ -33,6 +33,18 @@ namespace MapleBackEnd.Models.Responses
         }
 
         /// <summary>
+        /// API固有のデータを持たない成功レスポンスを作成する。
+        /// </summary>
+        /// <returns>成功レスポンス</returns>
+        public SuccessResponse CreateSuccess()
+        {
+            return new SuccessResponse()
+            {
+                RequestId = GetRequestId()
+            };
+        }
+
+        /// <summary>
         /// 成功レスポンス作成
         /// </summary>
         /// <typeparam name="T">API固有レスポンスデータの型</typeparam>

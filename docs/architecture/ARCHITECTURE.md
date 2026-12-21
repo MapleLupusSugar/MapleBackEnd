@@ -84,7 +84,7 @@ Host: 127.0.0.1:5100
 }
 ```
 
-[BaseResponse](../../Models/Responses/BaseResponse.cs) の共通項目は、HTTP リクエストを識別する `requestId` と応答オブジェクト生成時の UTC 日時 `timeStamp`。成功時は `data`、失敗時は `errorCode` と `errorMessage` を加える。
+[BaseResponse](../../Models/Responses/BaseResponse.cs) の共通項目は、HTTP リクエストを識別する `requestId` と応答オブジェクト生成時の UTC 日時 `timeStamp`。データを持つ成功時は `SuccessResponse<T>` に `data` を加え、共通項目のみの成功時は非ジェネリックな `SuccessResponse` を使用する。`ResponseFactory` の `CreateSuccess<T>(T data)` と `CreateSuccess()` がそれぞれの応答を生成する。失敗時は `errorCode` と `errorMessage` を加える。
 
 ## 3. 依存関係とデータ管理
 

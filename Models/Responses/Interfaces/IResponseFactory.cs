@@ -8,6 +8,12 @@ namespace MapleBackEnd.Models.Responses;
 public interface IResponseFactory
 {
     /// <summary>
+    /// API固有のデータを持たない成功レスポンスを作成する。
+    /// </summary>
+    /// <returns>成功レスポンス</returns>
+    SuccessResponse CreateSuccess();
+
+    /// <summary>
     /// 成功レスポンスを作成する。
     /// </summary>
     /// <typeparam name="T">API固有レスポンスデータの型</typeparam>
