@@ -28,28 +28,34 @@ public sealed class BattleService(
             await _transactionManager.Begin(IsolationLevel.Snapshot, cancellationToken);
             
             //2.リクエストにREVISIONがあるなら、初回取得ではないので検証
-            if(requestQuery.Revision is not null)
-            {
-                //2-1.テーブルのREVISION取得
-                int? revisionCurrent = await _battleRepository.GetRevision(battleId, cancellationToken);
 
-                //2-2.REVISION一致なら、データを返す必要はない
-                if (requestQuery.Revision == revisionCurrent)
-                {
-                    return (BattleStateResultKind.Unchanged, null);
-                }
-                //2-3.テーブルからREVISION=nullが帰ってきた場合も同様　そんな戦闘はないってこと
-                else if(revisionCurrent is null)
-                {
-                    return (BattleStateResultKind.NotFound, null);
-                }
+            //2-1.テーブルのREVISION取得
+            int? revisionCurrent = await _battleRepository.GetRevision(battleId, cancellationToken);
+
+            //2-2.REVISION一致なら、データを返す必要はない
+            if (requestQuery.Revision is not null && requestQuery.Revision == revisionCurrent)
+            {
+                return (BattleStateResultKind.Unchanged, null);
+            }
+            //2-3.テーブルからREVISION=nullが帰ってきた場合も同様　そんな戦闘はないってこと
+            else if(revisionCurrent is null)
+            {
+                return (BattleStateResultKind.NotFound, null);
             }
 
             //3. 戦闘状態取得
-            var battleState = await _battleStateRepository.GetBattleState();
+            var battleState = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
+
+            //4. レスポンスデータへの変換
+            var responseData = new BattleResponseData()
+            {
+                Id = battleState.Id,
+                //ここに変換処理を書いて
+            };
 
             //99.コミット(要る？)、データ返却、終了ログ
             await _transactionManager.Commit(cancellationToken);
+            return (BattleStateResultKind.Success, );
             
 
         }
