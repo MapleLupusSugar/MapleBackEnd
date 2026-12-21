@@ -11,7 +11,6 @@ namespace MapleBackEnd.Controllers;
 /// <summary>
 /// 戦闘状態取得・ラウンド進行・Undo・Redoを担当するコントローラクラス。
 /// </summary>
-// Serviceの実装・DI登録が完了するまでAPIとして公開しない。
 [ApiController]
 [Route(API_TRPG_BATTLES_ROUTE)]
 public sealed class BattleController(
@@ -36,12 +35,29 @@ public sealed class BattleController(
         //C0. 開始ログ
 
         //C1. サービス呼び出し
-        var responseData = await _battleService.GetBattleData(id, request, cancellationToken);
+        var (resultKind, responseData) = await _battleService.GetBattleData(id, request, cancellationToken);
 
         //C2. サービス実行結果判定
-
         //C3. レスポンス生成
-        var response = Ok(_responseFactory.CreateSuccess(responseData));
+
+        IActionResult response;
+
+        if(resultKind == BattleStateResultKind.Unchanged)
+        {
+            response = NoContent();
+        }
+        else if(resultKind == BattleStateResultKind.NotFound)
+        {
+            //ErrorDefinitionないわ　書いてや
+            response = NotFound(_responseFactory.CreateError());
+        }
+        else
+        {
+            response = Ok(_responseFactory.CreateSuccess(responseData));
+        }
+
+        
+        
 
         //C99. 終了ログ・返却
         return response;
