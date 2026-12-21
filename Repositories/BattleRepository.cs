@@ -17,6 +17,24 @@ public sealed class BattleRepository(
     private readonly ILogger<BattleRepository> _logger = logger;
 
     /// <inheritdoc />
+    public async Task<int?> GetRevision(
+        int battleId,
+        CancellationToken cancellationToken)
+    {
+        _logger.RepositoryGetRevisionStarted(battleId);
+
+        // 存在しない場合はnullを返し、REVISION=0と区別する。
+        var revision = await _dbContext.Battles
+            .AsNoTracking()
+            .Where(battle => battle.Id == battleId)
+            .Select(battle => (int?)battle.Revision)
+            .SingleOrDefaultAsync(cancellationToken);
+
+        _logger.RepositoryGetRevisionFinished(battleId, revision);
+        return revision;
+    }
+
+    /// <inheritdoc />
     public async Task<bool> IncrementRound(
         int battleId,
         CancellationToken cancellationToken)

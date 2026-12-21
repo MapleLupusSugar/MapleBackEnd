@@ -712,6 +712,62 @@ public static partial class LogConstant
         Message = "フィールド効果ターン更新SQL完了 GroupId:{GroupId} DeletedRows:{DeletedRows} UpdatedRows:{UpdatedRows}")]
     public static partial void FieldEffectTurnsUpdated(this ILogger logger, int groupId, int deletedRows, int updatedRows);
 
+    /// <summary>
+    /// REVISION取得開始を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4046,
+        Level = LogLevel.Debug,
+        Message = "戦闘情報 Repository-GetRevision 開始 BattleId:{BattleId}")]
+    public static partial void RepositoryGetRevisionStarted(this ILogger logger, int battleId);
+
+    /// <summary>
+    /// REVISION取得結果を記録する。nullは戦闘不存在を表す。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4047,
+        Level = LogLevel.Debug,
+        Message = "戦闘情報 Repository-GetRevision 完了 BattleId:{BattleId} Revision:{Revision}")]
+    public static partial void RepositoryGetRevisionFinished(this ILogger logger, int battleId, int? revision);
+
+    /// <summary>
+    /// 戦闘状態取得開始を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4048,
+        Level = LogLevel.Debug,
+        Message = "戦闘状態取得開始 BattleId:{BattleId}")]
+    public static partial void RepositoryGetBattleStateStarted(this ILogger logger, int battleId);
+
+    /// <summary>
+    /// 戦闘状態取得完了と各配列の件数を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4049,
+        Level = LogLevel.Debug,
+        Message = "戦闘状態取得完了 BattleId:{BattleId} Revision:{Revision} GroupCount:{GroupCount} CharacterCount:{CharacterCount} EffectCount:{EffectCount} FieldEffectCount:{FieldEffectCount}")]
+    public static partial void RepositoryGetBattleStateFinished(
+        this ILogger logger, int battleId, int revision, int groupCount,
+        int characterCount, int effectCount, int fieldEffectCount);
+
+    /// <summary>
+    /// 存在確認済みの戦闘が取得できない場合の例外送出直前に記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4050,
+        Level = LogLevel.Error,
+        Message = "存在確認済みの戦闘状態を取得できませんでした。 BattleId:{BattleId}")]
+    public static partial void RepositoryBattleStateMissing(this ILogger logger, int battleId);
+
+    /// <summary>
+    /// トランザクション未開始による例外送出直前に記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 4051,
+        Level = LogLevel.Error,
+        Message = "戦闘状態取得トランザクションなし BattleId:{BattleId}")]
+    public static partial void RepositoryBattleStateTransactionMissing(this ILogger logger, int battleId);
+
     #endregion
 
     #region DBトランザクション管理
