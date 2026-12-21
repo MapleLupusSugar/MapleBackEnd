@@ -239,6 +239,52 @@ public static partial class LogConstant
         Message = "動画情報取得API Service-ResolveMovieInfoAsync 動画なし MovieId:{MovieId}")]
     public static partial void ServiceResolveNoMovie(this ILogger logger, Guid movieId);
 
+    /// <summary>
+    /// 戦闘状態取得サービスの開始を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 3006,
+        Level = LogLevel.Debug,
+        Message = "戦闘状態取得 Service-GetBattleData 開始 BattleId:{BattleId} RequestedRevision:{RequestedRevision}")]
+    public static partial void ServiceGetBattleDataStarted(this ILogger logger, int battleId, int? requestedRevision);
+
+    /// <summary>
+    /// リクエストとDBのREVISIONを記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 3007,
+        Level = LogLevel.Debug,
+        Message = "戦闘状態取得 Service-GetBattleData REVISION確認 BattleId:{BattleId} RequestedRevision:{RequestedRevision} CurrentRevision:{CurrentRevision}")]
+    public static partial void ServiceGetBattleDataRevisionChecked(
+        this ILogger logger, int battleId, int? requestedRevision, int? currentRevision);
+
+    /// <summary>
+    /// 戦闘状態DTOからレスポンスデータへの変換開始を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 3008,
+        Level = LogLevel.Debug,
+        Message = "戦闘状態取得 Service-GetBattleData レスポンスデータ変換開始 BattleId:{BattleId}")]
+    public static partial void ServiceGetBattleDataMappingStarted(this ILogger logger, int battleId);
+
+    /// <summary>
+    /// 戦闘状態取得サービスの結果を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 3009,
+        Level = LogLevel.Debug,
+        Message = "戦闘状態取得 Service-GetBattleData 終了 BattleId:{BattleId} ResultKind:{ResultKind}")]
+    public static partial void ServiceGetBattleDataFinished(this ILogger logger, int battleId, string resultKind);
+
+    /// <summary>
+    /// 戦闘状態の取得中に発生した例外を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 3010,
+        Level = LogLevel.Error,
+        Message = "戦闘状態取得 Service-GetBattleData 失敗 BattleId:{BattleId}")]
+    public static partial void ServiceGetBattleDataFailed(this ILogger logger, int battleId, Exception exception);
+
     #endregion
 
     #region Repository・DB関連

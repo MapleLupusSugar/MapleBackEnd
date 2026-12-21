@@ -1,4 +1,5 @@
 using System.Data;
+using MapleBackEnd.Constants;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Repositories;
@@ -21,6 +22,7 @@ public sealed class BattleService(
     public async Task<(BattleStateResultKind, BattleResponseData?)> GetBattleData(int battleId, GetBattleRequest requestQuery, CancellationToken cancellationToken)
     {
         //0.開始ログ
+        _logger.ServiceGetBattleDataStarted(battleId, requestQuery.Revision);
 
         try
         {
@@ -31,15 +33,18 @@ public sealed class BattleService(
 
             //2-1.テーブルのREVISION取得
             int? revisionCurrent = await _battleRepository.GetRevision(battleId, cancellationToken);
+            _logger.ServiceGetBattleDataRevisionChecked(battleId, requestQuery.Revision, revisionCurrent);
 
             //2-2.REVISION一致なら、データを返す必要はない
             if (requestQuery.Revision is not null && requestQuery.Revision == revisionCurrent)
             {
+                _logger.ServiceGetBattleDataFinished(battleId, nameof(BattleStateResultKind.Unchanged));
                 return (BattleStateResultKind.Unchanged, null);
             }
             //2-3.テーブルからREVISION=nullが帰ってきた場合も同様　そんな戦闘はないってこと
             else if(revisionCurrent is null)
             {
+                _logger.ServiceGetBattleDataFinished(battleId, nameof(BattleStateResultKind.NotFound));
                 return (BattleStateResultKind.NotFound, null);
             }
 
@@ -47,21 +52,57 @@ public sealed class BattleService(
             var battleState = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
 
             //4. レスポンスデータへの変換
+            _logger.ServiceGetBattleDataMappingStarted(battleId);
             var responseData = new BattleResponseData()
             {
                 Id = battleState.Id,
-                //ここに変換処理を書いて
+                Round = battleState.Round,
+                Revision = battleState.Revision,
+                Groups = battleState.Groups.Select(group => new GroupData
+                {
+                    Id = group.Id,
+                    Name = group.Name,
+                    Status = group.Status
+                }).ToArray(),
+                Characters = battleState.Characters.Select(character => new CharacterData
+                {
+                    Id = character.Id,
+                    Name = character.Name,
+                    GroupId = character.GroupId
+                }).ToArray(),
+                Effects = battleState.Effects.Select(effect => new EffectResponseData
+                {
+                    Id = effect.Id,
+                    CasterId = effect.CasterId,
+                    TargetId = effect.TargetId,
+                    Name = effect.Name,
+                    RemainingTurns = effect.RemainingTurns,
+                    Description = effect.Description
+                }).ToArray(),
+                FieldEffects = battleState.FieldEffects.Select(effect => new FieldEffectResponseData
+                {
+                    Id = effect.Id,
+                    CasterId = effect.CasterId,
+                    Name = effect.Name,
+                    CenterX = effect.CenterX,
+                    CenterY = effect.CenterY,
+                    Radius = effect.Radius,
+                    RemainingTurns = effect.RemainingTurns,
+                    Description = effect.Description
+                }).ToArray()
             };
 
             //99.コミット(要る？)、データ返却、終了ログ
             await _transactionManager.Commit(cancellationToken);
-            return (BattleStateResultKind.Success, );
+            _logger.ServiceGetBattleDataFinished(battleId, nameof(BattleStateResultKind.Success));
+            return (BattleStateResultKind.Success, responseData);
             
 
         }
-        catch
+        catch (Exception exception)
         {
             //e1.何かあった場合、ログを出しつつロールバック処理(取得だからいらないか？)
+            _logger.ServiceGetBattleDataFailed(battleId, exception);
             await _transactionManager.Rollback(cancellationToken);
         }
 
