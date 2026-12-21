@@ -1,6 +1,8 @@
 # TRPG 戦闘状態 JSON設計
 
-2026-12-16：スナップショットおよび戦闘状態一括取得用の構造を合意。取得API全体の詳細設計は未確定。
+2026-12-16：スナップショットおよび戦闘状態一括取得用の構造を合意。
+
+2026-12-21：戦闘状態一括取得APIの契約を確定（[API設計書 5.1](TRPG_API_DESIGN.md#51-api-09-戦闘状態一括取得)）。操作履歴取得APIの詳細設計は未確定。
 
 ## 参照先
 
@@ -26,7 +28,7 @@ BATTLE.IDは履歴のBATTLE_IDから特定する。REVISIONは復元対象外で
 
 ## 2. 戦闘状態一括取得
 
-battle-response.jsonは既存の正常レスポンス形式に合わせた構造案。requestId、timeStamp、dataで構成する。GETのURI・リクエスト・ステータスコード・条件付き取得・正式なレスポンス契約は未確定のままとする。
+battle-response.jsonは戦闘状態一括取得APIの200 OKレスポンス例。requestId、timeStamp、dataで構成する。GETのURI・リクエスト・ステータスコードおよびrevisionによる取得条件は [API設計書 5.1](TRPG_API_DESIGN.md#51-api-09-戦闘状態一括取得) を参照する。204 No Contentの場合はJSONボディを返さない。
 
 | data内の項目 | 型 | DB対応・用途 |
 |---|---|---|
@@ -35,10 +37,10 @@ battle-response.jsonは既存の正常レスポンス形式に合わせた構造
 | revision | int | BATTLE.REVISION、0以上 |
 | groups | GroupData[] | 戦闘に所属する全グループ |
 | characters | CharacterData[] | 戦闘に所属する全キャラクタ |
-| effects | EffectData[] | 有効なキャラクタ効果 |
-| fieldEffects | FieldEffectData[] | 有効なフィールド効果 |
+| effects | EffectResponseData[] | 有効なキャラクタ効果 |
+| fieldEffects | FieldEffectResponseData[] | 有効なフィールド効果 |
 
-## 3. 要素モデル（クラス名は暫定）
+## 3. 要素モデル（スナップショット用クラス名は暫定）
 
 | モデル | プロパティ（C#論理型） |
 |---|---|
@@ -48,7 +50,7 @@ battle-response.jsonは既存の正常レスポンス形式に合わせた構造
 | EffectData | id: int、casterId: int、targetId: int、name: string、remainingTurns: int?、description: string? |
 | FieldEffectData | id: int、casterId: int、name: string、centerX: int、centerY: int、radius: int、remainingTurns: int?、description: string? |
 
-ルートモデル名は BattleSnapshot / BattleResponseData を候補とする。EffectData / FieldEffectData の共通利用は現段階のモデル構成案とし、将来の保存形式・API契約の変更時には独立性を考慮する。
+取得APIのルートモデルは BattleResponseData、効果の要素モデルは EffectResponseData / FieldEffectResponseData とする。上表の EffectData / FieldEffectData と同じ項目構成であり、Repository内部のBattleStateDto等とは分離する。スナップショットのルートモデル名 BattleSnapshot および要素モデルの具体的なクラス構成は引き続き候補とする。
 
 ## 4. 共通ルール
 
@@ -65,8 +67,8 @@ battle-response.jsonは既存の正常レスポンス形式に合わせた構造
 ## 5. 未確定事項
 
 - スナップショットのschemaVersion導入、将来の互換性・移行方法（現サンプルには含めない）。
-- 配列の順序保証、具体的なC#型・名前空間・シリアライザ設定。
+- スナップショットの配列の順序保証、具体的なC#型・名前空間・シリアライザ設定。取得APIの各配列はID昇順で取得する。
 - IDENTITYの復元方法、履歴分岐と無効Redo候補の管理、トランザクションの分離レベルと排他方式。開始・確定・取消の責務は [API設計書 6.6](TRPG_API_DESIGN.md) を参照。
-- GET APIの詳細仕様、全APIのHTTPステータスコード・個別エラーコード、revision伝達方法。
+- 操作履歴取得APIの詳細仕様、更新系API等の未確定のHTTPステータスコード・個別エラーコード、その他の未確定事項。
 
 実装や合意により構造が変更された場合は、本書、JSON例、関連API設計書を併せて更新する。
