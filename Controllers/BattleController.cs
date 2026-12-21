@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System.ComponentModel.DataAnnotations;
+using MapleBackEnd.Constants;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Services;
@@ -27,39 +28,42 @@ public sealed class BattleController(
     /// Revisionが一致する場合は本文なしで応答する。
     /// </summary>
     [HttpGet(API_ID_ROUTE, Name = RouteName.TRPG_GET_BATTLE_STATE)]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> GetBattleState(
         [FromRoute, BindRequired, Range(1, int.MaxValue)] int id,
         [FromQuery] GetBattleRequest request,
         CancellationToken cancellationToken)
     {
         //C0. 開始ログ
+        _logger.ControllerGetBattleStateStarted(id, request.Revision);
 
         //C1. サービス呼び出し
         var (resultKind, responseData) = await _battleService.GetBattleData(id, request, cancellationToken);
 
         //C2. サービス実行結果判定
         //C3. レスポンス生成
-
         IActionResult response;
 
-        if(resultKind == BattleStateResultKind.Unchanged)
+        if (resultKind == BattleStateResultKind.Unchanged)
         {
             response = NoContent();
         }
-        else if(resultKind == BattleStateResultKind.NotFound)
+        else if (resultKind == BattleStateResultKind.NotFound)
         {
-            //ErrorDefinitionないわ　書いてや
-            response = NotFound(_responseFactory.CreateError());
+            response = NotFound(_responseFactory.CreateError(Errors.BattleNotFound));
         }
-        else
+        else if (resultKind == BattleStateResultKind.Success && responseData is not null)
         {
             response = Ok(_responseFactory.CreateSuccess(responseData));
         }
-
-        
-        
+        else
+        {
+            _logger.ControllerGetBattleStateInvalidResult(id, resultKind.ToString(), responseData is not null);
+            throw new InvalidOperationException(ExceptionMessage.BATTLE_STATE_RESULT_INVALID);
+        }
 
         //C99. 終了ログ・返却
+        _logger.ControllerGetBattleStateFinished(id, resultKind.ToString());
         return response;
     }
 

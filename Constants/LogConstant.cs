@@ -180,6 +180,34 @@ public static partial class LogConstant
         Message = "動画配信API Controller-Foobar完了")]
     public static partial void ControllerStreamFinished(this ILogger logger);
 
+    /// <summary>
+    /// 戦闘状態取得アクションの開始を記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 2008,
+        Level = LogLevel.Debug,
+        Message = "戦闘状態取得API Controller-GetBattleState 開始 BattleId:{BattleId} RequestedRevision:{RequestedRevision}")]
+    public static partial void ControllerGetBattleStateStarted(this ILogger logger, int battleId, int? requestedRevision);
+
+    /// <summary>
+    /// 戦闘状態取得アクションの結果を応答返却前に記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 2009,
+        Level = LogLevel.Debug,
+        Message = "戦闘状態取得API Controller-GetBattleState 完了 BattleId:{BattleId} ResultKind:{ResultKind}")]
+    public static partial void ControllerGetBattleStateFinished(this ILogger logger, int battleId, string resultKind);
+
+    /// <summary>
+    /// 戦闘状態取得サービスから想定外の戻り値を受け取った場合に記録する。
+    /// </summary>
+    [LoggerMessage(
+        EventId = 2010,
+        Level = LogLevel.Error,
+        Message = "戦闘状態取得API Controller-GetBattleState 戻り値不正 BattleId:{BattleId} ResultKind:{ResultKind} HasResponseData:{HasResponseData}")]
+    public static partial void ControllerGetBattleStateInvalidResult(
+        this ILogger logger, int battleId, string resultKind, bool hasResponseData);
+
     #endregion
 
     #region Service関連

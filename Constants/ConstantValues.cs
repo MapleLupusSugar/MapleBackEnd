@@ -91,6 +91,8 @@ public static class ConstantValues
 
         public const string BATTLE_STATE_NOT_FOUND = "存在確認済みの戦闘状態を取得できませんでした。";
 
+        public const string BATTLE_STATE_RESULT_INVALID = "戦闘状態取得サービスの戻り値が不正です。";
+
         public const string BATTLE_UPDATE_ROW_COUNT_INVALID = "戦闘情報の更新件数が1件ではありません。";
 
         public const string EFFECT_TRANSACTION_REQUIRED = "効果の更新にはDBトランザクションが必要です。";
