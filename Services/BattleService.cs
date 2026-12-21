@@ -1,4 +1,5 @@
 using System.Data;
+using System.Text.Json;
 using MapleBackEnd.Constants;
 using MapleBackEnd.Models;
 using MapleBackEnd.Models.Dtos;
@@ -86,18 +87,20 @@ public sealed class BattleService(
 
         try
         {  
-           //2-1.初手にRevision更新
+            //2.更新前のSNAPSHOT取得
+            var snapshotBefore = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
+
+           //3-1.初手にRevision更新
            bool isSuceedAddRevision = await _battleRepository.IncrementRevision(battleId, request.Revision, cancellationToken);
 
-            //2-2.Revision更新ができないのであれば衝突のため操作拒否
+            //3-2.Revision更新ができないのであれば衝突のため操作拒否
             if (!isSuceedAddRevision)
             {
                 await _transactionManager.Rollback(CancellationToken.None);
                 return IncrementRoundResultKind.RevisionConflict;
             }
 
-            //3.更新前のSNAPSHOT取得
-            var snapshotBefore = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
+            
 
             //4.行動済みでないグループがいるか確認
             //SNAPSHOTを流用して判定
@@ -118,6 +121,14 @@ public sealed class BattleService(
             var snapshotAfter = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
 
             //8.操作履歴登録
+            var history = new OperationHistoryDto()
+            {
+                BattleId = battleId,
+                Description = "ラウンド加算 n->n+1", //TODO:後で定数にしたい
+                BeforeSnapshot = JsonSerializer.Serialize(snapshotBefore),
+                AfterSnapshot = JsonSerializer.Serialize(snapshotAfter)
+            };
+            _ = await _operationHistoryRepository.CreateHistory(history);
 
             //99.コミット、終了ログ、結果返却
             await _transactionManager.Commit(cancellationToken);

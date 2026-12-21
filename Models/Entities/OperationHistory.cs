@@ -51,7 +51,7 @@ public class OperationHistory
     /// </summary>
     [Required]
     [Column("CREATED_AT")]
-    public required DateTime CreatedAt { get; set; }
+    public DateTime CreatedAt { get; set; }
 
     /// <summary>
     /// この操作をUNDOしたかどうか
@@ -59,5 +59,5 @@ public class OperationHistory
     /// REDO時 falseへ
     /// </summary>
     [Column("IS_UNDONE")]
-    public bool IsUndone { get; set; }
+    public required bool IsUndone { get; set; }
 }

@@ -1,9 +1,72 @@
+using MapleBackEnd.Constants;
+using MapleBackEnd.Models;
+using MapleBackEnd.Models.Dtos;
+using MapleBackEnd.Models.Entities;
+using static MapleBackEnd.Constants.ConstantValues;
+
 namespace MapleBackEnd.Repositories
 {
     /// <summary>
     /// 操作履歴の取得・登録および更新を担当するリポジトリクラス
     /// </summary>
-    public sealed class OperationHistoryRepository : IOperationHistoryRepository
+    public sealed class OperationHistoryRepository(
+        AppDbContext context,
+        ILogger<OperationHistoryRepository> logger
+    ) : IOperationHistoryRepository
     {
+        private readonly AppDbContext _dbContext = context;
+        private readonly ILogger<OperationHistoryRepository> _logger = logger;
+
+        /// <inheritdoc/>
+        public async Task<bool> CreateHistory(OperationHistoryDto dto)
+        {
+            //0.開始ログ、トランザクション内であることを確認
+            //TODO:開始ログ
+            EnsureTransactionActive(nameof(CreateHistory));
+
+            //1.DTOからEntityへ変換
+            var newEntity = new OperationHistory()
+            {
+                BattleId = dto.BattleId,
+                Description = dto.Description,
+                BeforeSnapshot = dto.BeforeSnapshot,
+                AfterSnapshot = dto.AfterSnapshot,
+                IsUndone = false
+            };
+
+            //2.登録
+            _dbContext.Add(newEntity);
+
+            //3.保存
+            int affectedRows = await _dbContext.SaveChangesAsync();
+
+            //99.終了ログと結果返却
+            //TODO:ログ
+            return affectedRows == 1;
+            
+        }
+
+        public Task GetHistory()
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task UpdateHistory()
+        {
+            throw new NotImplementedException();
+        }
+
+        /// <summary>
+        /// 更新処理が呼び出し元のトランザクション内で実行されることを確認する。
+        /// </summary>
+        private void EnsureTransactionActive(string operation)
+        {
+            if (_dbContext.Database.CurrentTransaction is null)
+            {
+                //TODO:ログ
+                throw new InvalidOperationException(
+                    ExceptionMessage.FIELD_EFFECT_TRANSACTION_REQUIRED);//TODO:ここも適切なメッセージへ
+            }
+    }
     }
 }

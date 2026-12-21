@@ -1,14 +1,14 @@
 namespace MapleBackEnd.Models.Dtos;
 
 /// <summary>
-/// 操作履歴の閲覧用明細DTO（暫定）。復元用スナップショットは含めない。
+/// 操作履歴の登録用明細DTO。
 /// </summary>
 public record OperationHistoryDto
 {
     /// <summary>
-    /// レコードID。
+    /// 戦闘ID。
     /// </summary>
-    public required int Id { get; init; }
+    public required int BattleId { get; init; }
 
     /// <summary>
     /// 操作概要。
@@ -16,12 +16,12 @@ public record OperationHistoryDto
     public required string Description { get; init; }
 
     /// <summary>
-    /// 操作記録の作成日時（UTC）。
+    /// 操作前Json
     /// </summary>
-    public required DateTime CreatedAt { get; init; }
+    public required string BeforeSnapshot { get; init; }
 
     /// <summary>
-    /// 取り消し済みかどうか。
+    ///　操作後Json
     /// </summary>
-    public required bool IsUndone { get; init; }
+    public required string AfterSnapshot { get; init; }
 }
