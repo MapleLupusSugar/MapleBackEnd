@@ -1,4 +1,5 @@
 using MapleBackEnd.Constants;
+using MapleBackEnd.Utils;
 using static MapleBackEnd.Constants.ConstantValues;
 
 namespace MapleBackEnd.Models.Responses
@@ -25,7 +26,7 @@ namespace MapleBackEnd.Models.Responses
             var requestId = _httpContextAccessor.HttpContext?.TraceIdentifier;
             if (requestId is null)
             {
-                _logger.RequestIdUnavailable();
+                _logger.WriteLog(1006);
                 throw new InvalidOperationException(ExceptionMessage.HTTP_CONTEXT_NONE);
             }
 

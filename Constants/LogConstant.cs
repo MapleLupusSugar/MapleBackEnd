@@ -1,3 +1,4 @@
+using MapleBackEnd.Utils;
 using Microsoft.Extensions.Logging;
 
 namespace MapleBackEnd.Constants;
@@ -5,7 +6,7 @@ namespace MapleBackEnd.Constants;
 /// <summary>
 /// ログ定義クラス
 /// </summary>
-public static partial class LogConstant
+public static class LogConstant
 {
     //ID
     /*
@@ -20,6 +21,7 @@ public static partial class LogConstant
     9000～9999	共通例外・システム障害関連
     */
 
+<<<<<<< HEAD
     #region HTTP・Middleware関連
 
     /// <summary>
@@ -1060,3 +1062,88 @@ public static partial class LogConstant
 
     #endregion
 }
+=======
+    private static readonly Dictionary<int, LogDefinition> Definitions = new()
+    {
+        // HTTP・Middleware
+        { 1001, new(LogLevel.Information, "リクエスト開始 Method:{Method} Path:{Path}") },
+        { 1002, new(LogLevel.Information, "リクエスト終了 StatusCode:{StatusCode} ElapsedMs:{ElapsedMs}") },
+        { 1003, new(LogLevel.Debug, "リクエスト不良 Action:{Action}") },
+        { 1004, new(LogLevel.Information, "リクエスト中断 StatusCode:{StatusCode} HasStarted:{HasStarted} ElapsedMs:{ElapsedMs}") },
+        { 1005, new(LogLevel.Error, "リクエスト異常終了 StatusCode:{StatusCode} HasStarted:{HasStarted} ElapsedMs:{ElapsedMs}") },
+        { 1006, new(LogLevel.Error, "応答生成時にリクエストIDを取得できませんでした。") },
+
+        // Controller
+        { 2001, new(LogLevel.Debug, "動画情報取得API Controller-Resolve開始 MovieId:{MovieId}") },
+        { 2002, new(LogLevel.Debug, "動画情報取得API Controller-Resolve 動画IDが空") },
+        { 2003, new(LogLevel.Debug, "動画情報取得API Controller-Resolve 動画ID検証完了") },
+        { 2004, new(LogLevel.Debug, "動画情報取得API Controller-Resolve 動画が存在しない") },
+        { 2005, new(LogLevel.Debug, "動画情報取得API Controller-Resolve完了") },
+        { 2006, new(LogLevel.Debug, "動画配信API Controller-Foobar開始") },
+        { 2007, new(LogLevel.Debug, "動画配信API Controller-Foobar完了") },
+
+        // Service
+        { 3001, new(LogLevel.Debug, "動画情報取得API Service-ResolveMovieInfoAsync 開始 Id:{MovieId}") },
+        { 3002, new(LogLevel.Debug, "動画情報取得API Service-ResolveMovieInfoAsync 配信先URL生成開始 Id:{MovieId}") },
+        { 3003, new(LogLevel.Error, "動画配信先URL生成失敗 MovieId:{MovieId}") },
+        { 3004, new(LogLevel.Debug, "動画情報取得API Service-ResolveMovieInfoAsync 完了") },
+        { 3005, new(LogLevel.Debug, "動画情報取得API Service-ResolveMovieInfoAsync 動画なし MovieId:{MovieId}") },
+
+        // Repository・DB
+        { 4001, new(LogLevel.Debug, "動画情報取得API Repository-GetMovieFromId 開始 id:{MovieId}") },
+        { 4002, new(LogLevel.Debug, "動画情報取得API Repository-GetMovieFromId 完了 MovieId:{MovieId} Found:{IsFound}") },
+        { 4003, new(LogLevel.Error, "DB接続文字列が未設定です。設定名:{ConnectionName}") },
+        { 4004, new(LogLevel.Debug, "戦闘情報 Repository-GetFromId 開始 BattleId:{BattleId}") },
+        { 4005, new(LogLevel.Debug, "戦闘情報 Repository-GetFromId 完了 BattleId:{BattleId} Found:{IsFound}") },
+        { 4006, new(LogLevel.Debug, "戦闘情報 Repository-IncrementRound 開始 BattleId:{BattleId}") },
+        { 4007, new(LogLevel.Debug, "戦闘情報 Repository-IncrementRevision 開始 BattleId:{BattleId}") },
+        { 4008, new(LogLevel.Debug, "戦闘情報 Repository-SetRound 開始 BattleId:{BattleId} Round:{Round}") },
+        { 4009, new(LogLevel.Debug, "戦闘情報 Repository-{Operation} 更新SQL完了 BattleId:{BattleId} AffectedRows:{AffectedRows}") },
+        { 4010, new(LogLevel.Error, "戦闘情報 Repository-{Operation} トランザクションなし BattleId:{BattleId}") },
+        { 4011, new(LogLevel.Error, "戦闘情報 Repository-{Operation} 更新件数不正 BattleId:{BattleId} AffectedRows:{AffectedRows}") },
+        { 4012, new(LogLevel.Debug, "キャラクタ取得開始 CharacterId:{CharacterId}") },
+        { 4013, new(LogLevel.Debug, "キャラクタ取得完了 CharacterId:{CharacterId} Found:{Found}") },
+        { 4014, new(LogLevel.Debug, "グループ所属キャラクタ一覧取得開始 GroupId:{GroupId}") },
+        { 4015, new(LogLevel.Debug, "グループ所属キャラクタ一覧取得完了 GroupId:{GroupId} Count:{Count}") },
+        { 4016, new(LogLevel.Debug, "グループ取得開始 GroupId:{GroupId}") },
+        { 4017, new(LogLevel.Debug, "グループ取得完了 GroupId:{GroupId} Found:{Found}") },
+        { 4018, new(LogLevel.Debug, "戦闘所属グループ一覧取得開始 BattleId:{BattleId}") },
+        { 4019, new(LogLevel.Debug, "戦闘所属グループ一覧取得完了 BattleId:{BattleId} Count:{Count}") },
+        { 4020, new(LogLevel.Debug, "行動状態遷移開始 GroupId:{GroupId}") },
+        { 4021, new(LogLevel.Debug, "行動状態復元開始 BattleId:{BattleId}") },
+        { 4022, new(LogLevel.Debug, "行動状態初期化開始 BattleId:{BattleId}") },
+        { 4023, new(LogLevel.Debug, "復元対象の検証完了 BattleId:{BattleId} Count:{Count}") },
+        { 4024, new(LogLevel.Debug, "行動状態の復元SQL完了 BattleId:{BattleId} Status:{Status} AffectedRows:{AffectedRows}") },
+        { 4025, new(LogLevel.Debug, "グループ更新完了 Operation:{Operation} TargetId:{TargetId} AffectedRows:{AffectedRows}") },
+        { 4026, new(LogLevel.Error, "グループ更新トランザクションなし Operation:{Operation} TargetId:{TargetId}") },
+        { 4027, new(LogLevel.Error, "グループ更新件数不正 Operation:{Operation} TargetId:{TargetId} ExpectedRows:{ExpectedRows} AffectedRows:{AffectedRows}") },
+        { 4028, new(LogLevel.Error, "復元対象グループIDの集合が不一致 BattleId:{BattleId} ExpectedCount:{ExpectedCount} SuppliedCount:{SuppliedCount}") },
+        { 4029, new(LogLevel.Error, "復元先の状態値が不正または行動中のグループが複数 BattleId:{BattleId}") },
+
+        // DBトランザクション管理
+        { 4030, new(LogLevel.Debug, "DBトランザクション操作開始 Operation:{Operation}") },
+        { 4031, new(LogLevel.Debug, "DBトランザクション操作対象 Operation:{Operation} TransactionId:{TransactionId}") },
+        { 4032, new(LogLevel.Debug, "DBトランザクション操作完了 Operation:{Operation} TransactionId:{TransactionId}") },
+        { 4033, new(LogLevel.Debug, "未破棄のDBトランザクションを破棄開始 TransactionId:{TransactionId}") },
+        { 4034, new(LogLevel.Error, "DBトランザクションが既に存在します。") },
+        { 4035, new(LogLevel.Error, "操作対象のDBトランザクションがありません。 Operation:{Operation}") },
+        { 4036, new(LogLevel.Error, "破棄済みのTransactionManagerが呼び出されました。 Operation:{Operation}") },
+
+        // 効果・フィールド効果
+        { 4037, new(LogLevel.Debug, "効果付与開始 CasterId:{CasterId} TargetCount:{TargetCount}") },
+        { 4038, new(LogLevel.Debug, "効果操作開始 Operation:{Operation} TargetId:{TargetId}") },
+        { 4039, new(LogLevel.Debug, "効果更新SQL完了 Operation:{Operation} AffectedRows:{AffectedRows}") },
+        { 4040, new(LogLevel.Error, "効果更新トランザクションなし Operation:{Operation}") },
+        { 4041, new(LogLevel.Debug, "効果ターン更新SQL完了 GroupId:{GroupId} DeletedRows:{DeletedRows} UpdatedRows:{UpdatedRows}") },
+        { 4042, new(LogLevel.Debug, "フィールド効果操作開始 Operation:{Operation} TargetId:{TargetId}") },
+        { 4043, new(LogLevel.Debug, "フィールド効果更新SQL完了 Operation:{Operation} AffectedRows:{AffectedRows}") },
+        { 4044, new(LogLevel.Error, "フィールド効果更新トランザクションなし Operation:{Operation}") },
+        { 4045, new(LogLevel.Debug, "フィールド効果ターン更新SQL完了 GroupId:{GroupId} DeletedRows:{DeletedRows} UpdatedRows:{UpdatedRows}") },
+
+        // 共通例外・システム障害
+        { 9001, new(LogLevel.Error, "サーバーエラー") },
+    };
+
+    internal static LogDefinition? Find(int eventId) => Definitions.GetValueOrDefault(eventId);
+}
+>>>>>>> infrastructure/v1.2.0/logging

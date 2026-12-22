@@ -1,5 +1,6 @@
 using System.Data;
 using MapleBackEnd.Constants;
+using MapleBackEnd.Utils;
 using MapleBackEnd.Models;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.EntityFrameworkCore;
@@ -27,7 +28,7 @@ public sealed class TransactionManager(
     /// <inheritdoc />
     public async Task Begin(IsolationLevel isolationLevel, CancellationToken cancelToken)
     {
-        _logger.TransactionOperationStarted(nameof(Begin));
+        _logger.WriteLog(4030, nameof(Begin));
         await _gate.WaitAsync(cancelToken).ConfigureAwait(false);
         try
         {
@@ -36,13 +37,13 @@ public sealed class TransactionManager(
             // 他の呼び出し元が開始したトランザクションも引き継がない。
             if (_transaction is not null || _dbContext.Database.CurrentTransaction is not null)
             {
-                _logger.TransactionAlreadyActive();
+                _logger.WriteLog(4034);
                 throw new InvalidOperationException(ExceptionMessage.TRANSACTION_ALREADY_ACTIVE);
             }
 
             //分離レベルはここで指定している。
             _transaction = await _dbContext.Database.BeginTransactionAsync(isolationLevel, cancelToken).ConfigureAwait(false);
-            _logger.TransactionOperationFinished(nameof(Begin), _transaction.TransactionId);
+            _logger.WriteLog(4032, nameof(Begin), _transaction.TransactionId);
         }
         finally
         {
@@ -62,7 +63,7 @@ public sealed class TransactionManager(
     private async Task CompleteAsync(bool commit, CancellationToken cancelToken)
     {
         var operation = commit ? nameof(Commit) : nameof(Rollback);
-        _logger.TransactionOperationStarted(operation);
+        _logger.WriteLog(4030, operation);
         await _gate.WaitAsync(cancelToken).ConfigureAwait(false);
         try
         {
@@ -70,12 +71,12 @@ public sealed class TransactionManager(
             var transaction = _transaction;
             if (transaction is null)
             {
-                _logger.TransactionNotActive(operation);
+                _logger.WriteLog(4035, operation);
                 throw new InvalidOperationException(ExceptionMessage.TRANSACTION_NOT_ACTIVE);
             }
 
             var transactionId = transaction.TransactionId;
-            _logger.TransactionCompleting(operation, transactionId);
+            _logger.WriteLog(4031, operation, transactionId);
             if (commit)
             {
                 await transaction.CommitAsync(cancelToken).ConfigureAwait(false);
@@ -88,7 +89,7 @@ public sealed class TransactionManager(
             // DB操作は完了済み。破棄時に例外が起きても再確定・再取消の対象にしない。
             _transaction = null;
             await transaction.DisposeAsync().ConfigureAwait(false);
-            _logger.TransactionOperationFinished(operation, transactionId);
+            _logger.WriteLog(4032, operation, transactionId);
         }
         finally
         {
@@ -100,7 +101,7 @@ public sealed class TransactionManager(
     {
         if (_disposed)
         {
-            _logger.TransactionManagerDisposed(operation);
+            _logger.WriteLog(4036, operation);
             throw new ObjectDisposedException(nameof(TransactionManager), ExceptionMessage.TRANSACTION_MANAGER_DISPOSED);
         }
     }
@@ -118,7 +119,7 @@ public sealed class TransactionManager(
             {
                 var transactionId = transaction.TransactionId;
                 transaction.Dispose();
-                _logger.TransactionOperationFinished(nameof(Dispose), transactionId);
+                _logger.WriteLog(4032, nameof(Dispose), transactionId);
             }
         }
         finally
@@ -140,7 +141,7 @@ public sealed class TransactionManager(
             {
                 var transactionId = transaction.TransactionId;
                 await transaction.DisposeAsync().ConfigureAwait(false);
-                _logger.TransactionOperationFinished(nameof(DisposeAsync), transactionId);
+                _logger.WriteLog(4032, nameof(DisposeAsync), transactionId);
             }
         }
         finally
@@ -157,7 +158,7 @@ public sealed class TransactionManager(
         _transaction = null;
         if (transaction is not null)
         {
-            _logger.TransactionScopeCleanup(transaction.TransactionId);
+            _logger.WriteLog(4033, transaction.TransactionId);
         }
         return transaction;
     }

@@ -8,6 +8,7 @@ using MapleBackEnd.Services;
 using MapleBackEnd.Transactions;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
+using MapleBackEnd.Utils;
 using static MapleBackEnd.Constants.ConstantValues;
 
 // コンテナ構築準備
@@ -49,7 +50,7 @@ builder.Services.AddDbContext<AppDbContext>((services, options) =>
     if (connectionString is null)
     {
         var logger = services.GetRequiredService<ILogger<AppDbContext>>();
-        logger.ConnectionStringMissing(CONNECTION_STRING_NAME);
+        logger.WriteLog(4003, CONNECTION_STRING_NAME);
         throw new InvalidOperationException(ExceptionMessage.NO_CONNECTION_STRING);
     }
 
@@ -69,13 +70,17 @@ builder.Services.AddOpenApi();
 // 標準ログプロバイダーの解除
 builder.Logging.ClearProviders();
 
+builder.Services.AddSingleton<ErrorEmailNotifier>();
+builder.Services.AddHostedService(services => services.GetRequiredService<ErrorEmailNotifier>());
+
 // Serilogの登録
 builder.Services.AddSerilog((services, configuration) =>
 {
     configuration
         .ReadFrom.Configuration(builder.Configuration)
         .ReadFrom.Services(services)
-        .Enrich.FromLogContext();
+        .Enrich.FromLogContext()
+        .WriteTo.Sink(services.GetRequiredService<ErrorEmailNotifier>());
 });
 
 // アプリをビルド

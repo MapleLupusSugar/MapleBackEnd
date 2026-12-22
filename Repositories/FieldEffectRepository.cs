@@ -1,4 +1,5 @@
 using MapleBackEnd.Constants;
+using MapleBackEnd.Utils;
 using MapleBackEnd.Models;
 using MapleBackEnd.Models.Dtos;
 using MapleBackEnd.Models.Entities;
@@ -23,7 +24,7 @@ public sealed class FieldEffectRepository(
         FieldEffectDto fEffect,
         CancellationToken cancellationToken)
     {
-        _logger.FieldEffectOperationStarted(nameof(AddFieldEffect), fEffect.CasterId);
+        _logger.WriteLog(4042, nameof(AddFieldEffect), fEffect.CasterId);
         EnsureTransactionActive(nameof(AddFieldEffect));
 
         // 同名・同一範囲の効果も許容するため、常に新規登録する。
@@ -40,7 +41,7 @@ public sealed class FieldEffectRepository(
 
         var affectedRows = await _dbContext.SaveChangesAsync(cancellationToken);
 
-        _logger.FieldEffectOperationFinished(nameof(AddFieldEffect), affectedRows);
+        _logger.WriteLog(4043, nameof(AddFieldEffect), affectedRows);
         return affectedRows == 1;
     }
 
@@ -49,7 +50,7 @@ public sealed class FieldEffectRepository(
         int groupId,
         CancellationToken cancellationToken)
     {
-        _logger.FieldEffectOperationStarted(nameof(SubtractRemainingByGroup), groupId);
+        _logger.WriteLog(4042, nameof(SubtractRemainingByGroup), groupId);
         EnsureTransactionActive(nameof(SubtractRemainingByGroup));
 
         // 指定グループに所属するキャラクタが術者となっている効果を対象とする。
@@ -72,7 +73,7 @@ public sealed class FieldEffectRepository(
                     fieldEffect => fieldEffect.RemainingTurns - 1),
                 cancellationToken);
 
-        _logger.FieldEffectTurnsUpdated(groupId, deletedRows, updatedRows);
+        _logger.WriteLog(4045, groupId, deletedRows, updatedRows);
     }
 
     /// <inheritdoc />
@@ -80,14 +81,14 @@ public sealed class FieldEffectRepository(
         int fEffectId,
         CancellationToken cancellationToken)
     {
-        _logger.FieldEffectOperationStarted(nameof(DeleteFieldEffect), fEffectId);
+        _logger.WriteLog(4042, nameof(DeleteFieldEffect), fEffectId);
         EnsureTransactionActive(nameof(DeleteFieldEffect));
 
         var affectedRows = await _dbContext.FieldEffects
             .Where(fieldEffect => fieldEffect.Id == fEffectId)
             .ExecuteDeleteAsync(cancellationToken);
 
-        _logger.FieldEffectOperationFinished(nameof(DeleteFieldEffect), affectedRows);
+        _logger.WriteLog(4043, nameof(DeleteFieldEffect), affectedRows);
         return affectedRows == 1;
     }
 
@@ -98,7 +99,7 @@ public sealed class FieldEffectRepository(
     {
         if (_dbContext.Database.CurrentTransaction is null)
         {
-            _logger.FieldEffectTransactionMissing(operation);
+            _logger.WriteLog(4044, operation);
             throw new InvalidOperationException(
                 ExceptionMessage.FIELD_EFFECT_TRANSACTION_REQUIRED);
         }

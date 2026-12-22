@@ -1,4 +1,5 @@
 using MapleBackEnd.Constants;
+using MapleBackEnd.Utils;
 using MapleBackEnd.Models;
 using Microsoft.EntityFrameworkCore;
 using static MapleBackEnd.Constants.ConstantValues;
@@ -21,7 +22,7 @@ public sealed class CharacterRepository(
         int groupId,
         CancellationToken cancellationToken)
     {
-        _logger.GroupTransitionStarted(groupId);
+        _logger.WriteLog(4020, groupId);
         EnsureTransactionActive(nameof(TransitStatus), groupId);
 
         // STANDBYからACTIVE、ACTIVEからDONEへの遷移のみを許可する。
@@ -39,8 +40,7 @@ public sealed class CharacterRepository(
                         : CharacterGroupStatus.DONE),
                 cancellationToken);
 
-        _logger.GroupUpdateFinished(
-            nameof(TransitStatus), groupId, affectedRows);
+        _logger.WriteLog(4025, nameof(TransitStatus), groupId, affectedRows);
 
         return affectedRows == 1;
     }
@@ -50,7 +50,7 @@ public sealed class CharacterRepository(
         int battleId,
         CancellationToken cancellationToken)
     {
-        _logger.GroupResetStarted(battleId);
+        _logger.WriteLog(4022, battleId);
         EnsureTransactionActive(nameof(InitStatus), battleId);
 
         // 指定戦闘に所属する全グループを未行動状態に戻す。
@@ -62,8 +62,7 @@ public sealed class CharacterRepository(
                     CharacterGroupStatus.STANDBY),
                 cancellationToken);
 
-        _logger.GroupUpdateFinished(
-            nameof(InitStatus), battleId, affectedRows);
+        _logger.WriteLog(4025, nameof(InitStatus), battleId, affectedRows);
     }
 
     /// <summary>
@@ -78,7 +77,7 @@ public sealed class CharacterRepository(
     {
         if (_dbContext.Database.CurrentTransaction is null)
         {
-            _logger.GroupTransactionMissing(operation, targetId);
+            _logger.WriteLog(4026, operation, targetId);
             throw new InvalidOperationException(
                 ExceptionMessage.GROUP_TRANSACTION_REQUIRED);
         }

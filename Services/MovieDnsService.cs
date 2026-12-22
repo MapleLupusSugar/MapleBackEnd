@@ -1,4 +1,5 @@
 using MapleBackEnd.Constants;
+using MapleBackEnd.Utils;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Repositories;
 using static MapleBackEnd.Constants.ConstantValues;
@@ -32,7 +33,7 @@ namespace MapleBackEnd.Services
         /// <returns></returns>
         public async Task<MovieDnsResponseData?> ResolveMovieInfoAsync(Guid movieId, CancellationToken cancelToken)
         {
-            _logger.ServiceResolveStarted(movieId);
+            _logger.WriteLog(3001, movieId);
 
             //動画情報取得リポジトリからIdで動画情報取得
             var movieInfo = await _movieInfoRepository.GetMovieFromId(movieId, cancelToken);
@@ -40,15 +41,15 @@ namespace MapleBackEnd.Services
             //nullの場合は動画が存在しないとする
             if (movieInfo is null)
             {
-                _logger.ServiceResolveNoMovie(movieId);
+                _logger.WriteLog(3005, movieId);
                 return null;
             }
 
-            _logger.ServiceResolveMakeUrl(movieId);
+            _logger.WriteLog(3002, movieId);
             var movieUrl = _linkGenerator.GetPathByName(RouteName.GET_MOVIE_STREAM, new { id = movieInfo.Id });
             if (movieUrl is null)
             {
-                _logger.ServiceResolveUrlFail(movieInfo.Id);
+                _logger.WriteLog(3003, movieInfo.Id);
                 throw new InvalidOperationException(ExceptionMessage.CANT_MAKE_MOVIE_URL);
             }
 
@@ -61,7 +62,7 @@ namespace MapleBackEnd.Services
             };
 
             //返却
-            _logger.ServiceResolveFinished();
+            _logger.WriteLog(3004);
             return responseData;
         }
     }

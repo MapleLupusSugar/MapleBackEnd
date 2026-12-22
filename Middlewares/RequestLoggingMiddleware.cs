@@ -2,6 +2,7 @@ using System.Diagnostics;
 using MapleBackEnd.Constants;
 using Microsoft.AspNetCore.Routing;
 using Serilog.Context;
+using MapleBackEnd.Utils;
 
 namespace MapleBackEnd.Middlewares
 {
@@ -23,8 +24,10 @@ namespace MapleBackEnd.Middlewares
         /// </summary>
         /// <param name="context">HTTPコンテキスト</param>
         /// <returns></returns>
-        public async Task InvokeAsync(HttpContext context)
+        public async Task InvokeAsync(HttpContext context, ErrorEmailNotifier notifier)
         {
+            using var notificationScope = notifier.Begin(context.TraceIdentifier);
+
             //時間計測開始
             var stopwatch = Stopwatch.StartNew();
 
@@ -33,7 +36,7 @@ namespace MapleBackEnd.Middlewares
             using var apiIdScope = LogContext.PushProperty("ApiId", ConstantValues.ApiId.FromRouteName(routeName));
 
             //開始ログ
-            _logger.RequestStarted(context.Request.Method, context.Request.Path);
+            _logger.WriteLog(1001, context.Request.Method, context.Request.Path.ToString());
 
             try
             {
@@ -47,24 +50,23 @@ namespace MapleBackEnd.Middlewares
                 when (context.RequestAborted.IsCancellationRequested
                         && exception is OperationCanceledException or IOException)
             {
-                _logger.RequestStop(context.Response.StatusCode, context.Response.HasStarted, stopwatch.ElapsedMilliseconds);
+                _logger.WriteLog(1004, context.Response.StatusCode, context.Response.HasStarted, stopwatch.ElapsedMilliseconds);
             }
             catch
             {
                 //標準例外処理Middlewareで処理できなかった場合
-                _logger.RequestFailed(context.Response.StatusCode, context.Response.HasStarted, stopwatch.ElapsedMilliseconds);
+                _logger.WriteLog(1005, context.Response.StatusCode, context.Response.HasStarted, stopwatch.ElapsedMilliseconds);
                 throw;
             }
             // 例外のない中断、または標準Middlewareで処理済みの中断
             if (context.RequestAborted.IsCancellationRequested)
             {
-                _logger.RequestStop(context.Response.StatusCode, context.Response.HasStarted, stopwatch.ElapsedMilliseconds);
+                _logger.WriteLog(1004, context.Response.StatusCode, context.Response.HasStarted, stopwatch.ElapsedMilliseconds);
                 return;
             }
 
             //通常終了　中断なし
-            _logger.RequestFinished(
-                context.Response.StatusCode,
+            _logger.WriteLog(1002, context.Response.StatusCode,
                 stopwatch.ElapsedMilliseconds);
         }
     }
