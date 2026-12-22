@@ -79,6 +79,7 @@ public sealed class BattleController(
         CancellationToken cancellationToken)
     {
         //C0. 開始ログ
+        _logger.ControllerIncrementRoundStarted(battleId, request.Revision);
 
         //C1. サービス呼び出し
         var resultKind = await _battleService.AddRound(battleId, request, cancellationToken);
@@ -103,6 +104,7 @@ public sealed class BattleController(
         }
 
         //C99. 終了ログ・返却
+        _logger.ControllerIncrementRoundFinished(battleId, resultKind.ToString());
         return response;
     }
 

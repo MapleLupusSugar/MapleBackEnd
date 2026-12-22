@@ -81,6 +81,7 @@ public sealed class BattleService(
     public async Task<IncrementRoundResultKind> AddRound(int battleId, IncrementRoundRequest request, CancellationToken cancellationToken)
     {
         //0.開始ログ
+        _logger.ServiceAddRoundStarted(battleId, request.Revision);
 
         //1.トランザクション開始(更新なのでREADCOMMITEDで)
         await _transactionManager.Begin(IsolationLevel.ReadCommitted, cancellationToken);
@@ -95,6 +96,7 @@ public sealed class BattleService(
             if (!revisionIncremented)
             {
                 await _transactionManager.Rollback(CancellationToken.None);
+                _logger.ServiceAddRoundRejected(battleId, nameof(IncrementRoundResultKind.RevisionConflict));
                 return IncrementRoundResultKind.RevisionConflict;
             }
 
@@ -107,6 +109,7 @@ public sealed class BattleService(
             {
                 //いるなら操作拒否
                 await _transactionManager.Rollback(CancellationToken.None);
+                _logger.ServiceAddRoundRejected(battleId, nameof(IncrementRoundResultKind.RoundNotCompleted));
                 return IncrementRoundResultKind.RoundNotCompleted;
             }
             
@@ -131,13 +134,14 @@ public sealed class BattleService(
 
             //99.コミット、終了ログ、結果返却
             await _transactionManager.Commit(cancellationToken);
+            _logger.ServiceAddRoundFinished(battleId, snapshotBefore.Round, snapshotAfter.Round, snapshotAfter.Revision);
             return IncrementRoundResultKind.Success;
 
         }
         catch (Exception exception)
         {
             //e1.何かあった場合、ログを出しつつロールバック処理
-            //TODO:ログ
+            _logger.ServiceAddRoundFailed(battleId, request.Revision, exception);
             await _transactionManager.Rollback(CancellationToken.None);
             throw;
         }

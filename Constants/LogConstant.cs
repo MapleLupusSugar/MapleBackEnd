@@ -236,6 +236,20 @@ public static partial class LogConstant
     public static partial void ControllerIncrementRoundInvalidResult(
         this ILogger logger, int battleId, string resultKind);
 
+    [LoggerMessage(
+        EventId = 2015,
+        Level = LogLevel.Debug,
+        Message = "ラウンド進行 Controller-IncrementRound 開始 BattleId:{BattleId} RequestedRevision:{RequestedRevision}")]
+    public static partial void ControllerIncrementRoundStarted(
+        this ILogger logger, int battleId, int requestedRevision);
+
+    [LoggerMessage(
+        EventId = 2016,
+        Level = LogLevel.Debug,
+        Message = "ラウンド進行 Controller-IncrementRound 終了 BattleId:{BattleId} ResultKind:{ResultKind}")]
+    public static partial void ControllerIncrementRoundFinished(
+        this ILogger logger, int battleId, string resultKind);
+
     #endregion
 
     #region Service関連
@@ -378,9 +392,37 @@ public static partial class LogConstant
 
     [LoggerMessage(
         EventId = 3016,
-        Level = LogLevel.Warning,
-        Message = "手番遷移 Service-TransitStatus 検証後の更新が0件のため取消 BattleId:{BattleId} GroupId:{GroupId}")]
+        Level = LogLevel.Debug,
+        Message = "手番遷移 Service-TransitStatus 更新0件のため取消 BattleId:{BattleId} GroupId:{GroupId}")]
     public static partial void ServiceTransitStatusNoRowsUpdated(this ILogger logger, int battleId, int groupId);
+
+    [LoggerMessage(
+        EventId = 3017,
+        Level = LogLevel.Debug,
+        Message = "ラウンド進行 Service-AddRound 開始 BattleId:{BattleId} RequestedRevision:{RequestedRevision}")]
+    public static partial void ServiceAddRoundStarted(
+        this ILogger logger, int battleId, int requestedRevision);
+
+    [LoggerMessage(
+        EventId = 3018,
+        Level = LogLevel.Debug,
+        Message = "ラウンド進行 Service-AddRound 拒否 BattleId:{BattleId} ResultKind:{ResultKind}")]
+    public static partial void ServiceAddRoundRejected(
+        this ILogger logger, int battleId, string resultKind);
+
+    [LoggerMessage(
+        EventId = 3019,
+        Level = LogLevel.Debug,
+        Message = "ラウンド進行 Service-AddRound 完了 BattleId:{BattleId} BeforeRound:{BeforeRound} AfterRound:{AfterRound} Revision:{Revision}")]
+    public static partial void ServiceAddRoundFinished(
+        this ILogger logger, int battleId, int beforeRound, int afterRound, int revision);
+
+    [LoggerMessage(
+        EventId = 3020,
+        Level = LogLevel.Error,
+        Message = "ラウンド進行 Service-AddRound 失敗 BattleId:{BattleId} RequestedRevision:{RequestedRevision}")]
+    public static partial void ServiceAddRoundFailed(
+        this ILogger logger, int battleId, int requestedRevision, Exception exception);
 
     #endregion
 

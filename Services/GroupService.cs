@@ -72,7 +72,7 @@ public sealed class GroupService(
             {
                 await _transactionManager.Rollback(CancellationToken.None);
                 _logger.ServiceTransitStatusRejected(battleId, groupId,
-                    nameof(TransitStatusResultKind.InvalidTransition), isTurnStart ? "AnotherGroupActive" : "AlreadyDone");
+                    nameof(TransitStatusResultKind.InvalidTransition), "AnotherGroupActive");
                 return TransitStatusResultKind.InvalidTransition;
             }
 
