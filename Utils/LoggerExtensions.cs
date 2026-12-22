@@ -15,7 +15,7 @@ public static class LoggerExtensions
         var definition = LogConstant.Find(eventId);
         if (definition is null)
         {
-            logger.LogWarning(exception, "未定義のログです。EventId:{RequestedEventId}", eventId);
+            logger.LogWarning(exception, LogConstant.UNDEFINED_EVENT_ID, eventId);
             return;
         }
 
@@ -26,12 +26,13 @@ public static class LoggerExtensions
         if (args.Length != definition.ArgumentCount)
         {
             logger.LogWarning(exception,
-                "ログの引数の数が一致しません。EventId:{RequestedEventId} Expected:{Expected} Actual:{Actual}",
+                LogConstant.ARGUMENT_COUNT_MISMATCH,
                 eventId, definition.ArgumentCount, args.Length);
             return;
         }
 
-        // テンプレートはイベントID別に LogConstant で一元管理する。
+        // イベントIDで辞書を引くため、解析時にはテンプレートが定数と判定されない。
+        // LogConstant に定義した固定文のみを使い、外部入力は引数として渡すため、この呼び出しに限り CA2254 を抑制する。
 #pragma warning disable CA2254
         logger.Log(definition.Level, new EventId(eventId), exception, definition.Message, args);
 #pragma warning restore CA2254

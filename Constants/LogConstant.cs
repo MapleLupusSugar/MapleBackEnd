@@ -8,6 +8,11 @@ namespace MapleBackEnd.Constants;
 /// </summary>
 public static class LogConstant
 {
+    // WriteLog 自身の異常は再帰呼び出しを避けるため、辞書を介さず直接出力する。
+    internal const string UNDEFINED_EVENT_ID = "未定義のログです。EventId:{RequestedEventId}";
+    internal const string ARGUMENT_COUNT_MISMATCH =
+        "ログの引数の数が一致しません。EventId:{RequestedEventId} Expected:{Expected} Actual:{Actual}";
+
     //ID
     /*
     1000～1999	HTTP・Middleware関連
