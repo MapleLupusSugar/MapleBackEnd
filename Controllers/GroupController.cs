@@ -35,7 +35,7 @@ public sealed class GroupController(
         CancellationToken cancellationToken)
     {
         //0.開始ログ
-        //TODO:ログ
+        _logger.ControllerTransitStatusStarted(battleId, groupId, request.Revision);
 
         //1.サービス呼び出し
         var resultKind = await _groupService.TransitStatus(battleId, groupId, request, cancellationToken);
@@ -56,7 +56,7 @@ public sealed class GroupController(
         }
 
         //99.終了ログ、レスポンス返却
-        //TODO: ログ
+        _logger.ControllerTransitStatusFinished(battleId, groupId, resultKind.ToString());
         return response;
     }
 }

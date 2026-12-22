@@ -208,6 +208,20 @@ public static partial class LogConstant
     public static partial void ControllerGetBattleStateInvalidResult(
         this ILogger logger, int battleId, string resultKind, bool hasResponseData);
 
+    [LoggerMessage(
+        EventId = 2011,
+        Level = LogLevel.Debug,
+        Message = "手番遷移 Controller-TransitStatus 開始 BattleId:{BattleId} GroupId:{GroupId} RequestedRevision:{RequestedRevision}")]
+    public static partial void ControllerTransitStatusStarted(
+        this ILogger logger, int battleId, int groupId, int requestedRevision);
+
+    [LoggerMessage(
+        EventId = 2012,
+        Level = LogLevel.Debug,
+        Message = "手番遷移 Controller-TransitStatus 終了 BattleId:{BattleId} GroupId:{GroupId} ResultKind:{ResultKind}")]
+    public static partial void ControllerTransitStatusFinished(
+        this ILogger logger, int battleId, int groupId, string resultKind);
+
     #endregion
 
     #region Service関連
@@ -312,6 +326,47 @@ public static partial class LogConstant
         Level = LogLevel.Error,
         Message = "戦闘状態取得 Service-GetBattleData 失敗 BattleId:{BattleId}")]
     public static partial void ServiceGetBattleDataFailed(this ILogger logger, int battleId, Exception exception);
+
+    [LoggerMessage(
+        EventId = 3011,
+        Level = LogLevel.Debug,
+        Message = "手番遷移 Service-TransitStatus 開始 BattleId:{BattleId} GroupId:{GroupId} RequestedRevision:{RequestedRevision}")]
+    public static partial void ServiceTransitStatusStarted(
+        this ILogger logger, int battleId, int groupId, int requestedRevision);
+
+    [LoggerMessage(
+        EventId = 3012,
+        Level = LogLevel.Debug,
+        Message = "手番遷移 Service-TransitStatus 拒否・取消完了 BattleId:{BattleId} GroupId:{GroupId} ResultKind:{ResultKind} Reason:{Reason}")]
+    public static partial void ServiceTransitStatusRejected(
+        this ILogger logger, int battleId, int groupId, string resultKind, string reason);
+
+    [LoggerMessage(
+        EventId = 3013,
+        Level = LogLevel.Debug,
+        Message = "手番遷移 Service-TransitStatus 行動状態更新 BattleId:{BattleId} GroupId:{GroupId} IsTurnStart:{IsTurnStart}")]
+    public static partial void ServiceTransitStatusChanged(
+        this ILogger logger, int battleId, int groupId, bool isTurnStart);
+
+    [LoggerMessage(
+        EventId = 3014,
+        Level = LogLevel.Debug,
+        Message = "手番遷移 Service-TransitStatus 確定完了 BattleId:{BattleId} GroupId:{GroupId} Revision:{Revision}")]
+    public static partial void ServiceTransitStatusFinished(
+        this ILogger logger, int battleId, int groupId, int revision);
+
+    [LoggerMessage(
+        EventId = 3015,
+        Level = LogLevel.Error,
+        Message = "手番遷移 Service-TransitStatus 失敗 BattleId:{BattleId} GroupId:{GroupId} RequestedRevision:{RequestedRevision}")]
+    public static partial void ServiceTransitStatusFailed(
+        this ILogger logger, int battleId, int groupId, int requestedRevision, Exception exception);
+
+    [LoggerMessage(
+        EventId = 3016,
+        Level = LogLevel.Warning,
+        Message = "手番遷移 Service-TransitStatus 検証後の更新が0件のため取消 BattleId:{BattleId} GroupId:{GroupId}")]
+    public static partial void ServiceTransitStatusNoRowsUpdated(this ILogger logger, int battleId, int groupId);
 
     #endregion
 

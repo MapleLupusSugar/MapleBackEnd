@@ -1,5 +1,6 @@
 using System.Data;
 using System.Text.Json;
+using MapleBackEnd.Constants;
 using MapleBackEnd.Models;
 using MapleBackEnd.Models.Dtos;
 using MapleBackEnd.Models.Requests;
@@ -32,7 +33,7 @@ public sealed class GroupService(
     public async Task<TransitStatusResultKind> TransitStatus(int battleId, int groupId, TransitStatusRequest request, CancellationToken cancellationToken)
     {
         //0.開始ログ、トランザクション開始
-        //TODO:ログ
+        _logger.ServiceTransitStatusStarted(battleId, groupId, request.Revision);
         await _transactionManager.Begin(IsolationLevel.ReadCommitted, cancellationToken);
 
         try
@@ -44,6 +45,8 @@ public sealed class GroupService(
             if (!revisionIncremented)
             {
                 await _transactionManager.Rollback(CancellationToken.None);
+                _logger.ServiceTransitStatusRejected(battleId, groupId,
+                    nameof(TransitStatusResultKind.StateConflict), "RevisionUpdateRejected");
                 return TransitStatusResultKind.StateConflict;
             }
 
@@ -56,6 +59,8 @@ public sealed class GroupService(
             {
                 //ダメなら拒否だ
                 await _transactionManager.Rollback(CancellationToken.None);
+                _logger.ServiceTransitStatusRejected(battleId, groupId,
+                    nameof(TransitStatusResultKind.StateConflict), "GroupNotInBattle");
                 return TransitStatusResultKind.StateConflict;
             }
 
@@ -67,6 +72,8 @@ public sealed class GroupService(
                     g => g.Status == (byte)CharacterGroupStatus.ACTIVE)))
             {
                 await _transactionManager.Rollback(CancellationToken.None);
+                _logger.ServiceTransitStatusRejected(battleId, groupId,
+                    nameof(TransitStatusResultKind.InvalidTransition), isTurnStart ? "AnotherGroupActive" : "AlreadyDone");
                 return TransitStatusResultKind.InvalidTransition;
             }
 
@@ -76,8 +83,11 @@ public sealed class GroupService(
             if (!statusTransitioned)
             {
                 await _transactionManager.Rollback(CancellationToken.None);
+                _logger.ServiceTransitStatusNoRowsUpdated(battleId, groupId);
                 return TransitStatusResultKind.InvalidTransition;
             }
+
+            _logger.ServiceTransitStatusChanged(battleId, groupId, isTurnStart);
 
             //7-1.手番開始処理だったのか？これ
             if(isTurnStart)
@@ -103,12 +113,13 @@ public sealed class GroupService(
 
             //99.コミット、終了ログ、結果返却
             await _transactionManager.Commit(cancellationToken);
+            _logger.ServiceTransitStatusFinished(battleId, groupId, snapshotAfter.Revision);
             return TransitStatusResultKind.Success;
         }
         catch (Exception exception)
         {
             //e1.何かあった場合、ログを出しつつロールバック処理
-            //TODO:ログ
+            _logger.ServiceTransitStatusFailed(battleId, groupId, request.Revision, exception);
             await _transactionManager.Rollback(CancellationToken.None);
             throw;
         }
