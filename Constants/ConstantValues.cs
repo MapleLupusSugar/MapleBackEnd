@@ -17,14 +17,21 @@ public static class ConstantValues
 
     public const string API_TRPG_ROUTE = API_ROUTE + "trpg/";
 
-    public const string API_TRPG_GROUPS_ROUTE = API_TRPG_ROUTE + "groups";
-    public const string API_TRPG_EFFECTS_ROUTE = API_TRPG_ROUTE + "effects";
-    public const string API_TRPG_FIELD_EFFECTS_ROUTE = API_TRPG_ROUTE + "field-effects";
     public const string API_TRPG_BATTLES_ROUTE = API_TRPG_ROUTE + "battles";
+    public const string API_TRPG_BATTLE_ID_ROUTE = "{battleId}";
+    private const string API_TRPG_BATTLE_ROUTE = API_TRPG_BATTLES_ROUTE + "/" + API_TRPG_BATTLE_ID_ROUTE;
 
-    public const string API_TRPG_ROUND_ROUTE = API_ID_ROUTE + "/round";
-    public const string API_TRPG_UNDO_ROUTE = API_ID_ROUTE + "/undo";
-    public const string API_TRPG_REDO_ROUTE = API_ID_ROUTE + "/redo";
+    public const string API_TRPG_GROUPS_ROUTE = API_TRPG_BATTLE_ROUTE + "/groups";
+    public const string API_TRPG_EFFECTS_ROUTE = API_TRPG_BATTLE_ROUTE + "/effects";
+    public const string API_TRPG_FIELD_EFFECTS_ROUTE = API_TRPG_BATTLE_ROUTE + "/field-effects";
+
+    public const string API_TRPG_GROUP_STATUS_ROUTE = "{groupId}/status";
+    public const string API_TRPG_EFFECT_ID_ROUTE = "{effectId}";
+    public const string API_TRPG_FIELD_EFFECT_ID_ROUTE = "{fieldEffectId}";
+
+    public const string API_TRPG_ROUND_ROUTE = API_TRPG_BATTLE_ID_ROUTE + "/round";
+    public const string API_TRPG_UNDO_ROUTE = API_TRPG_BATTLE_ID_ROUTE + "/undo";
+    public const string API_TRPG_REDO_ROUTE = API_TRPG_BATTLE_ID_ROUTE + "/redo";
 
     public static class RouteName
     {

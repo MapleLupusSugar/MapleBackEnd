@@ -28,19 +28,19 @@ public sealed class BattleController(
     /// 指定した戦闘の現在状態を一括取得する。
     /// Revisionが一致する場合は本文なしで応答する。
     /// </summary>
-    [HttpGet(API_ID_ROUTE, Name = RouteName.TRPG_GET_BATTLE_STATE)]
+    [HttpGet(API_TRPG_BATTLE_ID_ROUTE, Name = RouteName.TRPG_GET_BATTLE_STATE)]
     //キャッシュは持たない　古い情報が返ってしまう
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> GetBattleState(
-        [FromRoute, BindRequired, Range(1, int.MaxValue)] int id,
+        [FromRoute, BindRequired, Range(1, int.MaxValue)] int battleId,
         [FromQuery] GetBattleRequest request,
         CancellationToken cancellationToken)
     {
         //C0. 開始ログ
-        _logger.ControllerGetBattleStateStarted(id, request.Revision);
+        _logger.ControllerGetBattleStateStarted(battleId, request.Revision);
 
         //C1. サービス呼び出し
-        var (resultKind, responseData) = await _battleService.GetBattleData(id, request, cancellationToken);
+        var (resultKind, responseData) = await _battleService.GetBattleData(battleId, request, cancellationToken);
 
         //C2. サービス実行結果判定
         //C3. レスポンス生成
@@ -60,12 +60,12 @@ public sealed class BattleController(
         }
         else
         {
-            _logger.ControllerGetBattleStateInvalidResult(id, resultKind.ToString(), responseData is not null);
+            _logger.ControllerGetBattleStateInvalidResult(battleId, resultKind.ToString(), responseData is not null);
             throw new InvalidOperationException(ExceptionMessage.BATTLE_STATE_RESULT_INVALID);
         }
 
         //C99. 終了ログ・返却
-        _logger.ControllerGetBattleStateFinished(id, resultKind.ToString());
+        _logger.ControllerGetBattleStateFinished(battleId, resultKind.ToString());
         return response;
     }
 
@@ -74,14 +74,14 @@ public sealed class BattleController(
     /// </summary>
     [HttpPatch(API_TRPG_ROUND_ROUTE, Name = RouteName.TRPG_INCREMENT_ROUND)]
     public async Task<IActionResult> IncrementRound(
-        [FromRoute, BindRequired, Range(1, int.MaxValue)] int id,
+        [FromRoute, BindRequired, Range(1, int.MaxValue)] int battleId,
         [FromBody] IncrementRoundRequest request,
         CancellationToken cancellationToken)
     {
         //C0. 開始ログ
 
         //C1. サービス呼び出し
-        var resultKind = await _battleService.AddRound(id, request, cancellationToken);
+        var resultKind = await _battleService.AddRound(battleId, request, cancellationToken);
 
         //C2. サービス実行結果判定とレスポンス生成
         IActionResult response;
@@ -108,14 +108,14 @@ public sealed class BattleController(
     /// </summary>
     [HttpPost(API_TRPG_UNDO_ROUTE, Name = RouteName.TRPG_UNDO)]
     public async Task<IActionResult> Undo(
-        [FromRoute, BindRequired, Range(1, int.MaxValue)] int id,
+        [FromRoute, BindRequired, Range(1, int.MaxValue)] int battleId,
         [FromBody] UndoRequest request,
         CancellationToken cancellationToken)
     {
         //C0. 開始ログ
 
         //C1. サービス呼び出し
-        var responseData = await _battleService.Undo(id, request, cancellationToken);
+        var responseData = await _battleService.Undo(battleId, request, cancellationToken);
         
         //C2. サービス実行結果判定とレスポンス生成
 
@@ -128,14 +128,14 @@ public sealed class BattleController(
     /// </summary>
     [HttpPost(API_TRPG_REDO_ROUTE, Name = RouteName.TRPG_REDO)]
     public async Task<IActionResult> Redo(
-        [FromRoute, BindRequired, Range(1, int.MaxValue)] int id,
+        [FromRoute, BindRequired, Range(1, int.MaxValue)] int battleId,
         [FromBody] RedoRequest request,
         CancellationToken cancellationToken)
     {
         //C0. 開始ログ
 
         //C1. サービス呼び出し
-        var responseData = await _battleService.Redo(id, request, cancellationToken);
+        var responseData = await _battleService.Redo(battleId, request, cancellationToken);
         
         //C2. サービス実行結果判定とレスポンス生成
 

@@ -21,15 +21,15 @@ WebAppがユーザ向けの画面・通信窓口を担い、BackEndが戦闘ル�
 
 | ID | Method | URI | 概要 | 優先度 |
 |---|---|---|---|---|
-| API-01 | PATCH | `/api/trpg/groups/{id}` | 手番開始・終了 | 必須 |
-| API-02 | PUT | `/api/trpg/effects` | キャラクタ効果付与・上書き | 必須 |
-| API-03 | DELETE | `/api/trpg/effects/{id}` | キャラクタ効果剥奪 | 必須 |
-| API-04 | POST | `/api/trpg/field-effects` | フィールド効果付与 | 必須 |
-| API-05 | DELETE | `/api/trpg/field-effects/{id}` | フィールド効果剥奪 | 必須 |
-| API-06 | PATCH | `/api/trpg/battles/{id}/round` | ラウンド更新 | 必須 |
-| API-07 | POST | `/api/trpg/battles/{id}/undo` | Undo | 必須 |
-| API-08 | POST | `/api/trpg/battles/{id}/redo` | Redo | 必須 |
-| API-09 | GET | `/api/trpg/battles/{id}` | 戦闘状態一括取得 | 必須 |
+| API-01 | PATCH | `/api/trpg/battles/{battleId}/groups/{groupId}/status` | 手番開始・終了 | 必須 |
+| API-02 | PUT | `/api/trpg/battles/{battleId}/effects` | キャラクタ効果付与・上書き | 必須 |
+| API-03 | DELETE | `/api/trpg/battles/{battleId}/effects/{effectId}` | キャラクタ効果剥奪 | 必須 |
+| API-04 | POST | `/api/trpg/battles/{battleId}/field-effects` | フィールド効果付与 | 必須 |
+| API-05 | DELETE | `/api/trpg/battles/{battleId}/field-effects/{fieldEffectId}` | フィールド効果剥奪 | 必須 |
+| API-06 | PATCH | `/api/trpg/battles/{battleId}/round` | ラウンド更新 | 必須 |
+| API-07 | POST | `/api/trpg/battles/{battleId}/undo` | Undo | 必須 |
+| API-08 | POST | `/api/trpg/battles/{battleId}/redo` | Redo | 必須 |
+| API-09 | GET | `/api/trpg/battles/{battleId}` | 戦闘状態一括取得 | 必須 |
 | API-10 | GET | 未定義 | 操作履歴取得 | 必須 |
 | API-11 | PATCH（候補） | 未定義 | キャラクタ効果直接編集 | 努力目標 |
 | API-12 | PATCH（候補） | 未定義 | フィールド効果直接編集 | 努力目標 |
@@ -38,13 +38,14 @@ WebAppがユーザ向けの画面・通信窓口を担い、BackEndが戦闘ル�
 
 ### 3.1 リクエスト
 
-単一リソースの識別子はルートパラメータに配置し、検索・絞り込み等の条件はクエリパラメータに配置する。更新内容や複数対象の指定はJSONボディに含める。ControllerはルートのidとBodyまたはQueryのリクエストクラスを別々に受け取り、入力検証後にServiceへ渡す。
+単一リソースの識別子はルートパラメータに配置し、検索・絞り込み等の条件はクエリパラメータに配置する。更新内容や複数対象の指定はJSONボディに含める。Controllerはルートの各IDとBodyまたはQueryのリクエストクラスを別々に受け取り、入力検証後にServiceへ渡す。
 
 JSONプロパティ名はcamelCaseとする。型はC#の論理型で記載する。
 
 | 項目 | 型 | 制約 |
 |---|---|---|
-| id（Path） | int | 対象を単一IDで指定するAPIで必須、正の整数 |
+| battleId（Path） | int | API-01～09で必須。対象戦闘の正の整数ID |
+| groupId・effectId・fieldEffectId（Path） | int | 個別の操作対象を指定する場合に必須。指定戦闘に属する正の整数ID |
 | revision | int | 全更新系APIで必須、0以上。クライアントが最後に取得した戦闘状態のREVISION |
 
 更新系APIのrevisionは必須であり、省略を0とみなしてはならない。戦闘状態一括取得のrevisionは任意とする（5.1参照）。PUT・POST・PATCHはJSONボディに含め、DELETEはクエリパラメータ（例：`?revision=10`）に含める。DELETEは本文を使用しない。ETag/If-Matchによる条件付きリクエストへの変更は今回の対象外とする。
@@ -97,8 +98,8 @@ Controllerは `ResponseFactory.CreateSuccess()` が生成する非ジェネリ�
 以下は確定した業務要件を満たすための共通処理方針。具体的なロック方式、トランザクション分離レベル、EF Core実装は内部設計で決定する。
 
 1. 入力形式を検証する。
-2. 操作対象の戦闘を特定する。グループ・キャラクタ・効果から参照関係を辿る場合も同一戦闘に属することを検証する。
-3. 戦闘単位で更新を直列化し、同一トランザクション内でrevisionと現在のREVISIONの一致、業務条件を検証する。
+2. ルートのbattleIdで戦闘を特定する。
+3. 戦闘単位で更新を直列化し、同一トランザクション内でrevisionと現在のREVISIONの一致、操作対象の所属と業務条件を検証する。
 4. 通常操作では操作前スナップショットを取得し、業務処理を実行し、操作後スナップショットおよび操作履歴を保存する。
 5. Undo・Redoでは該当スナップショットを復元し、履歴の状態を更新する。通常操作としてUndoスタックに積み直さない。
 6. 正常な更新操作1回につきREVISIONを1加算し、戦闘状態・履歴・REVISIONを一括コミットする。
@@ -111,13 +112,14 @@ REVISIONはスナップショットによる復元対象外。同一revisionの�
 ### 4.1 API-01 手番開始・終了
 
 ```http
-PATCH /api/trpg/groups/3
+PATCH /api/trpg/battles/1/groups/3/status
 Content-Type: application/json
 ```
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Path | int | ○ | CHARACTER_GROUP.ID |
+| battleId | Path | int | ○ | BATTLE.ID |
+| groupId | Path | int | ○ | CHARACTER_GROUP.ID |
 | revision | Body | int | ○ | 共通仕様 |
 
 ```json
@@ -141,9 +143,11 @@ status等の固有パラメータは不要。サーバ側で現在の状態か�
 ### 4.2 API-02 キャラクタ効果付与・上書き
 
 ```http
-PUT /api/trpg/effects
+PUT /api/trpg/battles/1/effects
 Content-Type: application/json
 ```
+
+パスの `battleId` は必須（BATTLE.ID）。以下はリクエストボディの項目。
 
 | パラメータ | 型 | 必須 | 内容・制約 |
 |---|---|---|---|
@@ -165,19 +169,20 @@ Content-Type: application/json
 }
 ```
 
-術者・全対象の存在と同一戦闘への所属を検証する。自己付与を許可する。対象ごとにEFFECTレコードを独立して作成し、同一対象・同名効果が存在すれば術者・継続ターン数・説明を含めて上書きする。既存レコードのIDは維持する方針。複数対象への付与は一回の操作とし、一件でも失敗した場合は全件をロールバックする。名前の比較はDBのUNIQUE制約と矛盾しないこと。説明の省略時はnullとして置換する案とし、比較・正規化の詳細は内部設計で確認する。
+術者・全対象の存在とbattleIdで指定した戦闘への所属を検証する。自己付与を許可する。対象ごとにEFFECTレコードを独立して作成し、同一対象・同名効果が存在すれば術者・継続ターン数・説明を含めて上書きする。既存レコードのIDは維持する方針。複数対象への付与は一回の操作とし、一件でも失敗した場合は全件をロールバックする。名前の比較はDBのUNIQUE制約と矛盾しないこと。説明の省略時はnullとして置換する案とし、比較・正規化の詳細は内部設計で確認する。
 
 正常時は200 OK（共通項目のみ。3.2参照）。異常条件：入力不正、キャラクタ不存在、対象重複、戦闘不一致、revision不一致。
 
 ### 4.3 API-03 キャラクタ効果剥奪
 
 ```http
-DELETE /api/trpg/effects/10?revision=11
+DELETE /api/trpg/battles/1/effects/10?revision=11
 ```
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Path | int | ○ | EFFECT.ID |
+| battleId | Path | int | ○ | BATTLE.ID |
+| effectId | Path | int | ○ | EFFECT.ID |
 | revision | Query | int | ○ | 共通仕様 |
 
 固有パラメータなし。指定した1件の効果を物理削除する。複数対象に付与された他の効果は変更しない。削除された効果はスナップショットから復元できる。
@@ -187,9 +192,11 @@ DELETE /api/trpg/effects/10?revision=11
 ### 4.4 API-04 フィールド効果付与
 
 ```http
-POST /api/trpg/field-effects
+POST /api/trpg/battles/1/field-effects
 Content-Type: application/json
 ```
+
+パスの `battleId` は必須（BATTLE.ID）。以下はリクエストボディの項目。
 
 | パラメータ | 型 | 必須 | 内容・制約 |
 |---|---|---|---|
@@ -215,19 +222,20 @@ Content-Type: application/json
 }
 ```
 
-術者の存在を検証し、FIELD_EFFECTに新規レコードを作成する。同名・同一範囲の登録を含め、既存効果との重複を許可する。座標と半径は整数とし、次元数の管理やキャラクタの範囲内判定は行わない。1次元利用時は利用者側がcenterY=0を指定する。
+術者の存在とbattleIdで指定した戦闘への所属を検証し、FIELD_EFFECTに新規レコードを作成する。同名・同一範囲の登録を含め、既存効果との重複を許可する。座標と半径は整数とし、次元数の管理やキャラクタの範囲内判定は行わない。1次元利用時は利用者側がcenterY=0を指定する。
 
 正常時は200 OK（共通項目のみ。3.2参照）。異常条件：入力不正、術者不存在、revision不一致。
 
 ### 4.5 API-05 フィールド効果剥奪
 
 ```http
-DELETE /api/trpg/field-effects/5?revision=11
+DELETE /api/trpg/battles/1/field-effects/5?revision=11
 ```
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Path | int | ○ | FIELD_EFFECT.ID |
+| battleId | Path | int | ○ | BATTLE.ID |
+| fieldEffectId | Path | int | ○ | FIELD_EFFECT.ID |
 | revision | Query | int | ○ | 共通仕様 |
 
 固有パラメータなし。指定した1件のフィールド効果を物理削除する。同名・重複範囲の他の効果には影響しない。
@@ -243,7 +251,7 @@ Content-Type: application/json
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Path | int | ○ | BATTLE.ID |
+| battleId | Path | int | ○ | BATTLE.ID |
 | revision | Body | int | ○ | 共通仕様 |
 
 ```json
@@ -265,7 +273,7 @@ Content-Type: application/json
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Path | int | ○ | BATTLE.ID |
+| battleId | Path | int | ○ | BATTLE.ID |
 | revision | Body | int | ○ | 共通仕様 |
 
 ```json
@@ -287,7 +295,7 @@ Content-Type: application/json
 
 | パラメータ | 位置 | 型 | 必須 | 内容 |
 |---|---|---|---|---|
-| id | Path | int | ○ | BATTLE.ID |
+| battleId | Path | int | ○ | BATTLE.ID |
 | revision | Body | int | ○ | 共通仕様 |
 
 ```json
@@ -314,7 +322,7 @@ GET /api/trpg/battles/1?revision=15
 
 | パラメータ | 位置 | 型 | 必須 | 内容・制約 |
 |---|---|---|---|---|
-| id | Path | int | ○ | BATTLE.ID、正の整数 |
+| battleId | Path | int | ○ | BATTLE.ID、正の整数 |
 | revision | Query | int? | × | クライアントが保持する戦闘状態のREVISION、0以上。省略時はnull |
 
 #### レスポンス
@@ -323,7 +331,7 @@ GET /api/trpg/battles/1?revision=15
 |---|---|---|
 | 200 OK | 戦闘が存在し、revisionが省略されたかDBのREVISIONと不一致 | `SuccessResponse<BattleResponseData>`（全戦闘状態） |
 | 204 No Content | 戦闘が存在し、revisionがDBのREVISIONと一致 | 本文なし（共通レスポンス形式で包まない） |
-| 400 Bad Request | id・revisionの型または範囲が不正 | ErrorResponse / INVALID_REQUEST |
+| 400 Bad Request | battleId・revisionの型または範囲が不正 | ErrorResponse / INVALID_REQUEST |
 | 404 Not Found | 指定された戦闘が存在しない | ErrorResponse / RESOURCE_NOT_FOUND |
 | 500 Internal Server Error | 未処理例外、DB異常、サービスの戻り値不正等 | ErrorResponse / SERVER_ERROR |
 

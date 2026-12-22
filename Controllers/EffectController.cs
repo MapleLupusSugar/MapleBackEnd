@@ -29,13 +29,14 @@ public sealed class EffectController(
     /// </summary>
     [HttpPut(Name = RouteName.TRPG_ADD_EFFECT)]
     public async Task<IActionResult> AddEffect(
+        [FromRoute, BindRequired, Range(1, int.MaxValue)] int battleId,
         [FromBody] AddEffectRequest request,
         CancellationToken cancellationToken)
     {
         //C0. 開始ログ
 
         //C1. サービス呼び出し
-        var responseData = await _effectService.AddEffect(request, cancellationToken);
+        var responseData = await _effectService.AddEffect(battleId, request, cancellationToken);
 
         //C2. サービス実行結果判定
 
@@ -51,16 +52,17 @@ public sealed class EffectController(
     /// <summary>
     /// 指定したキャラクタ効果を剥奪する。
     /// </summary>
-    [HttpDelete(API_ID_ROUTE, Name = RouteName.TRPG_DELETE_EFFECT)]
+    [HttpDelete(API_TRPG_EFFECT_ID_ROUTE, Name = RouteName.TRPG_DELETE_EFFECT)]
     public async Task<IActionResult> DeleteEffect(
-        [FromRoute, BindRequired, Range(1, int.MaxValue)] int id,
+        [FromRoute, BindRequired, Range(1, int.MaxValue)] int battleId,
+        [FromRoute, BindRequired, Range(1, int.MaxValue)] int effectId,
         [FromQuery] DeleteEffectRequest request,
         CancellationToken cancellationToken)
     {
         //C0. 開始ログ
 
         //C1. サービス呼び出し
-        var responseData = await _effectService.DeleteEffect(id, request, cancellationToken);
+        var responseData = await _effectService.DeleteEffect(battleId, effectId, request, cancellationToken);
 
         //C2. サービス実行結果判定
 

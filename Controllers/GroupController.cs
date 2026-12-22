@@ -27,9 +27,10 @@ public sealed class GroupController(
     /// <summary>
     /// グループの手番を開始・終了する。
     /// </summary>
-    [HttpPatch(API_ID_ROUTE, Name = RouteName.TRPG_TRANSIT_STATUS)]
+    [HttpPatch(API_TRPG_GROUP_STATUS_ROUTE, Name = RouteName.TRPG_TRANSIT_STATUS)]
     public Task<IActionResult> TransitStatus(
-        [FromRoute, BindRequired, Range(1, int.MaxValue)] int id,
+        [FromRoute, BindRequired, Range(1, int.MaxValue)] int battleId,
+        [FromRoute, BindRequired, Range(1, int.MaxValue)] int groupId,
         [FromBody] TransitStatusRequest request,
         CancellationToken cancellationToken)
     {
