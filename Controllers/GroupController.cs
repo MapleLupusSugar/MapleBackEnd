@@ -5,6 +5,7 @@ using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Services;
 using static MapleBackEnd.Constants.ConstantValues;
+using MapleBackEnd.Constants;
 
 namespace MapleBackEnd.Controllers;
 
@@ -12,7 +13,6 @@ namespace MapleBackEnd.Controllers;
 /// キャラクタグループの手番操作を担当するコントローラクラス。
 /// </summary>
 // Serviceの実装・DI登録が完了するまでAPIとして公開しない。
-[NonController]
 [ApiController]
 [Route(API_TRPG_GROUPS_ROUTE)]
 public sealed class GroupController(
@@ -38,12 +38,25 @@ public sealed class GroupController(
         //TODO:ログ
 
         //1.サービス呼び出し
-        _ = await _groupService.TransitStatus(battleId, groupId, request, cancellationToken);
+        var resultKind = await _groupService.TransitStatus(battleId, groupId, request, cancellationToken);
 
         //2.結果判定とレスポンスデータ生成
+        IActionResult response;
+        switch (resultKind)
+        {
+            case TransitStatusResultKind.InvalidTransition:
+                response = BadRequest(_responseFactory.CreateError(Errors.RoundNotCompleted));
+                break;
+            case TransitStatusResultKind.StateConflict:
+                response = Conflict(_responseFactory.CreateError(Errors.ConflictRevision));
+                break;
+            default:
+            response = Ok(_responseFactory.CreateSuccess());
+                break;
+        }
 
         //99.終了ログ、レスポンス返却
         //TODO: ログ
-        throw new NotImplementedException();
+        return response;
     }
 }

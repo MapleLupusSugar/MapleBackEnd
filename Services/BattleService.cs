@@ -82,17 +82,17 @@ public sealed class BattleService(
     {
         //0.開始ログ
 
-        //1.トランザクション開始(更新なのでREADUNCOMMITEDで)
-        await _transactionManager.Begin(IsolationLevel.ReadUncommitted, cancellationToken);
+        //1.トランザクション開始(更新なのでREADCOMMITEDで)
+        await _transactionManager.Begin(IsolationLevel.ReadCommitted, cancellationToken);
 
         try
         {  
         
            //2-1.初手にRevision更新
-           bool isSuceedAddRevision = await _battleRepository.IncrementRevision(battleId, request.Revision, cancellationToken);
+           bool revisionIncremented = await _battleRepository.IncrementRevision(battleId, request.Revision, cancellationToken);
 
             //2-2.Revision更新ができないのであれば衝突のため操作拒否
-            if (!isSuceedAddRevision)
+            if (!revisionIncremented)
             {
                 await _transactionManager.Rollback(CancellationToken.None);
                 return IncrementRoundResultKind.RevisionConflict;

@@ -14,6 +14,7 @@ public sealed class GroupService(
     ICharacterRepository characterRepository,
     IOperationHistoryRepository operationHistoryRepository,
     IEffectRepository effectRepository,
+    IFieldEffectRepository fieldEffectRepository,
     ITransactionManager transactionManager,
     ILogger<GroupService> logger
 ) : IGroupService
@@ -22,6 +23,7 @@ public sealed class GroupService(
     private readonly IBattleStateRepository _battleStateRepository = battleStateRepository;
     private readonly ICharacterRepository _characterRepository = characterRepository;
     private readonly IEffectRepository _effectRepository = effectRepository;
+    private readonly IFieldEffectRepository _fieldEffectRepository = fieldEffectRepository;
     private readonly IOperationHistoryRepository _operationHistoryRepository = operationHistoryRepository;
     private readonly ITransactionManager _transactionManager = transactionManager;
     private readonly ILogger<GroupService> _logger = logger;
@@ -31,15 +33,15 @@ public sealed class GroupService(
     {
         //0.開始ログ、トランザクション開始
         //TODO:ログ
-        await _transactionManager.Begin(IsolationLevel.ReadUncommitted, cancellationToken);
+        await _transactionManager.Begin(IsolationLevel.ReadCommitted, cancellationToken);
 
         try
         {
             //2-1.初手にRevision更新
-            bool isSuceedAddRevision = await _battleRepository.IncrementRevision(battleId, request.Revision, cancellationToken);
+            bool revisionIncremented = await _battleRepository.IncrementRevision(battleId, request.Revision, cancellationToken);
 
             //2-2.Revision更新ができないのであれば衝突のため操作拒否
-            if (!isSuceedAddRevision)
+            if (!revisionIncremented)
             {
                 await _transactionManager.Rollback(CancellationToken.None);
                 return TransitStatusResultKind.StateConflict;
@@ -52,31 +54,43 @@ public sealed class GroupService(
             var targetGroup = snapshotBefore.Groups.FirstOrDefault(g => g.Id == groupId);
             if(targetGroup is null)
             {
-                //いないなら拒否だ
+                //ダメなら拒否だ
                 await _transactionManager.Rollback(CancellationToken.None);
                 return TransitStatusResultKind.StateConflict;
             }
 
-            //5-1.行動状態遷移
-            var isSuceedTransit = await _characterRepository.TransitStatus(groupId, cancellationToken);
-            //5-2.遷移できなかったんだね。じゃあダメ
-            if (!isSuceedTransit)
+            //5-1.これは行動開始なのか？
+            bool isTurnStart = targetGroup.Status == (byte)CharacterGroupStatus.STANDBY;
+            //5-2.行動開始なら、他にActiveが居てはならない
+            if (targetGroup.Status == (byte)CharacterGroupStatus.DONE
+                || (isTurnStart && snapshotBefore.Groups.Any(
+                    g => g.Status == (byte)CharacterGroupStatus.ACTIVE)))
             {
                 await _transactionManager.Rollback(CancellationToken.None);
-                return TransitStatusResultKind.StateConflict;
+                return TransitStatusResultKind.InvalidTransition;
             }
 
-            //6-1.手番開始処理だったのか？これ
-            if(targetGroup.Status == (byte)CharacterGroupStatus.STANDBY)
+            //6-1.行動状態遷移
+            var statusTransitioned = await _characterRepository.TransitStatus(groupId, cancellationToken);
+            //6-2.遷移できなかったんだね。じゃあダメ
+            if (!statusTransitioned)
             {
-                //6-2.じゃあ減算をしないとね
+                await _transactionManager.Rollback(CancellationToken.None);
+                return TransitStatusResultKind.InvalidTransition;
+            }
+
+            //7-1.手番開始処理だったのか？これ
+            if(isTurnStart)
+            {
+                //7-2.じゃあ減算をしないとね
                 await _effectRepository.SubtractRemainingByGroup(groupId, cancellationToken);
+                await _fieldEffectRepository.SubtractRemainingByGroup(groupId, cancellationToken);
             }
 
-            //7.更新後のSNAPSHOTを取得
+            //8.更新後のSNAPSHOTを取得
             var snapshotAfter = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
 
-            //8.操作履歴登録
+            //9.操作履歴登録
             var history = new OperationHistoryDto()
             {
                 BattleId = battleId,
@@ -84,6 +98,7 @@ public sealed class GroupService(
                 BeforeSnapshot = JsonSerializer.Serialize(snapshotBefore),
                 AfterSnapshot = JsonSerializer.Serialize(snapshotAfter)
             };
+
             _ = await _operationHistoryRepository.CreateHistory(history);
 
             //99.コミット、終了ログ、結果返却
