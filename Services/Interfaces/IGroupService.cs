@@ -10,9 +10,10 @@ public interface IGroupService
     /// <summary>
     /// 行動状態を進める
     /// </summary>
+    /// <param name="battleId">戦闘ID</param>
     /// <param name="groupId">キャラクタグループID</param>
     /// <param name="request">リクエストボディ</param>
     /// <param name="cancellationToken">キャンセルトークン</param>
     /// <returns></returns>
-    Task<bool> TransitStatus(int groupId, TransitStatusRequest request, CancellationToken cancellationToken);
+    Task<TransitStatusResultKind> TransitStatus(int battleId, int groupId, TransitStatusRequest request, CancellationToken cancellationToken);
 }

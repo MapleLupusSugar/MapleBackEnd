@@ -38,7 +38,7 @@ public sealed class GroupController(
         //TODO:ログ
 
         //1.サービス呼び出し
-        _ = await _groupService.TransitStatus(id, request, cancellationToken);
+        _ = await _groupService.TransitStatus(battleId, groupId, request, cancellationToken);
 
         //2.結果判定とレスポンスデータ生成
 
