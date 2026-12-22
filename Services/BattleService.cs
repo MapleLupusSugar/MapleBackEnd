@@ -123,10 +123,12 @@ public sealed class BattleService(
             var snapshotAfter = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
 
             //8.操作履歴登録
+            int beforeRound = snapshotBefore.Round;
+            int afterRound = snapshotAfter.Round;
             var history = new OperationHistoryDto()
             {
                 BattleId = battleId,
-                Description = "ラウンド加算 n->n+1", //TODO:後で定数にしたい
+                Description = string.Format(ConstantValues.HistoryMessage.ADD_ROUND, beforeRound, afterRound), //TODO:後で定数にしたい
                 BeforeSnapshot = BattleSnapshotSerializer.Serialize(snapshotBefore),
                 AfterSnapshot = BattleSnapshotSerializer.Serialize(snapshotAfter)
             };

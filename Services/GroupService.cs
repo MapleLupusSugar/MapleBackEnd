@@ -100,10 +100,16 @@ public sealed class GroupService(
             var snapshotAfter = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
 
             //9.操作履歴登録
+            var beforeStatus = targetGroup.Status;
             var history = new OperationHistoryDto()
             {
                 BattleId = battleId,
-                Description = "手番状態遷移", //TODO:後で定数にしたい
+                Description = string.Format(
+                    ConstantValues.HistoryMessage.TRANSIT_STATUS,
+                    targetGroup.Name,
+                    beforeStatus == (byte)CharacterGroupStatus.STANDBY 
+                        ? ConstantValues.HistoryMessage.TURN_START
+                        : ConstantValues.HistoryMessage.TURN_END),
                 BeforeSnapshot = BattleSnapshotSerializer.Serialize(snapshotBefore),
                 AfterSnapshot = BattleSnapshotSerializer.Serialize(snapshotAfter)
             };

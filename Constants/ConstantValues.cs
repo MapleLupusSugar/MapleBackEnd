@@ -125,5 +125,15 @@ public static class ConstantValues
         public const string TRANSACTION_MANAGER_DISPOSED = "破棄済みのTransactionManagerは使用できません。";
     }
     
+    public static class HistoryMessage
+    {
+        public const string ADD_ROUND = "ラウンド更新 {0}->{1}";
+
+        public const string TRANSIT_STATUS = "{0} 手番{1}";
+
+        public const string TURN_START = "開始";
+
+        public const string TURN_END = "終了";
+    }
 }
 
