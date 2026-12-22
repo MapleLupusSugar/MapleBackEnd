@@ -1,11 +1,11 @@
 using System.Data;
-using System.Text.Json;
 using MapleBackEnd.Constants;
 using MapleBackEnd.Models;
 using MapleBackEnd.Models.Dtos;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Repositories;
 using MapleBackEnd.Transactions;
+using MapleBackEnd.Utils;
 
 namespace MapleBackEnd.Services;
 
@@ -104,8 +104,8 @@ public sealed class GroupService(
             {
                 BattleId = battleId,
                 Description = "手番状態遷移", //TODO:後で定数にしたい
-                BeforeSnapshot = JsonSerializer.Serialize(snapshotBefore),
-                AfterSnapshot = JsonSerializer.Serialize(snapshotAfter)
+                BeforeSnapshot = BattleSnapshotSerializer.Serialize(snapshotBefore),
+                AfterSnapshot = BattleSnapshotSerializer.Serialize(snapshotAfter)
             };
 
             await _operationHistoryRepository.CreateHistory(history);
