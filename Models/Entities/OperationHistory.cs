@@ -51,7 +51,7 @@ public class OperationHistory
     /// </summary>
     [Required]
     [Column("CREATED_AT")]
-    public DateTime CreatedAt { get; set; }
+    public required DateTime CreatedAt { get; set; }
 
     /// <summary>
     /// この操作をUNDOしたかどうか

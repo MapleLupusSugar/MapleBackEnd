@@ -18,7 +18,7 @@ namespace MapleBackEnd.Repositories
         private readonly ILogger<OperationHistoryRepository> _logger = logger;
 
         /// <inheritdoc/>
-        public async Task<bool> CreateHistory(OperationHistoryDto dto)
+        public async Task CreateHistory(OperationHistoryDto dto)
         {
             //0.開始ログ、トランザクション内であることを確認
             //TODO:開始ログ
@@ -31,6 +31,7 @@ namespace MapleBackEnd.Repositories
                 Description = dto.Description,
                 BeforeSnapshot = dto.BeforeSnapshot,
                 AfterSnapshot = dto.AfterSnapshot,
+                CreatedAt = DateTime.UtcNow,
                 IsUndone = false
             };
 
@@ -42,7 +43,7 @@ namespace MapleBackEnd.Repositories
 
             //99.終了ログと結果返却
             //TODO:ログ
-            return affectedRows == 1;
+            return;
             
         }
 

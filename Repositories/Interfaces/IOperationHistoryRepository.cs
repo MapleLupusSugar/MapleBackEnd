@@ -14,7 +14,7 @@ namespace MapleBackEnd.Repositories
         /// </summary>
         /// <param name="dto">登録用履歴DTO</param>
         /// <returns>登録成否</returns>
-        Task<bool> CreateHistory(OperationHistoryDto dto);
+        Task CreateHistory(OperationHistoryDto dto);
 
         Task UpdateHistory();
     }

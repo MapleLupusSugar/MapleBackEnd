@@ -130,7 +130,7 @@ public sealed class BattleService(
                 BeforeSnapshot = JsonSerializer.Serialize(snapshotBefore),
                 AfterSnapshot = JsonSerializer.Serialize(snapshotAfter)
             };
-            _ = await _operationHistoryRepository.CreateHistory(history);
+            await _operationHistoryRepository.CreateHistory(history);
 
             //99.コミット、終了ログ、結果返却
             await _transactionManager.Commit(cancellationToken);
