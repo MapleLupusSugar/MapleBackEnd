@@ -45,14 +45,17 @@ public sealed class GroupController(
         switch (resultKind)
         {
             case TransitStatusResultKind.InvalidTransition:
-                response = BadRequest(_responseFactory.CreateError(Errors.RoundNotCompleted));
+                response = BadRequest(_responseFactory.CreateError(Errors.InvalidTransition));
                 break;
             case TransitStatusResultKind.StateConflict:
                 response = Conflict(_responseFactory.CreateError(Errors.ConflictRevision));
                 break;
-            default:
-            response = Ok(_responseFactory.CreateSuccess());
+            case TransitStatusResultKind.Success:
+                response = Ok(_responseFactory.CreateSuccess());
                 break;
+            default:
+                _logger.ControllerTransitStatusInvalidResult(battleId, groupId, resultKind.ToString());
+                throw new InvalidOperationException(ExceptionMessage.TRANSIT_STATUS_RESULT_INVALID);
         }
 
         //99.終了ログ、レスポンス返却

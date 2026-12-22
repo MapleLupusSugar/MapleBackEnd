@@ -222,6 +222,20 @@ public static partial class LogConstant
     public static partial void ControllerTransitStatusFinished(
         this ILogger logger, int battleId, int groupId, string resultKind);
 
+    [LoggerMessage(
+        EventId = 2013,
+        Level = LogLevel.Error,
+        Message = "手番遷移 Controller-TransitStatus 戻り値不正 BattleId:{BattleId} GroupId:{GroupId} ResultKind:{ResultKind}")]
+    public static partial void ControllerTransitStatusInvalidResult(
+        this ILogger logger, int battleId, int groupId, string resultKind);
+
+    [LoggerMessage(
+        EventId = 2014,
+        Level = LogLevel.Error,
+        Message = "ラウンド進行 Controller-IncrementRound 戻り値不正 BattleId:{BattleId} ResultKind:{ResultKind}")]
+    public static partial void ControllerIncrementRoundInvalidResult(
+        this ILogger logger, int battleId, string resultKind);
+
     #endregion
 
     #region Service関連

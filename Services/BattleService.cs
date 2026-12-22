@@ -147,8 +147,8 @@ public sealed class BattleService(
     {
         //0.開始ログ
 
-        //1.トランザクション開始(更新なのでREADUNCOMMITEDで)
-        await _transactionManager.Begin(IsolationLevel.ReadUncommitted, cancellationToken);
+        //1.トランザクション開始(更新なのでReadCommittedで)
+        await _transactionManager.Begin(IsolationLevel.ReadCommitted, cancellationToken);
 
         try
         {  
@@ -166,8 +166,8 @@ public sealed class BattleService(
     {
         //0.開始ログ
 
-        //1.トランザクション開始(更新なのでREADUNCOMMITEDで)
-        await _transactionManager.Begin(IsolationLevel.ReadUncommitted, cancellationToken);
+        //1.トランザクション開始(更新なのでReadCommittedで)
+        await _transactionManager.Begin(IsolationLevel.ReadCommitted, cancellationToken);
 
         try
         {  

@@ -20,6 +20,9 @@ public static class Errors
     public static readonly ErrorDefinition ConflictRevision
         = new ("CONFLICT", "操作が競合しました。再実行してください。");
 
+    public static readonly ErrorDefinition InvalidTransition
+        = new ("INVALID_TRANSITION", "現在の行動状態では手番を進められません。");
+
     public static readonly ErrorDefinition RoundNotCompleted
         = new ("RoundNotCompleted", "行動済みでないキャラクタグループが存在します。");
 

@@ -94,9 +94,12 @@ public sealed class BattleController(
             case IncrementRoundResultKind.RevisionConflict:
                 response = Conflict(_responseFactory.CreateError(Errors.ConflictRevision));
                 break;
-            default:
-            response = Ok(_responseFactory.CreateSuccess());
+            case IncrementRoundResultKind.Success:
+                response = Ok(_responseFactory.CreateSuccess());
                 break;
+            default:
+                _logger.ControllerIncrementRoundInvalidResult(battleId, resultKind.ToString());
+                throw new InvalidOperationException(ExceptionMessage.INCREMENT_ROUND_RESULT_INVALID);
         }
 
         //C99. 終了ログ・返却

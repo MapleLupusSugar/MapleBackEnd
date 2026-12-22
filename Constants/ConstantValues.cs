@@ -98,6 +98,10 @@ public static class ConstantValues
 
         public const string BATTLE_STATE_NOT_FOUND = "存在確認済みの戦闘状態を取得できませんでした。";
 
+        public const string TRANSIT_STATUS_RESULT_INVALID = "手番遷移サービスの戻り値が不正です。";
+
+        public const string INCREMENT_ROUND_RESULT_INVALID = "ラウンド進行サービスの戻り値が不正です。";
+
         public const string BATTLE_STATE_RESULT_INVALID = "戦闘状態取得サービスの戻り値が不正です。";
 
         public const string BATTLE_UPDATE_ROW_COUNT_INVALID = "戦闘情報の更新件数が1件ではありません。";
