@@ -6,7 +6,7 @@ namespace MapleBackEnd.Constants;
 /// <summary>
 /// ログ定義クラス
 /// </summary>
-public static partial class LogConstant
+public static class LogConstant
 {
     //ID
     /*
