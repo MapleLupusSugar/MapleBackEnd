@@ -1,4 +1,5 @@
 using MapleBackEnd.Constants;
+using MapleBackEnd.Utils;
 using Microsoft.AspNetCore.Mvc;
 using static MapleBackEnd.Constants.ConstantValues;
 
@@ -16,9 +17,9 @@ namespace MapleBackEnd.Controllers
         [HttpGet(API_ID_ROUTE, Name = RouteName.GET_MOVIE_STREAM)]
         public IActionResult Foobar([FromRoute] Guid id)
         {
-            _logger.ControllerStreamStarted();
+            _logger.WriteLog(2006);
             var response = Ok();
-            _logger.ControllerStreamFinished();
+            _logger.WriteLog(2007);
             return response;
         }
     }

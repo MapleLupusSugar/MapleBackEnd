@@ -3,6 +3,7 @@ using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Services;
 using MapleBackEnd.Constants;
+using MapleBackEnd.Utils;
 using static MapleBackEnd.Constants.ConstantValues;
 
 namespace MapleBackEnd.Controllers;
@@ -35,20 +36,20 @@ public sealed class MovieDnsController(
     public async Task<IActionResult> Resolve([FromRoute] MovieDnsRequest request, CancellationToken cancelToken)
     {
         //メソッド開始ログ
-        _logger.ControllerResolveStarted(request.Id);
+        _logger.WriteLog(2001, request.Id);
 
             //C1.リクエスト検証
 
             //全0のGUID非許容
             if (request.Id == Guid.Empty)
             {
-                _logger.ControllerResolveEmptyId();
+                _logger.WriteLog(2002);
                 var errorResponse = BadRequest(_responseFactory.CreateError(Errors.InvalidMovieId));
-                _logger.ControllerResolveFinished();
+                _logger.WriteLog(2005);
                 return errorResponse;
             }
 
-            _logger.ControllerResolveValidId();
+            _logger.WriteLog(2003);
 
             //C2.サービス呼び出し
             var responseData = await _movieDnsService.ResolveMovieInfoAsync(request.Id, cancelToken);
@@ -56,9 +57,9 @@ public sealed class MovieDnsController(
             //C3.サービス処理結果判定
             if (responseData is null)
             {
-                _logger.ControllerResolveNoMovie();
+                _logger.WriteLog(2004);
                 var errorResponse = NotFound(_responseFactory.CreateError(Errors.MovieNotFound));
-                _logger.ControllerResolveFinished();
+                _logger.WriteLog(2005);
                 return errorResponse;
             }
 
@@ -69,7 +70,7 @@ public sealed class MovieDnsController(
             var response = Ok(responseWrapper);
 
             //終了ログ
-            _logger.ControllerResolveFinished();
+            _logger.WriteLog(2005);
             return response;
     }
 }

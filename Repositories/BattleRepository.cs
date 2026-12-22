@@ -1,4 +1,5 @@
 using MapleBackEnd.Constants;
+using MapleBackEnd.Utils;
 using MapleBackEnd.Models;
 using Microsoft.EntityFrameworkCore;
 using static MapleBackEnd.Constants.ConstantValues;
@@ -21,7 +22,7 @@ public sealed class BattleRepository(
         int battleId,
         CancellationToken cancellationToken)
     {
-        _logger.RepositoryIncrementRoundStarted(battleId);
+        _logger.WriteLog(4006, battleId);
         EnsureTransactionActive(nameof(IncrementRound), battleId);
 
         // 指定された戦闘のラウンド数を1加算する。
@@ -33,8 +34,7 @@ public sealed class BattleRepository(
                     battle => battle.Round + 1),
                 cancellationToken);
 
-        _logger.RepositoryBattleUpdateFinished(
-            nameof(IncrementRound), battleId, affectedRows);
+        _logger.WriteLog(4009, nameof(IncrementRound), battleId, affectedRows);
 
         return affectedRows == 1;
     }
@@ -45,7 +45,7 @@ public sealed class BattleRepository(
         int expectedRevision,
         CancellationToken cancellationToken)
     {
-        _logger.RepositoryIncrementRevisionStarted(battleId);
+        _logger.WriteLog(4007, battleId);
         EnsureTransactionActive(nameof(IncrementRevision), battleId);
 
         // REVISIONが一致する場合に限り、条件付きUPDATEで原子的に加算する。
@@ -59,8 +59,7 @@ public sealed class BattleRepository(
                     battle => battle.Revision + 1),
                 cancellationToken);
 
-        _logger.RepositoryBattleUpdateFinished(
-            nameof(IncrementRevision), battleId, affectedRows);
+        _logger.WriteLog(4009, nameof(IncrementRevision), battleId, affectedRows);
 
         return affectedRows == 1;
     }
@@ -77,7 +76,7 @@ public sealed class BattleRepository(
     {
         if (_dbContext.Database.CurrentTransaction is null)
         {
-            _logger.RepositoryBattleTransactionMissing(operation, battleId);
+            _logger.WriteLog(4010, operation, battleId);
             throw new InvalidOperationException(
                 ExceptionMessage.BATTLE_TRANSACTION_REQUIRED);
         }

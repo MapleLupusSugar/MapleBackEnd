@@ -46,7 +46,7 @@ builder.Services.AddDbContext<AppDbContext>((services, options) =>
     if (connectionString is null)
     {
         var logger = services.GetRequiredService<ILogger<AppDbContext>>();
-        logger.ConnectionStringMissing(CONNECTION_STRING_NAME);
+        logger.WriteLog(4003, CONNECTION_STRING_NAME);
         throw new InvalidOperationException(ExceptionMessage.NO_CONNECTION_STRING);
     }
 

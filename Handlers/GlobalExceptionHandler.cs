@@ -1,4 +1,5 @@
 using MapleBackEnd.Constants;
+using MapleBackEnd.Utils;
 using MapleBackEnd.Models.Responses;
 using Microsoft.AspNetCore.Diagnostics;
 
@@ -28,7 +29,7 @@ namespace MapleBackEnd.Handlers
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
             //ログ出力
-            _logger.InternalServerError(exception);
+            _logger.WriteLog(exception, 9001);
 
             //レスポンス生成
             var errResponse = _responseFactory.CreateError(Errors.InternalServerError);

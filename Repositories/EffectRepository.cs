@@ -1,4 +1,5 @@
 using MapleBackEnd.Constants;
+using MapleBackEnd.Utils;
 using MapleBackEnd.Models;
 using MapleBackEnd.Models.Dtos;
 using MapleBackEnd.Models.Entities;
@@ -23,7 +24,7 @@ public sealed class EffectRepository(
         EffectDto effect,
         CancellationToken cancellationToken)
     {
-        _logger.EffectAddStarted(effect.CasterId, effect.TargetIds.Length);
+        _logger.WriteLog(4037, effect.CasterId, effect.TargetIds.Length);
         EnsureTransactionActive(nameof(AddEffect));
 
         // 対象キャラクタの同名効果を一括取得する。
@@ -61,7 +62,7 @@ public sealed class EffectRepository(
         // 新規登録と更新をまとめて保存する。
         var affectedRows = await _dbContext.SaveChangesAsync(cancellationToken);
 
-        _logger.EffectOperationFinished(nameof(AddEffect), affectedRows);
+        _logger.WriteLog(4039, nameof(AddEffect), affectedRows);
         return affectedRows;
     }
 
@@ -70,7 +71,7 @@ public sealed class EffectRepository(
         int groupId,
         CancellationToken cancellationToken)
     {
-        _logger.EffectOperationStarted(nameof(SubtractRemainingByGroup), groupId);
+        _logger.WriteLog(4038, nameof(SubtractRemainingByGroup), groupId);
         EnsureTransactionActive(nameof(SubtractRemainingByGroup));
 
         // 指定グループの所属キャラクタが術者となっている効果を対象とする。
@@ -93,7 +94,7 @@ public sealed class EffectRepository(
                     effect => effect.RemainingTurns - 1),
                 cancellationToken);
 
-        _logger.EffectTurnsUpdated(groupId, deletedRows, updatedRows);
+        _logger.WriteLog(4041, groupId, deletedRows, updatedRows);
     }
 
     /// <inheritdoc />
@@ -101,14 +102,14 @@ public sealed class EffectRepository(
         int effectId,
         CancellationToken cancellationToken)
     {
-        _logger.EffectOperationStarted(nameof(DeleteEffect), effectId);
+        _logger.WriteLog(4038, nameof(DeleteEffect), effectId);
         EnsureTransactionActive(nameof(DeleteEffect));
 
         var affectedRows = await _dbContext.Effects
             .Where(effect => effect.Id == effectId)
             .ExecuteDeleteAsync(cancellationToken);
 
-        _logger.EffectOperationFinished(nameof(DeleteEffect), affectedRows);
+        _logger.WriteLog(4039, nameof(DeleteEffect), affectedRows);
         return affectedRows == 1;
     }
 
@@ -117,14 +118,14 @@ public sealed class EffectRepository(
         int targetId,
         CancellationToken cancellationToken)
     {
-        _logger.EffectOperationStarted(nameof(ClearEffectByTarget), targetId);
+        _logger.WriteLog(4038, nameof(ClearEffectByTarget), targetId);
         EnsureTransactionActive(nameof(ClearEffectByTarget));
 
         var affectedRows = await _dbContext.Effects
             .Where(effect => effect.TargetId == targetId)
             .ExecuteDeleteAsync(cancellationToken);
 
-        _logger.EffectOperationFinished(nameof(ClearEffectByTarget), affectedRows);
+        _logger.WriteLog(4039, nameof(ClearEffectByTarget), affectedRows);
     }
 
     /// <summary>
@@ -134,7 +135,7 @@ public sealed class EffectRepository(
     {
         if (_dbContext.Database.CurrentTransaction is null)
         {
-            _logger.EffectTransactionMissing(operation);
+            _logger.WriteLog(4040, operation);
             throw new InvalidOperationException(
                 ExceptionMessage.EFFECT_TRANSACTION_REQUIRED);
         }
