@@ -1,3 +1,4 @@
+using MapleBackEnd.Utils;
 using MapleBackEnd.Constants;
 using MapleBackEnd.Models;
 using MapleBackEnd.Models.Dtos;
@@ -22,7 +23,7 @@ public sealed class BattleStateRepository(
         int battleId,
         CancellationToken cancellationToken)
     {
-        _logger.RepositoryGetBattleStateStarted(battleId);
+        _logger.WriteLog(4048, battleId);
         EnsureTransactionActive(battleId);
 
         // 呼び出し元で存在確認済みの戦闘から、ラウンド数とREVISIONを取得する。
@@ -34,7 +35,7 @@ public sealed class BattleStateRepository(
 
         if (battle is null)
         {
-            _logger.RepositoryBattleStateMissing(battleId);
+            _logger.WriteLog(4050, battleId);
             throw new InvalidOperationException(ExceptionMessage.BATTLE_STATE_NOT_FOUND);
         }
 
@@ -114,7 +115,7 @@ public sealed class BattleStateRepository(
             FieldEffects = fieldEffects
         };
 
-        _logger.RepositoryGetBattleStateFinished(
+        _logger.WriteLog(4049,
             battleId, state.Revision, groups.Length, characters.Length,
             effects.Length, fieldEffects.Length);
 
@@ -135,7 +136,7 @@ public sealed class BattleStateRepository(
     {
         if (_dbContext.Database.CurrentTransaction is null)
         {
-            _logger.RepositoryBattleStateTransactionMissing(battleId);
+            _logger.WriteLog(4051, battleId);
             throw new InvalidOperationException(ExceptionMessage.BATTLE_STATE_TRANSACTION_REQUIRED);
         }
     }

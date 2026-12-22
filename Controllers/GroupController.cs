@@ -1,3 +1,4 @@
+using MapleBackEnd.Utils;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System.ComponentModel.DataAnnotations;
@@ -35,7 +36,7 @@ public sealed class GroupController(
         CancellationToken cancellationToken)
     {
         //0.開始ログ
-        _logger.ControllerTransitStatusStarted(battleId, groupId, request.Revision);
+        _logger.WriteLog(2011, battleId, groupId, request.Revision);
 
         //1.サービス呼び出し
         var resultKind = await _groupService.TransitStatus(battleId, groupId, request, cancellationToken);
@@ -54,12 +55,12 @@ public sealed class GroupController(
                 response = Ok(_responseFactory.CreateSuccess());
                 break;
             default:
-                _logger.ControllerTransitStatusInvalidResult(battleId, groupId, resultKind.ToString());
+                _logger.WriteLog(2013, battleId, groupId, resultKind.ToString());
                 throw new InvalidOperationException(ExceptionMessage.TRANSIT_STATUS_RESULT_INVALID);
         }
 
         //99.終了ログ、レスポンス返却
-        _logger.ControllerTransitStatusFinished(battleId, groupId, resultKind.ToString());
+        _logger.WriteLog(2012, battleId, groupId, resultKind.ToString());
         return response;
     }
 }

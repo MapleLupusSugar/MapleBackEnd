@@ -22,7 +22,7 @@ public sealed class BattleRepository(
         int battleId,
         CancellationToken cancellationToken)
     {
-        _logger.RepositoryGetRevisionStarted(battleId);
+        _logger.WriteLog(4046, battleId);
 
         // 存在しない場合はnullを返し、REVISION=0と区別する。
         var revision = await _dbContext.Battles
@@ -31,7 +31,7 @@ public sealed class BattleRepository(
             .Select(battle => (int?)battle.Revision)
             .SingleOrDefaultAsync(cancellationToken);
 
-        _logger.RepositoryGetRevisionFinished(battleId, revision);
+        _logger.WriteLog(4047, battleId, revision);
         return revision;
     }
 

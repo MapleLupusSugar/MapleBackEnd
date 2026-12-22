@@ -29,7 +29,7 @@ public sealed class BattleService(
     public async Task<(BattleStateResultKind, BattleResponseData?)> GetBattleData(int battleId, GetBattleRequest requestQuery, CancellationToken cancellationToken)
     {
         //0.開始ログ
-        _logger.ServiceGetBattleDataStarted(battleId, requestQuery.Revision);
+        _logger.WriteLog(3006, battleId, requestQuery.Revision);
 
         //1.トランザクション開始(取得なのでSNAPSHOTで)
         await _transactionManager.Begin(IsolationLevel.Snapshot, cancellationToken);
@@ -38,20 +38,20 @@ public sealed class BattleService(
         {  
             //2-1.テーブルのREVISION取得
             int? revisionCurrent = await _battleRepository.GetRevision(battleId, cancellationToken);
-            _logger.ServiceGetBattleDataRevisionChecked(battleId, requestQuery.Revision, revisionCurrent);
+            _logger.WriteLog(3007, battleId, requestQuery.Revision, revisionCurrent);
 
             //2-2.REVISION一致なら、データを返す必要はない
             if (requestQuery.Revision is not null && requestQuery.Revision == revisionCurrent)
             {
                 await _transactionManager.Commit(cancellationToken);
-                _logger.ServiceGetBattleDataFinished(battleId, nameof(BattleStateResultKind.Unchanged));
+                _logger.WriteLog(3009, battleId, nameof(BattleStateResultKind.Unchanged));
                 return (BattleStateResultKind.Unchanged, null);
             }
             //2-3.テーブルからREVISION=nullが帰ってきた場合も同様　そんな戦闘はないってこと
             else if(revisionCurrent is null)
             {
                 await _transactionManager.Commit(cancellationToken);
-                _logger.ServiceGetBattleDataFinished(battleId, nameof(BattleStateResultKind.NotFound));
+                _logger.WriteLog(3009, battleId, nameof(BattleStateResultKind.NotFound));
                 return (BattleStateResultKind.NotFound, null);
             }
 
@@ -59,12 +59,12 @@ public sealed class BattleService(
             var battleState = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
 
             //4. レスポンスデータへの変換
-            _logger.ServiceGetBattleDataMappingStarted(battleId);
+            _logger.WriteLog(3008, battleId);
             var responseData = ToResponseData(battleState);
 
             //99.コミット(要る？)、データ返却、終了ログ
             await _transactionManager.Commit(cancellationToken);
-            _logger.ServiceGetBattleDataFinished(battleId, nameof(BattleStateResultKind.Success));
+            _logger.WriteLog(3009, battleId, nameof(BattleStateResultKind.Success));
             return (BattleStateResultKind.Success, responseData);
             
 
@@ -72,7 +72,7 @@ public sealed class BattleService(
         catch (Exception exception)
         {
             //e1.何かあった場合、ログを出しつつロールバック処理(取得だからいらないか？)
-            _logger.ServiceGetBattleDataFailed(battleId, exception);
+            _logger.WriteLog(exception, 3010, battleId);
             await _transactionManager.Rollback(CancellationToken.None);
             throw;
         }
@@ -81,7 +81,7 @@ public sealed class BattleService(
     public async Task<IncrementRoundResultKind> AddRound(int battleId, IncrementRoundRequest request, CancellationToken cancellationToken)
     {
         //0.開始ログ
-        _logger.ServiceAddRoundStarted(battleId, request.Revision);
+        _logger.WriteLog(3017, battleId, request.Revision);
 
         //1.トランザクション開始(更新なのでREADCOMMITEDで)
         await _transactionManager.Begin(IsolationLevel.ReadCommitted, cancellationToken);
@@ -96,7 +96,7 @@ public sealed class BattleService(
             if (!revisionIncremented)
             {
                 await _transactionManager.Rollback(CancellationToken.None);
-                _logger.ServiceAddRoundRejected(battleId, nameof(IncrementRoundResultKind.RevisionConflict));
+                _logger.WriteLog(3018, battleId, nameof(IncrementRoundResultKind.RevisionConflict));
                 return IncrementRoundResultKind.RevisionConflict;
             }
 
@@ -109,7 +109,7 @@ public sealed class BattleService(
             {
                 //いるなら操作拒否
                 await _transactionManager.Rollback(CancellationToken.None);
-                _logger.ServiceAddRoundRejected(battleId, nameof(IncrementRoundResultKind.RoundNotCompleted));
+                _logger.WriteLog(3018, battleId, nameof(IncrementRoundResultKind.RoundNotCompleted));
                 return IncrementRoundResultKind.RoundNotCompleted;
             }
             
@@ -136,14 +136,14 @@ public sealed class BattleService(
 
             //99.コミット、終了ログ、結果返却
             await _transactionManager.Commit(cancellationToken);
-            _logger.ServiceAddRoundFinished(battleId, snapshotBefore.Round, snapshotAfter.Round, snapshotAfter.Revision);
+            _logger.WriteLog(3019, battleId, snapshotBefore.Round, snapshotAfter.Round, snapshotAfter.Revision);
             return IncrementRoundResultKind.Success;
 
         }
         catch (Exception exception)
         {
             //e1.何かあった場合、ログを出しつつロールバック処理
-            _logger.ServiceAddRoundFailed(battleId, request.Revision, exception);
+            _logger.WriteLog(exception, 3020, battleId, request.Revision);
             await _transactionManager.Rollback(CancellationToken.None);
             throw;
         }

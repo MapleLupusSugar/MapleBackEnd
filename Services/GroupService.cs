@@ -33,7 +33,7 @@ public sealed class GroupService(
     public async Task<TransitStatusResultKind> TransitStatus(int battleId, int groupId, TransitStatusRequest request, CancellationToken cancellationToken)
     {
         //0.開始ログ、トランザクション開始
-        _logger.ServiceTransitStatusStarted(battleId, groupId, request.Revision);
+        _logger.WriteLog(3011, battleId, groupId, request.Revision);
         await _transactionManager.Begin(IsolationLevel.ReadCommitted, cancellationToken);
 
         try
@@ -45,7 +45,7 @@ public sealed class GroupService(
             if (!revisionIncremented)
             {
                 await _transactionManager.Rollback(CancellationToken.None);
-                _logger.ServiceTransitStatusRejected(battleId, groupId,
+                _logger.WriteLog(3012, battleId, groupId,
                     nameof(TransitStatusResultKind.StateConflict), "RevisionUpdateRejected");
                 return TransitStatusResultKind.StateConflict;
             }
@@ -59,7 +59,7 @@ public sealed class GroupService(
             {
                 //ダメなら拒否だ
                 await _transactionManager.Rollback(CancellationToken.None);
-                _logger.ServiceTransitStatusRejected(battleId, groupId,
+                _logger.WriteLog(3012, battleId, groupId,
                     nameof(TransitStatusResultKind.StateConflict), "GroupNotInBattle");
                 return TransitStatusResultKind.StateConflict;
             }
@@ -71,7 +71,7 @@ public sealed class GroupService(
                     g => g.Status == (byte)CharacterGroupStatus.ACTIVE))
             {
                 await _transactionManager.Rollback(CancellationToken.None);
-                _logger.ServiceTransitStatusRejected(battleId, groupId,
+                _logger.WriteLog(3012, battleId, groupId,
                     nameof(TransitStatusResultKind.InvalidTransition), "AnotherGroupActive");
                 return TransitStatusResultKind.InvalidTransition;
             }
@@ -82,11 +82,11 @@ public sealed class GroupService(
             if (!statusTransitioned)
             {
                 await _transactionManager.Rollback(CancellationToken.None);
-                _logger.ServiceTransitStatusNoRowsUpdated(battleId, groupId);
+                _logger.WriteLog(3016, battleId, groupId);
                 return TransitStatusResultKind.InvalidTransition;
             }
 
-            _logger.ServiceTransitStatusChanged(battleId, groupId, isTurnStart);
+            _logger.WriteLog(3013, battleId, groupId, isTurnStart);
 
             //7-1.手番開始処理だったのか？これ
             if(isTurnStart)
@@ -118,13 +118,13 @@ public sealed class GroupService(
 
             //99.コミット、終了ログ、結果返却
             await _transactionManager.Commit(cancellationToken);
-            _logger.ServiceTransitStatusFinished(battleId, groupId, snapshotAfter.Revision);
+            _logger.WriteLog(3014, battleId, groupId, snapshotAfter.Revision);
             return TransitStatusResultKind.Success;
         }
         catch (Exception exception)
         {
             //e1.何かあった場合、ログを出しつつロールバック処理
-            _logger.ServiceTransitStatusFailed(battleId, groupId, request.Revision, exception);
+            _logger.WriteLog(exception, 3015, battleId, groupId, request.Revision);
             await _transactionManager.Rollback(CancellationToken.None);
             throw;
         }

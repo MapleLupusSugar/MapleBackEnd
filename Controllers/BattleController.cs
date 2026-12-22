@@ -1,3 +1,4 @@
+using MapleBackEnd.Utils;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System.ComponentModel.DataAnnotations;
@@ -37,7 +38,7 @@ public sealed class BattleController(
         CancellationToken cancellationToken)
     {
         //C0. 開始ログ
-        _logger.ControllerGetBattleStateStarted(battleId, request.Revision);
+        _logger.WriteLog(2008, battleId, request.Revision);
 
         //C1. サービス呼び出し
         var (resultKind, responseData) = await _battleService.GetBattleData(battleId, request, cancellationToken);
@@ -60,12 +61,12 @@ public sealed class BattleController(
         }
         else
         {
-            _logger.ControllerGetBattleStateInvalidResult(battleId, resultKind.ToString(), responseData is not null);
+            _logger.WriteLog(2010, battleId, resultKind.ToString(), responseData is not null);
             throw new InvalidOperationException(ExceptionMessage.BATTLE_STATE_RESULT_INVALID);
         }
 
         //C99. 終了ログ・返却
-        _logger.ControllerGetBattleStateFinished(battleId, resultKind.ToString());
+        _logger.WriteLog(2009, battleId, resultKind.ToString());
         return response;
     }
 
@@ -79,7 +80,7 @@ public sealed class BattleController(
         CancellationToken cancellationToken)
     {
         //C0. 開始ログ
-        _logger.ControllerIncrementRoundStarted(battleId, request.Revision);
+        _logger.WriteLog(2015, battleId, request.Revision);
 
         //C1. サービス呼び出し
         var resultKind = await _battleService.AddRound(battleId, request, cancellationToken);
@@ -99,12 +100,12 @@ public sealed class BattleController(
                 response = Ok(_responseFactory.CreateSuccess());
                 break;
             default:
-                _logger.ControllerIncrementRoundInvalidResult(battleId, resultKind.ToString());
+                _logger.WriteLog(2014, battleId, resultKind.ToString());
                 throw new InvalidOperationException(ExceptionMessage.INCREMENT_ROUND_RESULT_INVALID);
         }
 
         //C99. 終了ログ・返却
-        _logger.ControllerIncrementRoundFinished(battleId, resultKind.ToString());
+        _logger.WriteLog(2016, battleId, resultKind.ToString());
         return response;
     }
 
