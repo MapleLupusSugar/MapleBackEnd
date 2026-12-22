@@ -67,9 +67,8 @@ public sealed class GroupService(
             //5-1.これは行動開始なのか？
             bool isTurnStart = targetGroup.Status == (byte)CharacterGroupStatus.STANDBY;
             //5-2.行動開始なら、他にActiveが居てはならない
-            if (targetGroup.Status == (byte)CharacterGroupStatus.DONE
-                || (isTurnStart && snapshotBefore.Groups.Any(
-                    g => g.Status == (byte)CharacterGroupStatus.ACTIVE)))
+            if (isTurnStart && snapshotBefore.Groups.Any(
+                    g => g.Status == (byte)CharacterGroupStatus.ACTIVE))
             {
                 await _transactionManager.Rollback(CancellationToken.None);
                 _logger.ServiceTransitStatusRejected(battleId, groupId,
