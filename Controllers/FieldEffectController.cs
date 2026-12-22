@@ -29,6 +29,7 @@ public sealed class FieldEffectController(
     /// </summary>
     [HttpPost(Name = RouteName.TRPG_ADD_FIELD_EFFECT)]
     public Task<IActionResult> AddFieldEffect(
+        [FromRoute, BindRequired, Range(1, int.MaxValue)] int battleId,
         [FromBody] AddFieldEffectRequest request,
         CancellationToken cancellationToken)
     {
@@ -38,9 +39,10 @@ public sealed class FieldEffectController(
     /// <summary>
     /// 指定したフィールド効果を剥奪する。
     /// </summary>
-    [HttpDelete(API_ID_ROUTE, Name = RouteName.TRPG_DELETE_FIELD_EFFECT)]
+    [HttpDelete(API_TRPG_FIELD_EFFECT_ID_ROUTE, Name = RouteName.TRPG_DELETE_FIELD_EFFECT)]
     public Task<IActionResult> DeleteFieldEffect(
-        [FromRoute, BindRequired, Range(1, int.MaxValue)] int id,
+        [FromRoute, BindRequired, Range(1, int.MaxValue)] int battleId,
+        [FromRoute, BindRequired, Range(1, int.MaxValue)] int fieldEffectId,
         [FromQuery] DeleteFieldEffectRequest request,
         CancellationToken cancellationToken)
     {

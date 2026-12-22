@@ -9,13 +9,12 @@ namespace MapleBackEnd.Services;
 public interface IEffectService
 {
     /// <summary>
-    /// 効果付与のAPIロジック
+    /// 指定した戦闘に属するキャラクタに効果を付与・上書きする。
     /// </summary>
-    /// <param name="request"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    Task<EffectResponseData> AddEffect(AddEffectRequest request, CancellationToken cancellationToken);
+    Task<EffectResponseData> AddEffect(int battleId, AddEffectRequest request, CancellationToken cancellationToken);
 
-    
-    Task<bool> DeleteEffect(int id, DeleteEffectRequest request, CancellationToken cancellationToken);
+    /// <summary>
+    /// 指定した戦闘に属するキャラクタ効果を剥奪する。
+    /// </summary>
+    Task<bool> DeleteEffect(int battleId, int effectId, DeleteEffectRequest request, CancellationToken cancellationToken);
 }

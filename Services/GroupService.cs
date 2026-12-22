@@ -30,7 +30,18 @@ public sealed class GroupService(
 
         try
         {
-            throw new NotImplementedException();
+            //2-1.初手にRevision更新
+            bool isSuceedAddRevision = await _battleRepository.IncrementRevision(battleId, request.Revision, cancellationToken);
+
+            //2-2.Revision更新ができないのであれば衝突のため操作拒否
+            if (!isSuceedAddRevision)
+            {
+                await _transactionManager.Rollback(CancellationToken.None);
+                return IncrementRoundResultKind.RevisionConflict;
+            }
+
+            //3.更新前のSNAPSHOT取得
+            var snapshotBefore = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
         }
         catch (Exception exception)
         {
