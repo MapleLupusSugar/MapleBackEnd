@@ -100,8 +100,6 @@ public sealed class BattleService(
                 return IncrementRoundResultKind.RevisionConflict;
             }
 
-            
-
             //4.行動済みでないグループがいるか確認
             //SNAPSHOTを流用して判定
             if(snapshotBefore.Groups.Any(g => g.Status != (byte)CharacterGroupStatus.DONE))
@@ -138,6 +136,7 @@ public sealed class BattleService(
         catch (Exception exception)
         {
             //e1.何かあった場合、ログを出しつつロールバック処理
+            //TODO:ログ
             await _transactionManager.Rollback(CancellationToken.None);
             throw;
         }

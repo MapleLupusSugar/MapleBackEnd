@@ -28,11 +28,21 @@ public sealed class GroupController(
     /// グループの手番を開始・終了する。
     /// </summary>
     [HttpPatch(API_ID_ROUTE, Name = RouteName.TRPG_TRANSIT_STATUS)]
-    public Task<IActionResult> TransitStatus(
+    public async Task<IActionResult> TransitStatus(
         [FromRoute, BindRequired, Range(1, int.MaxValue)] int id,
         [FromBody] TransitStatusRequest request,
         CancellationToken cancellationToken)
     {
+        //0.開始ログ
+        //TODO:ログ
+
+        //1.サービス呼び出し
+        _ = await _groupService.TransitStatus(id, request, cancellationToken);
+
+        //2.結果判定とレスポンスデータ生成
+
+        //99.終了ログ、レスポンス返却
+        //TODO: ログ
         throw new NotImplementedException();
     }
 }
