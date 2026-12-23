@@ -5,11 +5,17 @@ using MapleBackEnd.Transactions;
 
 namespace MapleBackEnd.Services;
 
-public sealed class EffectService : IEffectService
+public sealed class EffectService(
+    IBattleRepository battleRepository,
+    IBattleStateRepository battleStateRepository,
+    IEffectRepository effectRepository,
+    IOperationHistoryRepository operationHistoryRepository,
+    ITransactionManager transactionManager,
+    ILogger<EffectService> logger) : IEffectService
 {
     private readonly IBattleRepository _battleRepository = battleRepository;
     private readonly IBattleStateRepository _battleStateRepository = battleStateRepository;
-    private readonly ICharacterRepository _characterRepository = characterRepository;
+    private readonly IEffectRepository _effectRepository = effectRepository;
     private readonly IOperationHistoryRepository _operationHistoryRepository = operationHistoryRepository;
     private readonly ITransactionManager _transactionManager = transactionManager;
     private readonly ILogger<EffectService> _logger = logger;
@@ -40,7 +46,7 @@ public sealed class EffectService : IEffectService
 
             //99.正常終了ログとコミット
             await _transactionManager.Commit(cancellationToken);
-            return IncrementRoundResultKind.Success;
+            return EffectResultKind.Success;
 
         }
         catch(Exception exception)

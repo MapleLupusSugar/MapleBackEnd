@@ -18,6 +18,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddScoped<IMovieDnsService, MovieDnsService>();
 builder.Services.AddScoped<IBattleService, BattleService>();
 builder.Services.AddScoped<IGroupService, GroupService>();
+builder.Services.AddScoped<IEffectService, EffectService>();
+builder.Services.AddScoped<IFieldEffectService, FieldEffectService>();
 
 // Repositoryと同じScoped AppDbContextを使って更新範囲を管理する。
 builder.Services.AddScoped<ITransactionManager, TransactionManager>();
