@@ -48,17 +48,27 @@ public sealed class EffectService(
             //2.更新前のSNAPSHOT取得
             var snapshotBefore = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
 
-            //3.リクエストボディを登録用DTOへ変換
+            //3.術者と対象がその戦闘に属しているか確認 SNAPSHOT応用
+            var characterIdHash = snapshotBefore.Characters.Select(c => c.Id);
+            if (!characterIdHash.Contains(request.CasterId)
+                || !request.TargetIds.All(characterIdHash.Contains))
+            {
+                //TODO:ログ
+                //ダメなら拒否だ
+                await _transactionManager.Rollback(CancellationToken.None);
+                return EffectResultKind.StateConflict;
+            }
+
+            //4.リクエストボディを登録用DTOへ変換
             var dto = ConvertRequestToDto(request);
 
-            //4.登録、同名なら上書きされる
-            //TODO:行数って必要か検討
-            int affectedrow = await _effectRepository.AddEffect(dto, cancellationToken);
+            //5.登録、同名なら上書きされる
+            await _effectRepository.AddEffect(dto, cancellationToken);
 
-            //5.更新後のSNAPSHOT取得
+            //6.更新後のSNAPSHOT取得
             var snapshotAfter = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
 
-            //6.履歴登録
+            //7.履歴登録
             string casterName = snapshotAfter.Characters.Single(c => c.Id == dto.CasterId).Name;
             string targetNames = string.Join(',',snapshotAfter.Characters.Where(c => dto.TargetIds.Contains(c.Id)).Select(c => c.Name));
             string effectName = dto.Name;
@@ -111,10 +121,22 @@ public sealed class EffectService(
             //2.更新前のSNAPSHOT取得
             var snapshotBefore = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
 
-            //3-1.削除
+            //3-1.その効果って戦闘にあんのか！
+            var targetEffect = snapshotBefore.Effects
+                .FirstOrDefault(e => e.Id == effectId);
+
+            //3-2.ないじゃん！
+            if (targetEffect is null)
+            {
+                //TODO:ログ
+                await _transactionManager.Rollback(CancellationToken.None);
+                return EffectResultKind.StateConflict;
+            }
+
+            //4-1.削除
             bool isAffected = await _effectRepository.DeleteEffect(effectId, cancellationToken);
 
-            //3-2.削除0件はなんなんでしょうね　ロールバック
+            //4-2.削除0件はなんなんでしょうね　ロールバック
             if (!isAffected)
             {
                 //TODO:ログ
@@ -122,11 +144,10 @@ public sealed class EffectService(
                 return EffectResultKind.StateConflict;
             }
 
-            //4.更新後のSNAPSHOT取得
+            //5.更新後のSNAPSHOT取得
             var snapshotAfter = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
 
-            //5.履歴登録
-            var targetEffect = snapshotBefore.Effects.Single(e => e.Id == effectId);
+            //6.履歴登録
             string targetName = snapshotBefore.Characters.Single(c => c.Id == targetEffect.TargetId).Name;
             string effectName = targetEffect.Name;
             var history = new OperationHistoryDto()

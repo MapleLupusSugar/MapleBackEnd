@@ -5,6 +5,7 @@ using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Services;
 using static MapleBackEnd.Constants.ConstantValues;
+using MapleBackEnd.Constants;
 
 namespace MapleBackEnd.Controllers;
 
@@ -33,17 +34,30 @@ public sealed class EffectController(
         CancellationToken cancellationToken)
     {
         //C0. 開始ログ
+        //TODO:ログ
 
         //C1. サービス呼び出し
-        var responseData = await _effectService.AddEffect(battleId, request, cancellationToken);
+        var resultKind = await _effectService.AddEffect(battleId, request, cancellationToken);
 
         //C2. サービス実行結果判定
-
-
         //C3. レスポンス生成
-        var response = Ok(_responseFactory.CreateSuccess(responseData));
+        IActionResult response;
+
+        switch (resultKind)
+        {
+            case EffectResultKind.StateConflict:
+            response = Conflict(_responseFactory.CreateError(Errors.ConflictRevision));
+                break;
+            case EffectResultKind.Success:
+                response = Ok(_responseFactory.CreateSuccess());
+                break;
+            default:
+                //TODO:ログと例外メッセージ
+                throw new InvalidOperationException();
+        }
 
         //C99. 終了ログ・返却
+        //TODO:ログ
         return response;
 
     }
@@ -59,16 +73,30 @@ public sealed class EffectController(
         CancellationToken cancellationToken)
     {
         //C0. 開始ログ
+        //TODO:ログ
 
         //C1. サービス呼び出し
-        var responseData = await _effectService.DeleteEffect(battleId, effectId, request, cancellationToken);
+        var resultKind = await _effectService.DeleteEffect(battleId, effectId, request, cancellationToken);
 
         //C2. サービス実行結果判定
-
         //C3. レスポンス生成
-        var response = Ok(_responseFactory.CreateSuccess(responseData));
+        IActionResult response;
+
+        switch (resultKind)
+        {
+            case EffectResultKind.StateConflict:
+            response = Conflict(_responseFactory.CreateError(Errors.ConflictRevision));
+                break;
+            case EffectResultKind.Success:
+                response = Ok(_responseFactory.CreateSuccess());
+                break;
+            default:
+                //TODO:ログと例外メッセージ
+                throw new InvalidOperationException();
+        }
 
         //C99. 終了ログ・返却
+        //TODO:ログ
         return response;
     }
 }
