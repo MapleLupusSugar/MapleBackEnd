@@ -1,7 +1,10 @@
 using System.Data;
+using MapleBackEnd.Constants;
+using MapleBackEnd.Models.Dtos;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Repositories;
 using MapleBackEnd.Transactions;
+using MapleBackEnd.Utils;
 
 namespace MapleBackEnd.Services;
 
@@ -11,7 +14,8 @@ public sealed class EffectService(
     IEffectRepository effectRepository,
     IOperationHistoryRepository operationHistoryRepository,
     ITransactionManager transactionManager,
-    ILogger<EffectService> logger) : IEffectService
+    ILogger<EffectService> logger
+) : IEffectService
 {
     private readonly IBattleRepository _battleRepository = battleRepository;
     private readonly IBattleStateRepository _battleStateRepository = battleStateRepository;
@@ -44,8 +48,32 @@ public sealed class EffectService(
             //2.更新前のSNAPSHOT取得
             var snapshotBefore = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
 
+            //3.リクエストボディを登録用DTOへ変換
+            var dto = ConvertRequestToDto(request);
+
+            //4.登録、同名なら上書きされる
+            //TODO:行数って必要か検討
+            int affectedrow = await _effectRepository.AddEffect(dto, cancellationToken);
+
+            //5.更新後のSNAPSHOT取得
+            var snapshotAfter = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
+
+            //6.履歴登録
+            string casterName = snapshotAfter.Characters.Single(c => c.Id == dto.CasterId).Name;
+            string targetNames = string.Join(',',snapshotAfter.Characters.Where(c => dto.TargetIds.Contains(c.Id)).Select(c => c.Name));
+            string effectName = dto.Name;
+            var history = new OperationHistoryDto()
+            {
+                BattleId = battleId,
+                Description = string.Format(ConstantValues.HistoryMessage.ADD_EFFECT, effectName, casterName, targetNames), 
+                BeforeSnapshot = BattleSnapshotSerializer.Serialize(snapshotBefore),
+                AfterSnapshot = BattleSnapshotSerializer.Serialize(snapshotAfter)
+            };
+            await _operationHistoryRepository.CreateHistory(history);
+
             //99.正常終了ログとコミット
             await _transactionManager.Commit(cancellationToken);
+            //TODO:ログ
             return EffectResultKind.Success;
 
         }
@@ -62,6 +90,85 @@ public sealed class EffectService(
     /// <inheritdoc />
     public async Task<EffectResultKind> DeleteEffect(int battleId, int effectId, DeleteEffectRequest request, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        //0.開始ログ・トランザクション開始
+        //TODO: ログ
+        await _transactionManager.Begin(IsolationLevel.ReadCommitted, cancellationToken);
+
+        try
+        {
+            //1-1.初手にRevision更新
+           bool revisionIncremented = await _battleRepository.IncrementRevision(battleId, request.Revision, cancellationToken);
+
+            //1-2.Revision更新ができないのであれば衝突のため操作拒否
+            if (!revisionIncremented)
+            {
+                //TODO:ログ
+                await _transactionManager.Rollback(CancellationToken.None);
+                
+                return EffectResultKind.StateConflict;
+            }
+
+            //2.更新前のSNAPSHOT取得
+            var snapshotBefore = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
+
+            //3-1.削除
+            bool isAffected = await _effectRepository.DeleteEffect(effectId, cancellationToken);
+
+            //3-2.削除0件はなんなんでしょうね　ロールバック
+            if (!isAffected)
+            {
+                //TODO:ログ
+                await _transactionManager.Rollback(CancellationToken.None);
+                return EffectResultKind.StateConflict;
+            }
+
+            //4.更新後のSNAPSHOT取得
+            var snapshotAfter = await _battleStateRepository.GetBattleState(battleId, cancellationToken);
+
+            //5.履歴登録
+            var targetEffect = snapshotBefore.Effects.Single(e => e.Id == effectId);
+            string targetName = snapshotBefore.Characters.Single(c => c.Id == targetEffect.TargetId).Name;
+            string effectName = targetEffect.Name;
+            var history = new OperationHistoryDto()
+            {
+                BattleId = battleId,
+                Description = string.Format(ConstantValues.HistoryMessage.DELETE_EFFECT, effectName, targetName), 
+                BeforeSnapshot = BattleSnapshotSerializer.Serialize(snapshotBefore),
+                AfterSnapshot = BattleSnapshotSerializer.Serialize(snapshotAfter)
+            };
+            await _operationHistoryRepository.CreateHistory(history);
+
+            //99.正常終了ログとコミット
+            await _transactionManager.Commit(cancellationToken);
+            //TODO:ログ
+            return EffectResultKind.Success;
+
+        }
+        catch(Exception exception)
+        {
+            //e1.エラー発生時、エラーログとロールバック
+            //TODO:ログ
+            await _transactionManager.Rollback(CancellationToken.None);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// リクエストボディをDTOへ変換する。
+    /// </summary>
+    /// <param name="request">リクエストボディ</param>
+    /// <returns>DTO</returns>
+    private static EffectDto ConvertRequestToDto(AddEffectRequest request)
+    {
+        var dto = new EffectDto
+        {
+            CasterId = request.CasterId,
+            TargetIds = request.TargetIds,
+            Name = request.Name,
+            Description = request.Description,
+            RemainingTurns = request.RemainingTurns
+        };
+
+        return dto;
     }
 }

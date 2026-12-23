@@ -131,6 +131,10 @@ public static class ConstantValues
 
         public const string TRANSIT_STATUS = "{0} 手番{1}";
 
+        public const string ADD_EFFECT = "効果付与 {0} {1}->{2}";
+
+        public const string DELETE_EFFECT = "効果剥奪 {0} {1}";
+
         public const string TURN_START = "開始";
 
         public const string TURN_END = "終了";

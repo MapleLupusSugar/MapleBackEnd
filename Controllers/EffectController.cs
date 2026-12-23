@@ -12,7 +12,6 @@ namespace MapleBackEnd.Controllers;
 /// キャラクタ効果の付与・剥奪を担当するコントローラクラス。
 /// </summary>
 // Serviceの実装・DI登録が完了するまでAPIとして公開しない。
-[NonController]
 [ApiController]
 [Route(API_TRPG_EFFECTS_ROUTE)]
 public sealed class EffectController(
