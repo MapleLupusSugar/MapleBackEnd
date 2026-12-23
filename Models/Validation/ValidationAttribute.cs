@@ -17,9 +17,9 @@ public sealed class PositiveElements : ValidationAttribute
     {
         if(value is null) return true;
 
-        if(value is int[] intValues) return intValues.All(v => v == 0); 
+        if(value is int[] intValues) return intValues.All(v => v > 0); 
 
-        if(value is double[] doubleValues) return doubleValues.All(v => v == 0);
+        if(value is double[] doubleValues) return doubleValues.All(v => v > 0);
 
         return false;
     }
