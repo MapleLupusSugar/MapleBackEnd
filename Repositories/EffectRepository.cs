@@ -61,7 +61,6 @@ public sealed class EffectRepository(
 
         // 新規登録と更新をまとめて保存する。
         var affectedRows = await _dbContext.SaveChangesAsync(cancellationToken);
-        //TODO:ログの引数消しといて
         _logger.WriteLog(4039, nameof(AddEffect), affectedRows);
         return;
     }
