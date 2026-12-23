@@ -28,7 +28,7 @@ public sealed class EffectService(
     public async Task<EffectResultKind> AddEffect(int battleId, AddEffectRequest request, CancellationToken cancellationToken)
     {
         //0.開始ログ・トランザクション開始
-        //TODO: ログ
+        _logger.WriteLog(3021, battleId, request.CasterId, request.TargetIds.Length, request.Revision);
         await _transactionManager.Begin(IsolationLevel.ReadCommitted, cancellationToken);
 
         try
@@ -39,7 +39,7 @@ public sealed class EffectService(
             //1-2.Revision更新ができないのであれば衝突のため操作拒否
             if (!revisionIncremented)
             {
-                //TODO:ログ
+                _logger.WriteLog(3022, battleId, "RevisionUpdateRejected");
                 await _transactionManager.Rollback(CancellationToken.None);
                 
                 return EffectResultKind.StateConflict;
@@ -53,7 +53,7 @@ public sealed class EffectService(
             if (!characterIdHash.Contains(request.CasterId)
                 || !request.TargetIds.All(characterIdHash.Contains))
             {
-                //TODO:ログ
+                _logger.WriteLog(3022, battleId, "CharacterNotInBattle");
                 //ダメなら拒否だ
                 await _transactionManager.Rollback(CancellationToken.None);
                 return EffectResultKind.StateConflict;
@@ -81,16 +81,16 @@ public sealed class EffectService(
             };
             await _operationHistoryRepository.CreateHistory(history);
 
-            //99.正常終了ログとコミット
+            //99.コミットと正常終了ログ
             await _transactionManager.Commit(cancellationToken);
-            //TODO:ログ
+            _logger.WriteLog(3023, battleId, snapshotAfter.Revision);
             return EffectResultKind.Success;
 
         }
         catch(Exception exception)
         {
             //e1.エラー発生時、エラーログとロールバック
-            //TODO:ログ
+            _logger.WriteLog(exception, 3024, battleId, request.Revision);
             await _transactionManager.Rollback(CancellationToken.None);
             throw;
         }
@@ -101,7 +101,7 @@ public sealed class EffectService(
     public async Task<EffectResultKind> DeleteEffect(int battleId, int effectId, DeleteEffectRequest request, CancellationToken cancellationToken)
     {
         //0.開始ログ・トランザクション開始
-        //TODO: ログ
+        _logger.WriteLog(3025, battleId, effectId, request.Revision);
         await _transactionManager.Begin(IsolationLevel.ReadCommitted, cancellationToken);
 
         try
@@ -112,7 +112,7 @@ public sealed class EffectService(
             //1-2.Revision更新ができないのであれば衝突のため操作拒否
             if (!revisionIncremented)
             {
-                //TODO:ログ
+                _logger.WriteLog(3026, battleId, effectId, "RevisionUpdateRejected");
                 await _transactionManager.Rollback(CancellationToken.None);
                 
                 return EffectResultKind.StateConflict;
@@ -128,7 +128,7 @@ public sealed class EffectService(
             //3-2.ないじゃん！
             if (targetEffect is null)
             {
-                //TODO:ログ
+                _logger.WriteLog(3026, battleId, effectId, "EffectNotInBattle");
                 await _transactionManager.Rollback(CancellationToken.None);
                 return EffectResultKind.StateConflict;
             }
@@ -139,7 +139,7 @@ public sealed class EffectService(
             //4-2.削除0件はなんなんでしょうね　ロールバック
             if (!isAffected)
             {
-                //TODO:ログ
+                _logger.WriteLog(3026, battleId, effectId, "NoRowsDeleted");
                 await _transactionManager.Rollback(CancellationToken.None);
                 return EffectResultKind.StateConflict;
             }
@@ -159,16 +159,16 @@ public sealed class EffectService(
             };
             await _operationHistoryRepository.CreateHistory(history);
 
-            //99.正常終了ログとコミット
+            //99.コミットと正常終了ログ
             await _transactionManager.Commit(cancellationToken);
-            //TODO:ログ
+            _logger.WriteLog(3027, battleId, effectId, snapshotAfter.Revision);
             return EffectResultKind.Success;
 
         }
         catch(Exception exception)
         {
             //e1.エラー発生時、エラーログとロールバック
-            //TODO:ログ
+            _logger.WriteLog(exception, 3028, battleId, effectId, request.Revision);
             await _transactionManager.Rollback(CancellationToken.None);
             throw;
         }

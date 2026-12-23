@@ -53,6 +53,12 @@ public static class LogConstant
         { 2014, new(LogLevel.Error, "ラウンド進行 Controller-IncrementRound 戻り値不正 BattleId:{BattleId} ResultKind:{ResultKind}") },
         { 2015, new(LogLevel.Debug, "ラウンド進行 Controller-IncrementRound 開始 BattleId:{BattleId} RequestedRevision:{RequestedRevision}") },
         { 2016, new(LogLevel.Debug, "ラウンド進行 Controller-IncrementRound 終了 BattleId:{BattleId} ResultKind:{ResultKind}") },
+        { 2017, new(LogLevel.Debug, "効果付与 Controller-AddEffect 開始 BattleId:{BattleId} CasterId:{CasterId} TargetCount:{TargetCount} RequestedRevision:{RequestedRevision}") },
+        { 2018, new(LogLevel.Debug, "効果付与 Controller-AddEffect 終了 BattleId:{BattleId} ResultKind:{ResultKind}") },
+        { 2019, new(LogLevel.Error, "効果付与 Controller-AddEffect 戻り値不正 BattleId:{BattleId} ResultKind:{ResultKind}") },
+        { 2020, new(LogLevel.Debug, "効果剥奪 Controller-DeleteEffect 開始 BattleId:{BattleId} EffectId:{EffectId} RequestedRevision:{RequestedRevision}") },
+        { 2021, new(LogLevel.Debug, "効果剥奪 Controller-DeleteEffect 終了 BattleId:{BattleId} EffectId:{EffectId} ResultKind:{ResultKind}") },
+        { 2022, new(LogLevel.Error, "効果剥奪 Controller-DeleteEffect 戻り値不正 BattleId:{BattleId} EffectId:{EffectId} ResultKind:{ResultKind}") },
 
         // Service
         { 3001, new(LogLevel.Debug, "動画情報取得API Service-ResolveMovieInfoAsync 開始 Id:{MovieId}") },
@@ -75,6 +81,14 @@ public static class LogConstant
         { 3018, new(LogLevel.Debug, "ラウンド進行 Service-AddRound 拒否 BattleId:{BattleId} ResultKind:{ResultKind}") },
         { 3019, new(LogLevel.Debug, "ラウンド進行 Service-AddRound 完了 BattleId:{BattleId} BeforeRound:{BeforeRound} AfterRound:{AfterRound} Revision:{Revision}") },
         { 3020, new(LogLevel.Error, "ラウンド進行 Service-AddRound 失敗 BattleId:{BattleId} RequestedRevision:{RequestedRevision}") },
+        { 3021, new(LogLevel.Debug, "効果付与 Service-AddEffect 開始 BattleId:{BattleId} CasterId:{CasterId} TargetCount:{TargetCount} RequestedRevision:{RequestedRevision}") },
+        { 3022, new(LogLevel.Debug, "効果付与 Service-AddEffect 拒否 BattleId:{BattleId} Reason:{Reason}") },
+        { 3023, new(LogLevel.Debug, "効果付与 Service-AddEffect 確定完了 BattleId:{BattleId} Revision:{Revision}") },
+        { 3024, new(LogLevel.Error, "効果付与 Service-AddEffect 失敗 BattleId:{BattleId} RequestedRevision:{RequestedRevision}") },
+        { 3025, new(LogLevel.Debug, "効果剥奪 Service-DeleteEffect 開始 BattleId:{BattleId} EffectId:{EffectId} RequestedRevision:{RequestedRevision}") },
+        { 3026, new(LogLevel.Debug, "効果剥奪 Service-DeleteEffect 拒否 BattleId:{BattleId} EffectId:{EffectId} Reason:{Reason}") },
+        { 3027, new(LogLevel.Debug, "効果剥奪 Service-DeleteEffect 確定完了 BattleId:{BattleId} EffectId:{EffectId} Revision:{Revision}") },
+        { 3028, new(LogLevel.Error, "効果剥奪 Service-DeleteEffect 失敗 BattleId:{BattleId} EffectId:{EffectId} RequestedRevision:{RequestedRevision}") },
 
         // Repository・DB
         { 4001, new(LogLevel.Debug, "動画情報取得API Repository-GetMovieFromId 開始 id:{MovieId}") },
