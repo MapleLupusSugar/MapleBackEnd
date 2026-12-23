@@ -124,6 +124,7 @@ StyleCopReport.xml
 *.tmp_proj
 *_wpftmp.csproj
 *.log
+Logs/MapleBackEnd-*.clef
 *.tlog
 *.vspscc
 *.vssscc
