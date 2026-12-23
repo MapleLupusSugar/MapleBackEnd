@@ -5,14 +5,14 @@ using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Services;
 using static MapleBackEnd.Constants.ConstantValues;
+using MapleBackEnd.Constants;
+using MapleBackEnd.Utils;
 
 namespace MapleBackEnd.Controllers;
 
 /// <summary>
 /// キャラクタ効果の付与・剥奪を担当するコントローラクラス。
 /// </summary>
-// Serviceの実装・DI登録が完了するまでAPIとして公開しない。
-[NonController]
 [ApiController]
 [Route(API_TRPG_EFFECTS_ROUTE)]
 public sealed class EffectController(
@@ -34,17 +34,30 @@ public sealed class EffectController(
         CancellationToken cancellationToken)
     {
         //C0. 開始ログ
+        _logger.WriteLog(2017, battleId, request.CasterId, request.TargetIds.Length, request.Revision);
 
         //C1. サービス呼び出し
-        var responseData = await _effectService.AddEffect(battleId, request, cancellationToken);
+        var resultKind = await _effectService.AddEffect(battleId, request, cancellationToken);
 
         //C2. サービス実行結果判定
-
-
         //C3. レスポンス生成
-        var response = Ok(_responseFactory.CreateSuccess(responseData));
+        IActionResult response;
+
+        switch (resultKind)
+        {
+            case EffectResultKind.StateConflict:
+            response = Conflict(_responseFactory.CreateError(Errors.ConflictRevision));
+                break;
+            case EffectResultKind.Success:
+                response = Ok(_responseFactory.CreateSuccess());
+                break;
+            default:
+                _logger.WriteLog(2019, battleId, resultKind.ToString());
+                throw new InvalidOperationException(ExceptionMessage.EFFECT_RESULT_INVALID);
+        }
 
         //C99. 終了ログ・返却
+        _logger.WriteLog(2018, battleId, resultKind.ToString());
         return response;
 
     }
@@ -60,16 +73,30 @@ public sealed class EffectController(
         CancellationToken cancellationToken)
     {
         //C0. 開始ログ
+        _logger.WriteLog(2020, battleId, effectId, request.Revision);
 
         //C1. サービス呼び出し
-        var responseData = await _effectService.DeleteEffect(battleId, effectId, request, cancellationToken);
+        var resultKind = await _effectService.DeleteEffect(battleId, effectId, request, cancellationToken);
 
         //C2. サービス実行結果判定
-
         //C3. レスポンス生成
-        var response = Ok(_responseFactory.CreateSuccess(responseData));
+        IActionResult response;
+
+        switch (resultKind)
+        {
+            case EffectResultKind.StateConflict:
+            response = Conflict(_responseFactory.CreateError(Errors.ConflictRevision));
+                break;
+            case EffectResultKind.Success:
+                response = Ok(_responseFactory.CreateSuccess());
+                break;
+            default:
+                _logger.WriteLog(2022, battleId, effectId, resultKind.ToString());
+                throw new InvalidOperationException(ExceptionMessage.EFFECT_RESULT_INVALID);
+        }
 
         //C99. 終了ログ・返却
+        _logger.WriteLog(2021, battleId, effectId, resultKind.ToString());
         return response;
     }
 }

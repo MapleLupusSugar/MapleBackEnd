@@ -1,5 +1,4 @@
 using MapleBackEnd.Models.Requests;
-using MapleBackEnd.Models.Responses;
 
 namespace MapleBackEnd.Services;
 
@@ -11,10 +10,10 @@ public interface IEffectService
     /// <summary>
     /// 指定した戦闘に属するキャラクタに効果を付与・上書きする。
     /// </summary>
-    Task<EffectResponseData> AddEffect(int battleId, AddEffectRequest request, CancellationToken cancellationToken);
+    Task<EffectResultKind> AddEffect(int battleId, AddEffectRequest request, CancellationToken cancellationToken);
 
     /// <summary>
     /// 指定した戦闘に属するキャラクタ効果を剥奪する。
     /// </summary>
-    Task<bool> DeleteEffect(int battleId, int effectId, DeleteEffectRequest request, CancellationToken cancellationToken);
+    Task<EffectResultKind> DeleteEffect(int battleId, int effectId, DeleteEffectRequest request, CancellationToken cancellationToken);
 }

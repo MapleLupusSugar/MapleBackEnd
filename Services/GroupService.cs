@@ -46,7 +46,7 @@ public sealed class GroupService(
             {
                 await _transactionManager.Rollback(CancellationToken.None);
                 _logger.WriteLog(3012, battleId, groupId,
-                    nameof(TransitStatusResultKind.StateConflict), "RevisionUpdateRejected");
+                    nameof(TransitStatusResultKind.StateConflict), ConstantValues.LogReason.REVISION_UPDATE_REJECTED);
                 return TransitStatusResultKind.StateConflict;
             }
 
@@ -60,7 +60,7 @@ public sealed class GroupService(
                 //ダメなら拒否だ
                 await _transactionManager.Rollback(CancellationToken.None);
                 _logger.WriteLog(3012, battleId, groupId,
-                    nameof(TransitStatusResultKind.StateConflict), "GroupNotInBattle");
+                    nameof(TransitStatusResultKind.StateConflict), ConstantValues.LogReason.GROUP_NOT_IN_BATTLE);
                 return TransitStatusResultKind.StateConflict;
             }
 
@@ -72,7 +72,7 @@ public sealed class GroupService(
             {
                 await _transactionManager.Rollback(CancellationToken.None);
                 _logger.WriteLog(3012, battleId, groupId,
-                    nameof(TransitStatusResultKind.InvalidTransition), "AnotherGroupActive");
+                    nameof(TransitStatusResultKind.InvalidTransition), ConstantValues.LogReason.ANOTHER_GROUP_ACTIVE);
                 return TransitStatusResultKind.InvalidTransition;
             }
 

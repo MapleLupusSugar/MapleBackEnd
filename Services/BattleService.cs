@@ -128,7 +128,7 @@ public sealed class BattleService(
             var history = new OperationHistoryDto()
             {
                 BattleId = battleId,
-                Description = string.Format(ConstantValues.HistoryMessage.ADD_ROUND, beforeRound, afterRound), //TODO:後で定数にしたい
+                Description = string.Format(ConstantValues.HistoryMessage.ADD_ROUND, beforeRound, afterRound),
                 BeforeSnapshot = BattleSnapshotSerializer.Serialize(snapshotBefore),
                 AfterSnapshot = BattleSnapshotSerializer.Serialize(snapshotAfter)
             };

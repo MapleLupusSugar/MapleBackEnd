@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using MapleBackEnd.Models.Validation;
 
 namespace MapleBackEnd.Models.Requests;
 
@@ -18,6 +19,8 @@ public record AddEffectRequest : BaseTrpgRequest
     /// </summary>
     [Required]
     [MinLength(1)]
+    [DistinctElements]
+    [PositiveElements]
     public required int[] TargetIds { get; init; }
 
     /// <summary>

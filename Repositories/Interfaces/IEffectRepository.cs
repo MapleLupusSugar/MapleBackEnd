@@ -14,7 +14,7 @@ namespace MapleBackEnd.Repositories
         /// <param name="effect">付与する効果DTO</param>
         /// <param name="cancellationToken">キャンセルトークン</param>
         /// <returns>新規登録件数と上書き更新件数の合計</returns>
-        Task<int> AddEffect(EffectDto effect, CancellationToken cancellationToken);
+        Task AddEffect(EffectDto effect, CancellationToken cancellationToken);
 
         /// <summary>
         /// 指定グループに所属するキャラクタが術者となっている
