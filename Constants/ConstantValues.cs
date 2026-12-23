@@ -102,6 +102,8 @@ public static class ConstantValues
 
         public const string INCREMENT_ROUND_RESULT_INVALID = "ラウンド進行サービスの戻り値が不正です。";
         public const string EFFECT_RESULT_INVALID = "キャラクタ効果サービスの戻り値が不正です。";
+        public const string FIELD_EFFECT_RESULT_INVALID = "フィールド効果サービスの戻り値が不正です。";
+        public const string FIELD_EFFECT_INSERT_FAILED = "フィールド効果を1件登録できませんでした。";
 
         public const string BATTLE_STATE_RESULT_INVALID = "戦闘状態取得サービスの戻り値が不正です。";
 
@@ -135,6 +137,10 @@ public static class ConstantValues
         public const string ADD_EFFECT = "効果付与 {0} {1}->{2}";
 
         public const string DELETE_EFFECT = "効果剥奪 {0} {1}";
+
+        public const string ADD_FIELD_EFFECT = "フィールド効果付与 {0} 術者:{1} 中心:({2},{3}) 半径:{4}m";
+
+        public const string DELETE_FIELD_EFFECT = "フィールド効果剥奪 {0} ID:{1}";
 
         public const string TURN_START = "開始";
 

@@ -59,6 +59,12 @@ public static class LogConstant
         { 2020, new(LogLevel.Debug, "効果剥奪 Controller-DeleteEffect 開始 BattleId:{BattleId} EffectId:{EffectId} RequestedRevision:{RequestedRevision}") },
         { 2021, new(LogLevel.Debug, "効果剥奪 Controller-DeleteEffect 終了 BattleId:{BattleId} EffectId:{EffectId} ResultKind:{ResultKind}") },
         { 2022, new(LogLevel.Error, "効果剥奪 Controller-DeleteEffect 戻り値不正 BattleId:{BattleId} EffectId:{EffectId} ResultKind:{ResultKind}") },
+        { 2023, new(LogLevel.Debug, "フィールド効果付与 Controller-AddFieldEffect 開始 BattleId:{BattleId} CasterId:{CasterId} RequestedRevision:{RequestedRevision}") },
+        { 2024, new(LogLevel.Debug, "フィールド効果付与 Controller-AddFieldEffect 終了 BattleId:{BattleId} CasterId:{CasterId} ResultKind:{ResultKind}") },
+        { 2025, new(LogLevel.Error, "フィールド効果付与 Controller-AddFieldEffect 戻り値不正 BattleId:{BattleId} CasterId:{CasterId} ResultKind:{ResultKind}") },
+        { 2026, new(LogLevel.Debug, "フィールド効果剥奪 Controller-DeleteFieldEffect 開始 BattleId:{BattleId} FieldEffectId:{FieldEffectId} RequestedRevision:{RequestedRevision}") },
+        { 2027, new(LogLevel.Debug, "フィールド効果剥奪 Controller-DeleteFieldEffect 終了 BattleId:{BattleId} FieldEffectId:{FieldEffectId} ResultKind:{ResultKind}") },
+        { 2028, new(LogLevel.Error, "フィールド効果剥奪 Controller-DeleteFieldEffect 戻り値不正 BattleId:{BattleId} FieldEffectId:{FieldEffectId} ResultKind:{ResultKind}") },
 
         // Service
         { 3001, new(LogLevel.Debug, "動画情報取得API Service-ResolveMovieInfoAsync 開始 Id:{MovieId}") },
@@ -89,6 +95,14 @@ public static class LogConstant
         { 3026, new(LogLevel.Debug, "効果剥奪 Service-DeleteEffect 拒否 BattleId:{BattleId} EffectId:{EffectId} Reason:{Reason}") },
         { 3027, new(LogLevel.Debug, "効果剥奪 Service-DeleteEffect 確定完了 BattleId:{BattleId} EffectId:{EffectId} Revision:{Revision}") },
         { 3028, new(LogLevel.Error, "効果剥奪 Service-DeleteEffect 失敗 BattleId:{BattleId} EffectId:{EffectId} RequestedRevision:{RequestedRevision}") },
+        { 3029, new(LogLevel.Debug, "フィールド効果付与 Service-AddFieldEffect 開始 BattleId:{BattleId} CasterId:{CasterId} RequestedRevision:{RequestedRevision}") },
+        { 3030, new(LogLevel.Debug, "フィールド効果付与 Service-AddFieldEffect 拒否 BattleId:{BattleId} CasterId:{CasterId} Reason:{Reason}") },
+        { 3031, new(LogLevel.Debug, "フィールド効果付与 Service-AddFieldEffect 確定完了 BattleId:{BattleId} CasterId:{CasterId} Revision:{Revision}") },
+        { 3032, new(LogLevel.Error, "フィールド効果付与 Service-AddFieldEffect 失敗 BattleId:{BattleId} CasterId:{CasterId} RequestedRevision:{RequestedRevision}") },
+        { 3033, new(LogLevel.Debug, "フィールド効果剥奪 Service-DeleteFieldEffect 開始 BattleId:{BattleId} FieldEffectId:{FieldEffectId} RequestedRevision:{RequestedRevision}") },
+        { 3034, new(LogLevel.Debug, "フィールド効果剥奪 Service-DeleteFieldEffect 拒否 BattleId:{BattleId} FieldEffectId:{FieldEffectId} Reason:{Reason}") },
+        { 3035, new(LogLevel.Debug, "フィールド効果剥奪 Service-DeleteFieldEffect 確定完了 BattleId:{BattleId} FieldEffectId:{FieldEffectId} Revision:{Revision}") },
+        { 3036, new(LogLevel.Error, "フィールド効果剥奪 Service-DeleteFieldEffect 失敗 BattleId:{BattleId} FieldEffectId:{FieldEffectId} RequestedRevision:{RequestedRevision}") },
 
         // Repository・DB
         { 4001, new(LogLevel.Debug, "動画情報取得API Repository-GetMovieFromId 開始 id:{MovieId}") },

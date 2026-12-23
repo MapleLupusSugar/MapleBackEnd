@@ -5,6 +5,7 @@ using MapleBackEnd.Constants;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Services;
+using MapleBackEnd.Utils;
 using static MapleBackEnd.Constants.ConstantValues;
 
 namespace MapleBackEnd.Controllers;
@@ -12,8 +13,6 @@ namespace MapleBackEnd.Controllers;
 /// <summary>
 /// フィールド効果の生成・剥奪を担当するコントローラクラス。
 /// </summary>
-// Serviceの実装が完了するまでAPIとして公開しない。
-[NonController]
 [ApiController]
 [Route(API_TRPG_FIELD_EFFECTS_ROUTE)]
 public sealed class FieldEffectController(
@@ -34,8 +33,24 @@ public sealed class FieldEffectController(
         [FromBody] AddFieldEffectRequest request,
         CancellationToken cancellationToken)
     {
+        _logger.WriteLog(2023, battleId, request.CasterId, request.Revision);
         var resultKind = await _fieldEffectService.AddFieldEffect(battleId, request, cancellationToken);
-        return CreateResult(resultKind);
+        IActionResult response;
+        switch (resultKind)
+        {
+            case FieldEffectResultKind.Success:
+                response = Ok(_responseFactory.CreateSuccess());
+                break;
+            case FieldEffectResultKind.StateConflict:
+                response = Conflict(_responseFactory.CreateError(Errors.ConflictRevision));
+                break;
+            default:
+                _logger.WriteLog(2025, battleId, request.CasterId, resultKind.ToString());
+                throw new InvalidOperationException(ExceptionMessage.FIELD_EFFECT_RESULT_INVALID);
+        }
+
+        _logger.WriteLog(2024, battleId, request.CasterId, resultKind.ToString());
+        return response;
     }
 
     /// <summary>
@@ -48,17 +63,23 @@ public sealed class FieldEffectController(
         [FromQuery] DeleteFieldEffectRequest request,
         CancellationToken cancellationToken)
     {
+        _logger.WriteLog(2026, battleId, fieldEffectId, request.Revision);
         var resultKind = await _fieldEffectService.DeleteFieldEffect(battleId, fieldEffectId, request, cancellationToken);
-        return CreateResult(resultKind);
-    }
-
-    private IActionResult CreateResult(FieldEffectResultKind resultKind)
-    {
-        return resultKind switch
+        IActionResult response;
+        switch (resultKind)
         {
-            FieldEffectResultKind.Success => Ok(_responseFactory.CreateSuccess()),
-            FieldEffectResultKind.StateConflict => Conflict(_responseFactory.CreateError(Errors.ConflictRevision)),
-            _ => throw new ArgumentOutOfRangeException(nameof(resultKind), resultKind, null)
-        };
+            case FieldEffectResultKind.Success:
+                response = Ok(_responseFactory.CreateSuccess());
+                break;
+            case FieldEffectResultKind.StateConflict:
+                response = Conflict(_responseFactory.CreateError(Errors.ConflictRevision));
+                break;
+            default:
+                _logger.WriteLog(2028, battleId, fieldEffectId, resultKind.ToString());
+                throw new InvalidOperationException(ExceptionMessage.FIELD_EFFECT_RESULT_INVALID);
+        }
+
+        _logger.WriteLog(2027, battleId, fieldEffectId, resultKind.ToString());
+        return response;
     }
 }

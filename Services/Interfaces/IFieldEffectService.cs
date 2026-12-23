@@ -8,8 +8,8 @@ namespace MapleBackEnd.Services;
 public interface IFieldEffectService
 {
     /// <summary>指定した戦闘にフィールド効果を付与する。</summary>
-    Task<FieldEffectResultKind> AddFieldEffect(int battleId, AddFieldEffectRequest request, CancellationToken cancellationToken)
+    Task<FieldEffectResultKind> AddFieldEffect(int battleId, AddFieldEffectRequest request, CancellationToken cancellationToken);
 
     /// <summary>指定した戦闘からフィールド効果を剥奪する。</summary>
-    Task<FieldEffectResultKind> DeleteFieldEffect(int battleId, int fieldEffectId, DeleteFieldEffectRequest request, CancellationToken cancellationToken)
+    Task<FieldEffectResultKind> DeleteFieldEffect(int battleId, int fieldEffectId, DeleteFieldEffectRequest request, CancellationToken cancellationToken);
 }
