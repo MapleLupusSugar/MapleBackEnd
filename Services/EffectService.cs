@@ -39,7 +39,7 @@ public sealed class EffectService(
             //1-2.Revision更新ができないのであれば衝突のため操作拒否
             if (!revisionIncremented)
             {
-                _logger.WriteLog(3022, battleId, "RevisionUpdateRejected");
+                _logger.WriteLog(3022, battleId, ConstantValues.LogReason.REVISION_UPDATE_REJECTED);
                 await _transactionManager.Rollback(CancellationToken.None);
                 
                 return EffectResultKind.StateConflict;
@@ -53,7 +53,7 @@ public sealed class EffectService(
             if (!characterIdHash.Contains(request.CasterId)
                 || !request.TargetIds.All(characterIdHash.Contains))
             {
-                _logger.WriteLog(3022, battleId, "CharacterNotInBattle");
+                _logger.WriteLog(3022, battleId, ConstantValues.LogReason.CHARACTER_NOT_IN_BATTLE);
                 //ダメなら拒否だ
                 await _transactionManager.Rollback(CancellationToken.None);
                 return EffectResultKind.StateConflict;
@@ -112,7 +112,7 @@ public sealed class EffectService(
             //1-2.Revision更新ができないのであれば衝突のため操作拒否
             if (!revisionIncremented)
             {
-                _logger.WriteLog(3026, battleId, effectId, "RevisionUpdateRejected");
+                _logger.WriteLog(3026, battleId, effectId, ConstantValues.LogReason.REVISION_UPDATE_REJECTED);
                 await _transactionManager.Rollback(CancellationToken.None);
                 
                 return EffectResultKind.StateConflict;
@@ -128,7 +128,7 @@ public sealed class EffectService(
             //3-2.ないじゃん！
             if (targetEffect is null)
             {
-                _logger.WriteLog(3026, battleId, effectId, "EffectNotInBattle");
+                _logger.WriteLog(3026, battleId, effectId, ConstantValues.LogReason.EFFECT_NOT_IN_BATTLE);
                 await _transactionManager.Rollback(CancellationToken.None);
                 return EffectResultKind.StateConflict;
             }
@@ -139,7 +139,7 @@ public sealed class EffectService(
             //4-2.削除0件はなんなんでしょうね　ロールバック
             if (!isAffected)
             {
-                _logger.WriteLog(3026, battleId, effectId, "NoRowsDeleted");
+                _logger.WriteLog(3026, battleId, effectId, ConstantValues.LogReason.NO_ROWS_DELETED);
                 await _transactionManager.Rollback(CancellationToken.None);
                 return EffectResultKind.StateConflict;
             }

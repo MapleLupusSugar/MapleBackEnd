@@ -146,5 +146,20 @@ public static class ConstantValues
 
         public const string TURN_END = "終了";
     }
+
+    /// <summary>
+    /// 操作を拒否した際にログのReasonへ出力する値。
+    /// </summary>
+    public static class LogReason
+    {
+        public const string REVISION_UPDATE_REJECTED = "RevisionUpdateRejected";
+        public const string GROUP_NOT_IN_BATTLE = "GroupNotInBattle";
+        public const string ANOTHER_GROUP_ACTIVE = "AnotherGroupActive";
+        public const string CHARACTER_NOT_IN_BATTLE = "CharacterNotInBattle";
+        public const string EFFECT_NOT_IN_BATTLE = "EffectNotInBattle";
+        public const string NO_ROWS_DELETED = "NoRowsDeleted";
+        public const string CASTER_NOT_IN_BATTLE = "CasterNotInBattle";
+        public const string FIELD_EFFECT_NOT_IN_BATTLE = "FieldEffectNotInBattle";
+    }
 }
 

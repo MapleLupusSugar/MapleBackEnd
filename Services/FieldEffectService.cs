@@ -42,7 +42,7 @@ public sealed class FieldEffectService(
             {
                 //1-2.Revisionを更新できない場合は衝突のため操作拒否
                 await _transactionManager.Rollback(CancellationToken.None);
-                _logger.WriteLog(3030, battleId, request.CasterId, "RevisionUpdateRejected");
+                _logger.WriteLog(3030, battleId, request.CasterId, ConstantValues.LogReason.REVISION_UPDATE_REJECTED);
                 return FieldEffectResultKind.StateConflict;
             }
 
@@ -55,7 +55,7 @@ public sealed class FieldEffectService(
             {
                 //3-2.術者がいなければ操作拒否
                 await _transactionManager.Rollback(CancellationToken.None);
-                _logger.WriteLog(3030, battleId, request.CasterId, "CasterNotInBattle");
+                _logger.WriteLog(3030, battleId, request.CasterId, ConstantValues.LogReason.CASTER_NOT_IN_BATTLE);
                 return FieldEffectResultKind.StateConflict;
             }
 
@@ -113,7 +113,7 @@ public sealed class FieldEffectService(
             {
                 //1-2.Revisionを更新できない場合は衝突のため操作拒否
                 await _transactionManager.Rollback(CancellationToken.None);
-                _logger.WriteLog(3034, battleId, fieldEffectId, "RevisionUpdateRejected");
+                _logger.WriteLog(3034, battleId, fieldEffectId, ConstantValues.LogReason.REVISION_UPDATE_REJECTED);
                 return FieldEffectResultKind.StateConflict;
             }
 
@@ -126,7 +126,7 @@ public sealed class FieldEffectService(
             {
                 //3-2.対象がなければ操作拒否
                 await _transactionManager.Rollback(CancellationToken.None);
-                _logger.WriteLog(3034, battleId, fieldEffectId, "FieldEffectNotInBattle");
+                _logger.WriteLog(3034, battleId, fieldEffectId, ConstantValues.LogReason.FIELD_EFFECT_NOT_IN_BATTLE);
                 return FieldEffectResultKind.StateConflict;
             }
 
@@ -135,7 +135,7 @@ public sealed class FieldEffectService(
             {
                 //4-2.削除できなければロールバック
                 await _transactionManager.Rollback(CancellationToken.None);
-                _logger.WriteLog(3034, battleId, fieldEffectId, "NoRowsDeleted");
+                _logger.WriteLog(3034, battleId, fieldEffectId, ConstantValues.LogReason.NO_ROWS_DELETED);
                 return FieldEffectResultKind.StateConflict;
             }
 
