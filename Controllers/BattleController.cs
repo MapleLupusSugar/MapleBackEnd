@@ -8,6 +8,7 @@ using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Services;
 using static MapleBackEnd.Constants.ConstantValues;
 using Microsoft.AspNetCore.Http.HttpResults;
+using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Controllers;
 
@@ -19,11 +20,11 @@ namespace MapleBackEnd.Controllers;
 public sealed class BattleController(
     IBattleService battleService,
     IResponseFactory responseFactory,
-    ILogger<BattleController> logger) : ControllerBase
+    IMapleLogger<BattleController> logger) : ControllerBase
 {
     private readonly IBattleService _battleService = battleService;
     private readonly IResponseFactory _responseFactory = responseFactory;
-    private readonly ILogger<BattleController> _logger = logger;
+    private readonly IMapleLogger<BattleController> _logger = logger;
 
     /// <summary>
     /// 指定した戦闘の現在状態を一括取得する。

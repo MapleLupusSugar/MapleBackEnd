@@ -1,3 +1,4 @@
+using MapleAppInfra.Logging;
 using MapleBackEnd.Constants;
 using MapleBackEnd.Utils;
 using Microsoft.AspNetCore.Mvc;
@@ -10,9 +11,9 @@ namespace MapleBackEnd.Controllers
     /// </summary>
     [ApiController]
     [Route(API_ROUTE + API_MOVIE_STREAM_ENDPOINT)]
-    public sealed class MovieStreamController(ILogger<MovieStreamController> logger) : ControllerBase
+    public sealed class MovieStreamController(IMapleLogger<MovieStreamController> logger) : ControllerBase
     {
-        private readonly ILogger<MovieStreamController> _logger = logger;
+        private readonly IMapleLogger<MovieStreamController> _logger = logger;
 
         [HttpGet(API_ID_ROUTE, Name = RouteName.GET_MOVIE_STREAM)]
         public IActionResult Foobar([FromRoute] Guid id)

@@ -3,6 +3,7 @@ using MapleBackEnd.Utils;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Repositories;
 using static MapleBackEnd.Constants.ConstantValues;
+using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Services
 {
@@ -12,7 +13,7 @@ namespace MapleBackEnd.Services
     public sealed class MovieDnsService(
         IMovieInfoRepository movieInfoRepository,
         LinkGenerator linkGenerator,
-        ILogger<MovieDnsService> logger) : IMovieDnsService
+        IMapleLogger<MovieDnsService> logger) : IMovieDnsService
     {
         /// <summary>
         /// MovieInfoリポジトリ
@@ -20,7 +21,7 @@ namespace MapleBackEnd.Services
         private readonly IMovieInfoRepository _movieInfoRepository = movieInfoRepository;
 
         // ロガー
-        private readonly ILogger<MovieDnsService> _logger = logger;
+        private readonly IMapleLogger<MovieDnsService> _logger = logger;
 
         /// <summary>
         /// URLリンク生成用クラス

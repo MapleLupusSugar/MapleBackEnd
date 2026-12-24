@@ -5,6 +5,7 @@ using MapleBackEnd.Utils;
 using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Repositories;
 using MapleBackEnd.Transactions;
+using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Services;
 
@@ -17,14 +18,14 @@ public sealed class FieldEffectService(
     IFieldEffectRepository fieldEffectRepository,
     IOperationHistoryRepository operationHistoryRepository,
     ITransactionManager transactionManager,
-    ILogger<FieldEffectService> logger) : IFieldEffectService
+    IMapleLogger<FieldEffectService> logger) : IFieldEffectService
 {
     private readonly IBattleRepository _battleRepository = battleRepository;
     private readonly IBattleStateRepository _battleStateRepository = battleStateRepository;
     private readonly IFieldEffectRepository _fieldEffectRepository = fieldEffectRepository;
     private readonly IOperationHistoryRepository _operationHistoryRepository = operationHistoryRepository;
     private readonly ITransactionManager _transactionManager = transactionManager;
-    private readonly ILogger<FieldEffectService> _logger = logger;
+    private readonly IMapleLogger<FieldEffectService> _logger = logger;
 
     /// <inheritdoc />
     public async Task<FieldEffectResultKind> AddFieldEffect(

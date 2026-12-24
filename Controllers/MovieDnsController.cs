@@ -5,6 +5,7 @@ using MapleBackEnd.Services;
 using MapleBackEnd.Constants;
 using MapleBackEnd.Utils;
 using static MapleBackEnd.Constants.ConstantValues;
+using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Controllers;
 
@@ -16,7 +17,7 @@ namespace MapleBackEnd.Controllers;
 public sealed class MovieDnsController(
     IMovieDnsService movieDnsService,
     IResponseFactory responseFactory,
-    ILogger<MovieDnsController> logger) : ControllerBase
+    IMapleLogger<MovieDnsController> logger) : ControllerBase
 {
     /// <summary>
     /// MovieDNSAPIの処理ロジック用インターフェース
@@ -27,7 +28,7 @@ public sealed class MovieDnsController(
     private readonly IResponseFactory _responseFactory = responseFactory;
 
     // ロガー
-    private readonly ILogger<MovieDnsController> _logger = logger;
+    private readonly IMapleLogger<MovieDnsController> _logger = logger;
 
     /// <summary>
     /// GET IDから動画情報を返す

@@ -4,6 +4,7 @@ using MapleBackEnd.Models;
 using MapleBackEnd.Models.Dtos;
 using Microsoft.EntityFrameworkCore;
 using static MapleBackEnd.Constants.ConstantValues;
+using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Repositories;
 
@@ -12,11 +13,11 @@ namespace MapleBackEnd.Repositories;
 /// </summary>
 public sealed class BattleStateRepository(
     AppDbContext dbContext,
-    ILogger<BattleStateRepository> logger
+    IMapleLogger<BattleStateRepository> logger
 ) : IBattleStateRepository
 {
     private readonly AppDbContext _dbContext = dbContext;
-    private readonly ILogger<BattleStateRepository> _logger = logger;
+    private readonly IMapleLogger<BattleStateRepository> _logger = logger;
 
     /// <inheritdoc />
     public async Task<BattleStateDto> GetBattleState(

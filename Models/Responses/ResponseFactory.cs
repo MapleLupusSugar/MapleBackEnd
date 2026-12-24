@@ -1,3 +1,4 @@
+using MapleAppInfra.Logging;
 using MapleBackEnd.Constants;
 using MapleBackEnd.Utils;
 using static MapleBackEnd.Constants.ConstantValues;
@@ -9,14 +10,14 @@ namespace MapleBackEnd.Models.Responses
     /// </summary>
     public sealed class ResponseFactory(
         IHttpContextAccessor httpContextAccessor,
-        ILogger<ResponseFactory> logger
+        IMapleLogger<ResponseFactory> logger
     ) : IResponseFactory
     {
         /// <summary>
         /// HTTPコンテキストアクセサ
         /// </summary>
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
-        private readonly ILogger<ResponseFactory> _logger = logger;
+        private readonly IMapleLogger<ResponseFactory> _logger = logger;
 
         /// <summary>
         ///リクエストID取得

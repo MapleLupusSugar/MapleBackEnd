@@ -5,6 +5,7 @@ using MapleBackEnd.Models.Dtos;
 using MapleBackEnd.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 using static MapleBackEnd.Constants.ConstantValues;
+using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Repositories;
 
@@ -13,11 +14,11 @@ namespace MapleBackEnd.Repositories;
 /// </summary>
 public sealed class FieldEffectRepository(
     AppDbContext dbContext,
-    ILogger<FieldEffectRepository> logger
+    IMapleLogger<FieldEffectRepository> logger
 ) : IFieldEffectRepository
 {
     private readonly AppDbContext _dbContext = dbContext;
-    private readonly ILogger<FieldEffectRepository> _logger = logger;
+    private readonly IMapleLogger<FieldEffectRepository> _logger = logger;
 
     /// <inheritdoc />
     public async Task<bool> AddFieldEffect(

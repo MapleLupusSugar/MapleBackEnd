@@ -10,6 +10,8 @@ using Microsoft.EntityFrameworkCore;
 using Serilog;
 using MapleBackEnd.Utils;
 using static MapleBackEnd.Constants.ConstantValues;
+using MapleAppInfra.Logging;
+using MapleAppInfra.Extentions;
 
 // コンテナ構築準備
 var builder = WebApplication.CreateBuilder(args);
@@ -33,6 +35,9 @@ builder.Services.AddScoped<IFieldEffectRepository, FieldEffectRepository>();
 builder.Services.AddScoped<IBattleStateRepository, BattleStateRepository>();
 builder.Services.AddScoped<IOperationHistoryRepository, OperationHistoryRepository>();
 
+//ロガーくん！今回のログ定義だよ！
+builder.Services.AddMapleLogger(LogConstant.Definitions);
+
 //HTTPコンテキストアクセサ登録
 builder.Services.AddHttpContextAccessor();
 // レスポンスファクトリクラスのシングルトン登録
@@ -51,7 +56,7 @@ builder.Services.AddDbContext<AppDbContext>((services, options) =>
     var connectionString = builder.Configuration.GetConnectionString(CONNECTION_STRING_NAME);
     if (connectionString is null)
     {
-        var logger = services.GetRequiredService<ILogger<AppDbContext>>();
+        var logger = services.GetRequiredService<IMapleLogger<AppDbContext>>();
         logger.WriteLog(4003, CONNECTION_STRING_NAME);
         throw new InvalidOperationException(ExceptionMessage.NO_CONNECTION_STRING);
     }

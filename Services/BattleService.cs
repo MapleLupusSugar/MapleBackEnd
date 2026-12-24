@@ -1,4 +1,5 @@
 using System.Data;
+using MapleAppInfra.Logging;
 using MapleBackEnd.Constants;
 using MapleBackEnd.Models;
 using MapleBackEnd.Models.Dtos;
@@ -16,7 +17,7 @@ public sealed class BattleService(
     ICharacterRepository characterRepository,
     IOperationHistoryRepository operationHistoryRepository,
     ITransactionManager transactionManager,
-    ILogger<BattleService> logger
+    IMapleLogger<BattleService> logger
 ) : IBattleService
 {
     private readonly IBattleRepository _battleRepository = battleRepository;
@@ -24,7 +25,7 @@ public sealed class BattleService(
     private readonly ICharacterRepository _characterRepository = characterRepository;
     private readonly IOperationHistoryRepository _operationHistoryRepository = operationHistoryRepository;
     private readonly ITransactionManager _transactionManager = transactionManager;
-    private readonly ILogger<BattleService> _logger = logger;
+    private readonly IMapleLogger<BattleService> _logger = logger;
 
     public async Task<(BattleStateResultKind, BattleResponseData?)> GetBattleData(int battleId, GetBattleRequest requestQuery, CancellationToken cancellationToken)
     {

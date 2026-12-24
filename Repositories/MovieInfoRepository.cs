@@ -3,6 +3,7 @@ using MapleBackEnd.Utils;
 using MapleBackEnd.Models;
 using MapleBackEnd.Models.Entities;
 using Microsoft.EntityFrameworkCore;
+using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Repositories
 {
@@ -11,7 +12,7 @@ namespace MapleBackEnd.Repositories
     /// </summary>
     public sealed class MovieInfoRepository(
         AppDbContext dbContext,
-        ILogger<MovieInfoRepository> logger
+        IMapleLogger<MovieInfoRepository> logger
     ) : IMovieInfoRepository
     {
         /// <summary>
@@ -22,7 +23,7 @@ namespace MapleBackEnd.Repositories
         /// <summary>
         /// ロガー
         /// </summary>
-        private readonly ILogger<MovieInfoRepository> _logger = logger;
+        private readonly IMapleLogger<MovieInfoRepository> _logger = logger;
 
         /// <summary>
         /// 動画IDに一致する動画Entity返却

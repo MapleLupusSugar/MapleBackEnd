@@ -1,5 +1,6 @@
-using MapleBackEnd.Utils;
-using Microsoft.Extensions.Logging;
+
+
+using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Constants;
 
@@ -26,7 +27,7 @@ public static class LogConstant
     9000～9999	共通例外・システム障害関連
     */
 
-    private static readonly Dictionary<int, LogDefinition> Definitions = new()
+    internal static readonly Dictionary<int, LogDefinition> Definitions = new()
     {
         // HTTP・Middleware
         { 1001, new(LogLevel.Information, "リクエスト開始 Method:{Method} Path:{Path}") },
@@ -165,5 +166,4 @@ public static class LogConstant
         { 9001, new(LogLevel.Error, "サーバーエラー") },
     };
 
-    internal static LogDefinition? Find(int eventId) => Definitions.GetValueOrDefault(eventId);
 }

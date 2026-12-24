@@ -1,3 +1,4 @@
+using MapleAppInfra.Logging;
 using MapleBackEnd.Constants;
 using MapleBackEnd.Models;
 using MapleBackEnd.Models.Dtos;
@@ -11,11 +12,11 @@ namespace MapleBackEnd.Repositories
     /// </summary>
     public sealed class OperationHistoryRepository(
         AppDbContext context,
-        ILogger<OperationHistoryRepository> logger
+        IMapleLogger<OperationHistoryRepository> logger
     ) : IOperationHistoryRepository
     {
         private readonly AppDbContext _dbContext = context;
-        private readonly ILogger<OperationHistoryRepository> _logger = logger;
+        private readonly IMapleLogger<OperationHistoryRepository> _logger = logger;
 
         /// <inheritdoc/>
         public async Task CreateHistory(OperationHistoryDto dto)

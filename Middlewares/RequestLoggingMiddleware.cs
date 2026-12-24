@@ -3,6 +3,7 @@ using MapleBackEnd.Constants;
 using Microsoft.AspNetCore.Routing;
 using Serilog.Context;
 using MapleBackEnd.Utils;
+using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Middlewares
 {
@@ -11,13 +12,13 @@ namespace MapleBackEnd.Middlewares
     /// </summary>
     public sealed class RequestLoggingMiddleware(
         RequestDelegate next,
-        ILogger<RequestLoggingMiddleware> logger
+        IMapleLogger<RequestLoggingMiddleware> logger
     )
     {
         /// <summary>
         /// ロガー
         /// </summary>
-        private readonly ILogger<RequestLoggingMiddleware> _logger = logger;
+        private readonly IMapleLogger<RequestLoggingMiddleware> _logger = logger;
 
         /// <summary>
         /// 起動

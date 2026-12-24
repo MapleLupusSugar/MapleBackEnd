@@ -6,7 +6,7 @@ using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Services;
 using static MapleBackEnd.Constants.ConstantValues;
 using MapleBackEnd.Constants;
-using MapleBackEnd.Utils;
+using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Controllers;
 
@@ -18,11 +18,11 @@ namespace MapleBackEnd.Controllers;
 public sealed class EffectController(
     IEffectService effectService,
     IResponseFactory responseFactory,
-    ILogger<EffectController> logger) : ControllerBase
+    IMapleLogger<EffectController> logger) : ControllerBase
 {
     private readonly IEffectService _effectService = effectService;
     private readonly IResponseFactory _responseFactory = responseFactory;
-    private readonly ILogger<EffectController> _logger = logger;
+    private readonly IMapleLogger<EffectController> _logger = logger;
 
     /// <summary>
     /// キャラクタ効果を付与・上書きする。

@@ -5,6 +5,7 @@ using MapleBackEnd.Models;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.EntityFrameworkCore;
 using static MapleBackEnd.Constants.ConstantValues;
+using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Transactions;
 
@@ -14,11 +15,11 @@ namespace MapleBackEnd.Transactions;
 /// </summary>
 public sealed class TransactionManager(
     AppDbContext dbContext,
-    ILogger<TransactionManager> logger
+    IMapleLogger<TransactionManager> logger
 ) : ITransactionManager, IDisposable, IAsyncDisposable
 {
     private readonly AppDbContext _dbContext = dbContext;
-    private readonly ILogger<TransactionManager> _logger = logger;
+    private readonly IMapleLogger<TransactionManager> _logger = logger;
 
     // 開始待ちの間に別の操作が状態チェックをすり抜けることを防ぐ。
     private readonly SemaphoreSlim _gate = new(1, 1);

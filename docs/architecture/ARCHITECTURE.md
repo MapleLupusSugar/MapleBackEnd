@@ -174,7 +174,7 @@ APIごとに固定の数値を [ConstantValues.cs](../../Constants/ConstantValue
 
 ### Serilog の出力設定
 
-[Program.cs](../../Program.cs) で標準のログプロバイダーをクリアし、Serilog を登録する。各層は `ILogger<T>` に出力し、Serilog が `Enrich.FromLogContext()` でスコープの情報を取り込む。
+[Program.cs](../../Program.cs) で標準のログプロバイダーをクリアし、Serilog を登録する。各層は `IMapleLogger<T>` に出力し、Serilog が `Enrich.FromLogContext()` でスコープの情報を取り込む。
 
 | 出力先 | 記録項目 |
 |---|---|

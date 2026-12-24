@@ -3,6 +3,7 @@ using MapleBackEnd.Utils;
 using MapleBackEnd.Models;
 using Microsoft.EntityFrameworkCore;
 using static MapleBackEnd.Constants.ConstantValues;
+using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Repositories;
 
@@ -11,11 +12,11 @@ namespace MapleBackEnd.Repositories;
 /// </summary>
 public sealed class CharacterRepository(
     AppDbContext dbContext,
-    ILogger<CharacterRepository> logger
+    IMapleLogger<CharacterRepository> logger
 ) : ICharacterRepository
 {
     private readonly AppDbContext _dbContext = dbContext;
-    private readonly ILogger<CharacterRepository> _logger = logger;
+    private readonly IMapleLogger<CharacterRepository> _logger = logger;
 
     /// <inheritdoc />
     public async Task<bool> TransitStatus(

@@ -1,4 +1,5 @@
 using System.Data;
+using MapleAppInfra.Logging;
 using MapleBackEnd.Constants;
 using MapleBackEnd.Models;
 using MapleBackEnd.Models.Dtos;
@@ -17,7 +18,7 @@ public sealed class GroupService(
     IEffectRepository effectRepository,
     IFieldEffectRepository fieldEffectRepository,
     ITransactionManager transactionManager,
-    ILogger<GroupService> logger
+    IMapleLogger<GroupService> logger
 ) : IGroupService
 {
     private readonly IBattleRepository _battleRepository = battleRepository;
@@ -27,7 +28,7 @@ public sealed class GroupService(
     private readonly IFieldEffectRepository _fieldEffectRepository = fieldEffectRepository;
     private readonly IOperationHistoryRepository _operationHistoryRepository = operationHistoryRepository;
     private readonly ITransactionManager _transactionManager = transactionManager;
-    private readonly ILogger<GroupService> _logger = logger;
+    private readonly IMapleLogger<GroupService> _logger = logger;
 
     ///<inheritdoc/>
     public async Task<TransitStatusResultKind> TransitStatus(int battleId, int groupId, TransitStatusRequest request, CancellationToken cancellationToken)

@@ -7,6 +7,7 @@ using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Services;
 using static MapleBackEnd.Constants.ConstantValues;
 using MapleBackEnd.Constants;
+using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Controllers;
 
@@ -19,11 +20,11 @@ namespace MapleBackEnd.Controllers;
 public sealed class GroupController(
     IGroupService groupService,
     IResponseFactory responseFactory,
-    ILogger<GroupController> logger) : ControllerBase
+    IMapleLogger<GroupController> logger) : ControllerBase
 {
     private readonly IGroupService _groupService = groupService;
     private readonly IResponseFactory _responseFactory = responseFactory;
-    private readonly ILogger<GroupController> _logger = logger;
+    private readonly IMapleLogger<GroupController> _logger = logger;
 
     /// <summary>
     /// グループの手番を開始・終了する。

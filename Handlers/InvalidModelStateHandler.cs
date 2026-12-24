@@ -2,6 +2,7 @@ using MapleBackEnd.Constants;
 using MapleBackEnd.Utils;
 using MapleBackEnd.Models.Responses;
 using Microsoft.AspNetCore.Mvc;
+using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Handlers;
 
@@ -19,7 +20,7 @@ public static class InvalidModelStateHandler
     {
         var services = context.HttpContext.RequestServices;
         var factory = services.GetRequiredService<IResponseFactory>();
-        var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(InvalidModelStateHandler));
+        var logger = services.GetRequiredService<IMapleLogger<typeof(InvalidModelStateHandler)>>();
 
         logger.WriteLog(1003, context.ActionDescriptor.DisplayName);
 

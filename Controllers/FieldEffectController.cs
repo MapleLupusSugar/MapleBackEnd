@@ -7,6 +7,7 @@ using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Services;
 using MapleBackEnd.Utils;
 using static MapleBackEnd.Constants.ConstantValues;
+using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Controllers;
 
@@ -18,11 +19,11 @@ namespace MapleBackEnd.Controllers;
 public sealed class FieldEffectController(
     IFieldEffectService fieldEffectService,
     IResponseFactory responseFactory,
-    ILogger<FieldEffectController> logger) : ControllerBase
+    IMapleLogger<FieldEffectController> logger) : ControllerBase
 {
     private readonly IFieldEffectService _fieldEffectService = fieldEffectService;
     private readonly IResponseFactory _responseFactory = responseFactory;
-    private readonly ILogger<FieldEffectController> _logger = logger;
+    private readonly IMapleLogger<FieldEffectController> _logger = logger;
 
     /// <summary>
     /// フィールド効果を付与する。

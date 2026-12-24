@@ -1,4 +1,5 @@
 using System.Data;
+using MapleAppInfra.Logging;
 using MapleBackEnd.Constants;
 using MapleBackEnd.Models.Dtos;
 using MapleBackEnd.Models.Requests;
@@ -14,7 +15,7 @@ public sealed class EffectService(
     IEffectRepository effectRepository,
     IOperationHistoryRepository operationHistoryRepository,
     ITransactionManager transactionManager,
-    ILogger<EffectService> logger
+    IMapleLogger<EffectService> logger
 ) : IEffectService
 {
     private readonly IBattleRepository _battleRepository = battleRepository;
@@ -22,7 +23,7 @@ public sealed class EffectService(
     private readonly IEffectRepository _effectRepository = effectRepository;
     private readonly IOperationHistoryRepository _operationHistoryRepository = operationHistoryRepository;
     private readonly ITransactionManager _transactionManager = transactionManager;
-    private readonly ILogger<EffectService> _logger = logger;
+    private readonly IMapleLogger<EffectService> _logger = logger;
 
     /// <inheritdoc />
     public async Task<EffectResultKind> AddEffect(int battleId, AddEffectRequest request, CancellationToken cancellationToken)

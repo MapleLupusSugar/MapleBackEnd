@@ -2,6 +2,7 @@ using MapleBackEnd.Constants;
 using MapleBackEnd.Utils;
 using MapleBackEnd.Models.Responses;
 using Microsoft.AspNetCore.Diagnostics;
+using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Handlers
 {
@@ -10,14 +11,14 @@ namespace MapleBackEnd.Handlers
     /// </summary>
     public class GlobalExceptionHandler(
         IResponseFactory responseFactory,
-        ILogger<GlobalExceptionHandler> logger
+        IMapleLogger<GlobalExceptionHandler> logger
     ) : IExceptionHandler
     {
 
         //レスポンスファクトリ
         private readonly IResponseFactory _responseFactory = responseFactory;
         // ロガー
-        private readonly ILogger<GlobalExceptionHandler> _logger = logger;
+        private readonly IMapleLogger<GlobalExceptionHandler> _logger = logger;
 
         /// <summary>
         /// 予期しない例外時共通レスポンス返却
