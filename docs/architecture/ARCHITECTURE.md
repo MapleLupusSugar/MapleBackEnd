@@ -244,4 +244,4 @@ APIごとに固定の数値を [ConstantValues.cs](../../Constants/ConstantValue
 - **入力不正**　GUID 変換失敗は 1003 → 1002（400）。空の GUID は 2001 → 2002 → 2005 → 1002（400）。
 
 ### エラーメール通知
-Error/Fatal をリクエスト単位で集約し、終了時に一通を非同期送信する。リクエスト外は個別通知。既存ログは変更しない。既定では無効。環境変数 `ErrorEmail__Enabled=true`、`ErrorEmail__Host`、`ErrorEmail__Port`（既定587）、`ErrorEmail__From`、`ErrorEmail__To`、`ErrorEmail__Username`、`ErrorEmail__Password` を設定する。SMTPはSTARTTLSを使用する。認証情報はコミットしない。メールにはログ本文と例外詳細が含まれるため機密情報をログに出さないこと。メモリキューは256件、各リクエスト50イベント、各イベント16000文字まで。満杯時は通知を破棄し、送信失敗時は標準エラーに記録する。再送・永続化は行わないため停止時に未送信通知が失われる場合がある。
+MapleBackEnd は Serilog から Seq にログを転送する。通知条件とメールの送信先は Seq のアラートと出力アプリで管理する。
