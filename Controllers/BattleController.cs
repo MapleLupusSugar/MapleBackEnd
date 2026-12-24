@@ -1,4 +1,3 @@
-using MapleBackEnd.Utils;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System.ComponentModel.DataAnnotations;
@@ -7,7 +6,6 @@ using MapleBackEnd.Models.Requests;
 using MapleBackEnd.Models.Responses;
 using MapleBackEnd.Services;
 using static MapleBackEnd.Constants.ConstantValues;
-using Microsoft.AspNetCore.Http.HttpResults;
 using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Controllers;

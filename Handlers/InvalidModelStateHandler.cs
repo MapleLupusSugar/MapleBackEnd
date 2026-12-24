@@ -1,5 +1,4 @@
 using MapleBackEnd.Constants;
-using MapleBackEnd.Utils;
 using MapleBackEnd.Models.Responses;
 using Microsoft.AspNetCore.Mvc;
 using MapleAppInfra.Logging;
@@ -9,8 +8,13 @@ namespace MapleBackEnd.Handlers;
 /// <summary>
 /// ModelStateが不正なリクエストに対する共通ハンドラクラス。
 /// </summary>
-public static class InvalidModelStateHandler
+public sealed class InvalidModelStateHandler
 {
+    /// <summary>
+    /// インスタンス化禁止
+    /// </summary>
+    private InvalidModelStateHandler(){}
+
     /// <summary>
     /// 不正リクエストのログを出力し、共通エラーレスポンスを返却する。
     /// </summary>
@@ -20,7 +24,7 @@ public static class InvalidModelStateHandler
     {
         var services = context.HttpContext.RequestServices;
         var factory = services.GetRequiredService<IResponseFactory>();
-        var logger = services.GetRequiredService<IMapleLogger<typeof(InvalidModelStateHandler)>>();
+        var logger = services.GetRequiredService<IMapleLogger<InvalidModelStateHandler>>();
 
         logger.WriteLog(1003, context.ActionDescriptor.DisplayName);
 

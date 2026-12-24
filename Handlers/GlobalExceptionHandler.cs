@@ -1,5 +1,4 @@
 using MapleBackEnd.Constants;
-using MapleBackEnd.Utils;
 using MapleBackEnd.Models.Responses;
 using Microsoft.AspNetCore.Diagnostics;
 using MapleAppInfra.Logging;

@@ -1,8 +1,6 @@
 using System.Diagnostics;
 using MapleBackEnd.Constants;
-using Microsoft.AspNetCore.Routing;
 using Serilog.Context;
-using MapleBackEnd.Utils;
 using MapleAppInfra.Logging;
 
 namespace MapleBackEnd.Middlewares
