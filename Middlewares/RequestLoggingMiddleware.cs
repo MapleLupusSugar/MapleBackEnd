@@ -24,10 +24,8 @@ namespace MapleBackEnd.Middlewares
         /// </summary>
         /// <param name="context">HTTPコンテキスト</param>
         /// <returns></returns>
-        public async Task InvokeAsync(HttpContext context, ErrorEmailNotifier notifier)
+        public async Task InvokeAsync(HttpContext context)
         {
-            using var notificationScope = notifier.Begin(context.TraceIdentifier);
-
             //時間計測開始
             var stopwatch = Stopwatch.StartNew();
 

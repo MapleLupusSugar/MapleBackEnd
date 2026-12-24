@@ -70,17 +70,13 @@ builder.Services.AddOpenApi();
 // 標準ログプロバイダーの解除
 builder.Logging.ClearProviders();
 
-builder.Services.AddSingleton<ErrorEmailNotifier>();
-builder.Services.AddHostedService(services => services.GetRequiredService<ErrorEmailNotifier>());
-
 // Serilogの登録
 builder.Services.AddSerilog((services, configuration) =>
 {
     configuration
         .ReadFrom.Configuration(builder.Configuration)
         .ReadFrom.Services(services)
-        .Enrich.FromLogContext()
-        .WriteTo.Sink(services.GetRequiredService<ErrorEmailNotifier>());
+        .Enrich.FromLogContext();
 });
 
 // アプリをビルド
