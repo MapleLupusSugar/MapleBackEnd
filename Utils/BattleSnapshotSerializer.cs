@@ -1,5 +1,6 @@
 using System.Text.Json;
 using MapleBackEnd.Models.Dtos;
+using static MapleBackEnd.Constants.ConstantValues;
 
 namespace MapleBackEnd.Utils;
 
@@ -26,12 +27,12 @@ internal static class BattleSnapshotSerializer
     public static BattleStateDto Deserialize(string json)
     {
         var state = JsonSerializer.Deserialize<BattleStateDto>(json, Options)
-            ?? throw new JsonException("戦闘スナップショットがnullです。");
+            ?? throw new JsonException(ExceptionMessage.BATTLE_SNAPSHOT_NULL);
 
         if (state.Groups.Contains(null) || state.Characters.Contains(null) ||
             state.Effects.Contains(null) || state.FieldEffects.Contains(null))
         {
-            throw new JsonException("戦闘スナップショットの配列にnullが含まれています。");
+            throw new JsonException(ExceptionMessage.BATTLE_SNAPSHOT_NULL_ELEMENT);
         }
 
         return state;

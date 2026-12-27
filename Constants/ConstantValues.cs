@@ -98,6 +98,9 @@ public static class ConstantValues
 
         public const string BATTLE_STATE_NOT_FOUND = "存在確認済みの戦闘状態を取得できませんでした。";
 
+        public const string BATTLE_SNAPSHOT_NULL = "戦闘スナップショットがnullです。";
+        public const string BATTLE_SNAPSHOT_NULL_ELEMENT = "戦闘スナップショットの配列にnullが含まれています。";
+
         public const string TRANSIT_STATUS_RESULT_INVALID = "手番遷移サービスの戻り値が不正です。";
 
         public const string INCREMENT_ROUND_RESULT_INVALID = "ラウンド進行サービスの戻り値が不正です。";
