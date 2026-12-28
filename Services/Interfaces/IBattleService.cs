@@ -12,7 +12,7 @@ public interface IBattleService
 
     Task<IncrementRoundResultKind> AddRound(int battleId, IncrementRoundRequest request, CancellationToken cancellationToken);
 
-    Task<bool> Undo(int battleId, UndoRequest request, CancellationToken cancellationToken);
+    Task<RestoreResultKind> Undo(int battleId, UndoRequest request, CancellationToken cancellationToken);
     
-    Task<bool> Redo(int battleId, RedoRequest request, CancellationToken cancellationToken);
+    Task<RestoreResultKind> Redo(int battleId, RedoRequest request, CancellationToken cancellationToken);
 }

@@ -1,4 +1,5 @@
 using System.Data;
+using System.Text.Json;
 using MapleAppInfra.Logging;
 using MapleBackEnd.Constants;
 using MapleBackEnd.Models;
@@ -149,9 +150,10 @@ public sealed class BattleService(
         }
     }
 
-    public async Task<bool> Undo(int battleId, UndoRequest request, CancellationToken cancellationToken)
+    public async Task<RestoreResultKind> Undo(int battleId, UndoRequest request, CancellationToken cancellationToken)
     {
         //0.開始ログ
+        //TODOログ
 
         //1.トランザクション開始(更新なのでReadCommittedで)
         await _transactionManager.Begin(IsolationLevel.ReadCommitted, cancellationToken);
@@ -165,21 +167,44 @@ public sealed class BattleService(
             if (!revisionIncremented)
             {
                 await _transactionManager.Rollback(CancellationToken.None);
-                _logger.WriteLog(3018, battleId, nameof(IncrementRoundResultKind.RevisionConflict));
-                return IncrementRoundResultKind.RevisionConflict;
+                //TODOログ
+                return RestoreResultKind.StateConflict;
             }
 
-            throw new NotImplementedException();
+            //3-1.snapshot取得
+            var history = await _operationHistoryRepository.GetHistoryUndo(battleId, cancellationToken);
+            //3-2.該当するsnapshotがないなら、やめましょう
+            if(history is null)
+            {
+                await _transactionManager.Rollback(CancellationToken.None);
+                //TODOログ
+                return RestoreResultKind.NotFound;
+            }
+
+            //4.デシリアライズ
+            var battleState = JsonSerializer.Deserialize<BattleStateDto>(history.Value.Snapshot);
+
+            //5.復元
+            await _battleStateRepository.RestoreFromSnapShot(battleId, battleState, cancellationToken);
+
+            //6.UNDO後、履歴にマーク
+            await _operationHistoryRepository.UpdateIsUndone(history.Value.Id, true, cancellationToken);
+
+            //99.コミット、終了ログ、結果返却
+            await _transactionManager.Commit(cancellationToken);
+            //ログ
+            return RestoreResultKind.Success;
         }
         catch (Exception exception)
         {
             //e1.何かあった場合、ログを出しつつロールバック処理
+            //TODOログ
             await _transactionManager.Rollback(CancellationToken.None);
             throw;
         }
     }
 
-    public async Task<bool> Redo(int battleId, RedoRequest request, CancellationToken cancellationToken)
+    public async Task<RestoreResultKind> Redo(int battleId, RedoRequest request, CancellationToken cancellationToken)
     {
         //0.開始ログ
 
