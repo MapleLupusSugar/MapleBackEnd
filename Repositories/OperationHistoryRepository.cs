@@ -2,6 +2,7 @@ using MapleAppInfra.Logging;
 using MapleBackEnd.Models;
 using MapleBackEnd.Models.Dtos;
 using MapleBackEnd.Models.Entities;
+using Microsoft.EntityFrameworkCore;
 using static MapleBackEnd.Constants.ConstantValues;
 
 namespace MapleBackEnd.Repositories
@@ -35,11 +36,16 @@ namespace MapleBackEnd.Repositories
                 IsUndone = false
             };
 
-            //2.登録
+            //2.新規操作で分岐するため、同じ戦闘のREDO対象を破棄
+            await _dbContext.OperationHistories
+                .Where(history => history.BattleId == dto.BattleId && history.IsUndone)
+                .ExecuteDeleteAsync();
+
+            //3.登録
             _dbContext.Add(newEntity);
 
-            //3.保存
-            int affectedRows = await _dbContext.SaveChangesAsync();
+            //4.保存
+            await _dbContext.SaveChangesAsync();
 
             //99.終了ログと結果返却
             //TODO:ログ
