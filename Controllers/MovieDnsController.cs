@@ -12,7 +12,7 @@ namespace MapleBackEnd.Controllers;
 /// MovieDNSAPIのコントローラクラス
 /// </summary>
 [ApiController]
-[Route(ConstantValues.API_ROUTE + ConstantValues.API_MOVIE_DNS_ENDPOINT)]
+[Route(API_ROUTE + API_MOVIE_DNS_ENDPOINT)]
 public sealed class MovieDnsController(
     IMovieDnsService movieDnsService,
     IResponseFactory responseFactory,

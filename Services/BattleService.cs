@@ -89,7 +89,6 @@ public sealed class BattleService(
 
         try
         {  
-        
            //2-1.初手にRevision更新
            bool revisionIncremented = await _battleRepository.IncrementRevision(battleId, request.Revision, cancellationToken);
 

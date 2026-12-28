@@ -49,6 +49,7 @@ namespace MapleBackEnd.Repositories
 
         public Task GetHistory()
         {
+            
             throw new NotImplementedException();
         }
 
