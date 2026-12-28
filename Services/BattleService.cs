@@ -182,7 +182,7 @@ public sealed class BattleService(
             }
 
             //4.デシリアライズ
-            var battleState = JsonSerializer.Deserialize<BattleStateDto>(history.Value.Snapshot);
+            var battleState = BattleSnapshotSerializer.Deserialize(history.Value.Snapshot);
 
             //5.復元
             await _battleStateRepository.RestoreFromSnapShot(battleId, battleState, cancellationToken);
