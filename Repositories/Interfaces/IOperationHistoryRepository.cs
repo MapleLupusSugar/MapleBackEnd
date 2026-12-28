@@ -12,28 +12,32 @@ namespace MapleBackEnd.Repositories
         /// 履歴を登録する。
         /// </summary>
         /// <param name="dto">登録用履歴DTO</param>
-        /// <returns>登録成否</returns>
-        Task CreateHistory(OperationHistoryDto dto);
+        /// <param name="cancellationToken">キャンセルトークン。</param>
+        /// <returns>登録処理を表すタスク</returns>
+        Task CreateHistory(OperationHistoryDto dto, CancellationToken cancellationToken);
 
         /// <summary>
         /// ある戦闘の操作履歴の概要を、時系列降順で返す。
         /// </summary>
         /// <param name="battleId">戦闘ID</param>
-        /// <returns></returns>
-        Task<HistoryViewDto[]> GetHistories(int battleId);
+        /// <param name="cancellationToken">キャンセルトークン。</param>
+        /// <returns>操作履歴の概要一覧。</returns>
+        Task<HistoryViewDto[]> GetHistories(int battleId, CancellationToken cancellationToken);
 
         /// <summary>
         /// ある戦闘の操作履歴のうち、最新のUNDOできるもの1件のUNDO結果を返す。
         /// </summary>
         /// <param name="battleId">戦闘ID</param>
-        /// <returns></returns>
-        Task<string?> GetHistoryUndo(int battleId);
+        /// <param name="cancellationToken">キャンセルトークン。</param>
+        /// <returns>操作前のJSON。対象がなければnull。</returns>
+        Task<string?> GetHistoryUndo(int battleId, CancellationToken cancellationToken);
 
         /// <summary>
         /// ある戦闘の操作履歴のうち、最古のREDOできるもの1件のREDO結果を返す。
         /// </summary>
         /// <param name="battleId">戦闘ID</param>
-        /// <returns></returns>
-        Task<string?> GetHistoryRedo(int battleId);
+        /// <param name="cancellationToken">キャンセルトークン。</param>
+        /// <returns>操作後のJSON。対象がなければnull。</returns>
+        Task<string?> GetHistoryRedo(int battleId, CancellationToken cancellationToken);
     }
 }

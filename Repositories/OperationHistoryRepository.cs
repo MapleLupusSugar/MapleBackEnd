@@ -19,11 +19,11 @@ namespace MapleBackEnd.Repositories
         private readonly IMapleLogger<OperationHistoryRepository> _logger = logger;
 
         /// <inheritdoc/>
-        public async Task CreateHistory(OperationHistoryDto dto)
+        public async Task CreateHistory(OperationHistoryDto dto, CancellationToken cancellationToken)
         {
             //0.開始ログ、トランザクション内であることを確認
-            //TODO:開始ログ
-            EnsureTransactionActive(nameof(CreateHistory));
+            _logger.WriteLog(4052, nameof(CreateHistory), dto.BattleId);
+            EnsureTransactionActive(nameof(CreateHistory), dto.BattleId);
 
             //1.DTOからEntityへ変換
             var newEntity = new OperationHistory()
@@ -37,28 +37,26 @@ namespace MapleBackEnd.Repositories
             };
 
             //2.新規操作で分岐するため、同じ戦闘のREDO対象を破棄
-            await _dbContext.OperationHistories
+            int deletedRows = await _dbContext.OperationHistories
                 .Where(history => history.BattleId == dto.BattleId && history.IsUndone)
-                .ExecuteDeleteAsync();
+                .ExecuteDeleteAsync(cancellationToken);
 
             //3.登録
             _dbContext.Add(newEntity);
 
             //4.保存
-            await _dbContext.SaveChangesAsync();
+            await _dbContext.SaveChangesAsync(cancellationToken);
 
             //99.終了ログと結果返却
-            //TODO:ログ
-            return;
-            
+            _logger.WriteLog(4053, dto.BattleId, newEntity.Id, deletedRows);
         }
 
         /// <inheritdoc />
-        public async Task<HistoryViewDto[]> GetHistories(int battleId)
+        public async Task<HistoryViewDto[]> GetHistories(int battleId, CancellationToken cancellationToken)
         {
             //0.開始ログ、トランザクション内であることを確認
-            //TODO:開始ログ
-            EnsureTransactionActive(nameof(CreateHistory));
+            _logger.WriteLog(4052, nameof(GetHistories), battleId);
+            EnsureTransactionActive(nameof(GetHistories), battleId);
 
             //1.ある戦闘の操作履歴を時系列降順で取得
             var histories = await _dbContext.OperationHistories
@@ -66,19 +64,19 @@ namespace MapleBackEnd.Repositories
                                         .Where(hist => hist.BattleId == battleId)
                                         .OrderByDescending(hist => hist.CreatedAt)
                                         .Select(hist => new HistoryViewDto{ Description = hist.Description, IsUndone = hist.IsUndone})
-                                        .ToArrayAsync();
+                                        .ToArrayAsync(cancellationToken);
 
             //99.終了ログと結果返却
-            //TODO:ログ
+            _logger.WriteLog(4054, battleId, histories.Length);
             return histories;
         }
 
         /// <inheritdoc />
-        public async Task<string?> GetHistoryUndo(int battleId)
+        public async Task<string?> GetHistoryUndo(int battleId, CancellationToken cancellationToken)
         {
             //0.開始ログ、トランザクション内であることを確認
-            //TODO:開始ログ
-            EnsureTransactionActive(nameof(CreateHistory));
+            _logger.WriteLog(4052, nameof(GetHistoryUndo), battleId);
+            EnsureTransactionActive(nameof(GetHistoryUndo), battleId);
 
             //1.ある戦闘のUndo可能な操作履歴のうち最新のものを取得
             //そのbeforesnapshotを抜き出す
@@ -87,19 +85,19 @@ namespace MapleBackEnd.Repositories
                                         .Where(hist => hist.BattleId == battleId && !hist.IsUndone)
                                         .OrderByDescending(hist => hist.CreatedAt)
                                         .Select(hist => hist.BeforeSnapshot)
-                                        .FirstOrDefaultAsync();
+                                        .FirstOrDefaultAsync(cancellationToken);
 
             //99.終了ログと結果返却
-            //TODO:ログ
+            _logger.WriteLog(4055, nameof(GetHistoryUndo), battleId, snapshot is not null);
             return snapshot;
         }
 
         /// <inheritdoc />
-        public async Task<string?> GetHistoryRedo(int battleId)
+        public async Task<string?> GetHistoryRedo(int battleId, CancellationToken cancellationToken)
         {
             //0.開始ログ、トランザクション内であることを確認
-            //TODO:開始ログ
-            EnsureTransactionActive(nameof(CreateHistory));
+            _logger.WriteLog(4052, nameof(GetHistoryRedo), battleId);
+            EnsureTransactionActive(nameof(GetHistoryRedo), battleId);
 
             //1.ある戦闘のRedo可能な操作履歴のうち最古のものを取得
             //そのaftersnapshotを抜き出す
@@ -108,25 +106,24 @@ namespace MapleBackEnd.Repositories
                                         .Where(hist => hist.BattleId == battleId && hist.IsUndone)
                                         .OrderBy(hist => hist.CreatedAt)
                                         .Select(hist => hist.AfterSnapshot)
-                                        .FirstOrDefaultAsync();
+                                        .FirstOrDefaultAsync(cancellationToken);
 
             //99.終了ログと結果返却
-            //TODO:ログ
+            _logger.WriteLog(4055, nameof(GetHistoryRedo), battleId, snapshot is not null);
             return snapshot;
         }
 
 
         /// <summary>
-        /// 更新処理が呼び出し元のトランザクション内で実行されることを確認する。
+        /// 履歴の取得・更新が呼び出し元のトランザクション内で実行されることを確認する。
         /// </summary>
-        private void EnsureTransactionActive(string operation)
+        private void EnsureTransactionActive(string operation, int battleId)
         {
             if (_dbContext.Database.CurrentTransaction is null)
             {
-                //TODO:ログ
-                throw new InvalidOperationException(
-                    ExceptionMessage.FIELD_EFFECT_TRANSACTION_REQUIRED);//TODO:ここも適切なメッセージへ
+                _logger.WriteLog(4056, operation, battleId);
+                throw new InvalidOperationException(ExceptionMessage.OPERATION_HISTORY_TRANSACTION_REQUIRED);
             }
-    }
+        }
     }
 }

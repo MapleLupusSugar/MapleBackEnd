@@ -157,6 +157,13 @@ internal static class LogConstant
         { 4050, new(LogLevel.Error, "存在確認済みの戦闘状態を取得できませんでした。 BattleId:{BattleId}") },
         { 4051, new(LogLevel.Error, "戦闘状態取得トランザクションなし BattleId:{BattleId}") },
 
+        // 操作履歴
+        { 4052, new(LogLevel.Debug, "操作履歴処理開始 Operation:{Operation} BattleId:{BattleId}") },
+        { 4053, new(LogLevel.Debug, "操作履歴登録完了 BattleId:{BattleId} HistoryId:{HistoryId} DeletedRedoCount:{DeletedRedoCount}") },
+        { 4054, new(LogLevel.Debug, "操作履歴一覧取得完了 BattleId:{BattleId} HistoryCount:{HistoryCount}") },
+        { 4055, new(LogLevel.Debug, "復元対象取得完了 Operation:{Operation} BattleId:{BattleId} Found:{Found}") },
+        { 4056, new(LogLevel.Error, "操作履歴処理トランザクションなし Operation:{Operation} BattleId:{BattleId}") },
+
         // 共通例外・システム障害
         { 9001, new(LogLevel.Error, "サーバーエラー") },
     };
