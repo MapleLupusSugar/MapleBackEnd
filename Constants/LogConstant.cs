@@ -99,6 +99,10 @@ internal static class LogConstant
         { 3034, new(LogLevel.Debug, "フィールド効果剥奪 Service-DeleteFieldEffect 拒否 BattleId:{BattleId} FieldEffectId:{FieldEffectId} Reason:{Reason}") },
         { 3035, new(LogLevel.Debug, "フィールド効果剥奪 Service-DeleteFieldEffect 確定完了 BattleId:{BattleId} FieldEffectId:{FieldEffectId} Revision:{Revision}") },
         { 3036, new(LogLevel.Error, "フィールド効果剥奪 Service-DeleteFieldEffect 失敗 BattleId:{BattleId} FieldEffectId:{FieldEffectId} RequestedRevision:{RequestedRevision}") },
+        { 3037, new(LogLevel.Debug, "戦闘状態復元 Service-{Operation} 開始 BattleId:{BattleId} RequestedRevision:{RequestedRevision}") },
+        { 3038, new(LogLevel.Debug, "戦闘状態復元 Service-{Operation} 拒否 BattleId:{BattleId} ResultKind:{ResultKind}") },
+        { 3039, new(LogLevel.Debug, "戦闘状態復元 Service-{Operation} 確定完了 BattleId:{BattleId} HistoryId:{HistoryId}") },
+        { 3040, new(LogLevel.Error, "戦闘状態復元 Service-{Operation} 失敗 BattleId:{BattleId} RequestedRevision:{RequestedRevision}") },
 
         // Repository・DB
         { 4001, new(LogLevel.Debug, "動画情報取得API Repository-GetMovieFromId 開始 id:{MovieId}") },

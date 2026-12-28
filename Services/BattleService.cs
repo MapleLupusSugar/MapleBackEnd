@@ -153,7 +153,7 @@ public sealed class BattleService(
     public async Task<RestoreResultKind> Undo(int battleId, UndoRequest request, CancellationToken cancellationToken)
     {
         //0.開始ログ
-        //TODOログ
+        _logger.WriteLog(3037, nameof(Undo), battleId, request.Revision);
 
         //1.トランザクション開始(更新なのでReadCommittedで)
         await _transactionManager.Begin(IsolationLevel.ReadCommitted, cancellationToken);
@@ -167,7 +167,7 @@ public sealed class BattleService(
             if (!revisionIncremented)
             {
                 await _transactionManager.Rollback(CancellationToken.None);
-                //TODOログ
+                _logger.WriteLog(3038, nameof(Undo), battleId, nameof(RestoreResultKind.StateConflict));
                 return RestoreResultKind.StateConflict;
             }
 
@@ -177,7 +177,7 @@ public sealed class BattleService(
             if(history is null)
             {
                 await _transactionManager.Rollback(CancellationToken.None);
-                //TODOログ
+                _logger.WriteLog(3038, nameof(Undo), battleId, nameof(RestoreResultKind.NotFound));
                 return RestoreResultKind.NotFound;
             }
 
@@ -192,13 +192,13 @@ public sealed class BattleService(
 
             //99.コミット、終了ログ、結果返却
             await _transactionManager.Commit(cancellationToken);
-            //ログ
+            _logger.WriteLog(3039, nameof(Undo), battleId, history.Value.Id);
             return RestoreResultKind.Success;
         }
         catch (Exception exception)
         {
             //e1.何かあった場合、ログを出しつつロールバック処理
-            //TODOログ
+            _logger.WriteLog(exception, 3040, nameof(Undo), battleId, request.Revision);
             await _transactionManager.Rollback(CancellationToken.None);
             throw;
         }
