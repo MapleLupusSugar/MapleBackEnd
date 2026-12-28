@@ -72,56 +72,73 @@ namespace MapleBackEnd.Repositories
         }
 
         /// <inheritdoc />
-        public async Task<string?> GetHistoryUndo(int battleId, CancellationToken cancellationToken)
+        public async Task<(int Id, string Snapshot)?> GetHistoryUndo(int battleId, CancellationToken cancellationToken)
         {
             //0.開始ログ、トランザクション内であることを確認
             _logger.WriteLog(4052, nameof(GetHistoryUndo), battleId);
             EnsureTransactionActive(nameof(GetHistoryUndo), battleId);
 
             //1.ある戦闘のUndo可能な操作履歴のうち最新のものを取得
-            //そのbeforesnapshotを抜き出す
-            var snapshot = await _dbContext.OperationHistories
+            var history = await _dbContext.OperationHistories
                                         .AsNoTracking()
                                         .Where(hist => hist.BattleId == battleId && !hist.IsUndone)
                                         .OrderByDescending(hist => hist.Id)
-                                        .Select(hist => hist.BeforeSnapshot)
+                                        .Select(hist => new { hist.Id, Snapshot = hist.BeforeSnapshot })
                                         .FirstOrDefaultAsync(cancellationToken);
 
             //99.終了ログと結果返却
-            _logger.WriteLog(4055, nameof(GetHistoryUndo), battleId, snapshot is not null);
-            return snapshot;
+            _logger.WriteLog(4055, nameof(GetHistoryUndo), battleId, history is not null);
+            return history is null ? null : (history.Id, history.Snapshot);
         }
 
         /// <inheritdoc />
-        public async Task<string?> GetHistoryRedo(int battleId, CancellationToken cancellationToken)
+        public async Task<(int Id, string Snapshot)?> GetHistoryRedo(int battleId, CancellationToken cancellationToken)
         {
             //0.開始ログ、トランザクション内であることを確認
             _logger.WriteLog(4052, nameof(GetHistoryRedo), battleId);
             EnsureTransactionActive(nameof(GetHistoryRedo), battleId);
 
             //1.ある戦闘のRedo可能な操作履歴のうち最古のものを取得
-            //そのaftersnapshotを抜き出す
-            var snapshot = await _dbContext.OperationHistories
+            var history = await _dbContext.OperationHistories
                                         .AsNoTracking()
                                         .Where(hist => hist.BattleId == battleId && hist.IsUndone)
                                         .OrderBy(hist => hist.Id)
-                                        .Select(hist => hist.AfterSnapshot)
+                                        .Select(hist => new { hist.Id, Snapshot = hist.AfterSnapshot })
                                         .FirstOrDefaultAsync(cancellationToken);
 
             //99.終了ログと結果返却
-            _logger.WriteLog(4055, nameof(GetHistoryRedo), battleId, snapshot is not null);
-            return snapshot;
+            _logger.WriteLog(4055, nameof(GetHistoryRedo), battleId, history is not null);
+            return history is null ? null : (history.Id, history.Snapshot);
         }
 
+        /// <inheritdoc />
+        public async Task UpdateIsUndone(int historyId, bool isUndone, CancellationToken cancellationToken)
+        {
+            _logger.WriteLog(4057, historyId, isUndone);
+            EnsureTransactionActive(nameof(UpdateIsUndone), historyId: historyId);
+
+            int affectedRows = await _dbContext.OperationHistories
+                .Where(history => history.Id == historyId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(history => history.IsUndone, isUndone),
+                    cancellationToken);
+
+            if (affectedRows != 1)
+            {
+                _logger.WriteLog(4059, historyId, affectedRows);
+                throw new InvalidOperationException(ExceptionMessage.OPERATION_HISTORY_UPDATE_FAILED);
+            }
+
+            _logger.WriteLog(4058, historyId, isUndone);
+        }
 
         /// <summary>
         /// 履歴の取得・更新が呼び出し元のトランザクション内で実行されることを確認する。
         /// </summary>
-        private void EnsureTransactionActive(string operation, int battleId)
+        private void EnsureTransactionActive(string operation, int? battleId = null, int? historyId = null)
         {
             if (_dbContext.Database.CurrentTransaction is null)
             {
-                _logger.WriteLog(4056, operation, battleId);
+                _logger.WriteLog(4056, operation, battleId, historyId);
                 throw new InvalidOperationException(ExceptionMessage.OPERATION_HISTORY_TRANSACTION_REQUIRED);
             }
         }

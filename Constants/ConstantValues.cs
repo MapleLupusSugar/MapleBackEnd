@@ -117,6 +117,7 @@ public static class ConstantValues
 
         public const string FIELD_EFFECT_TRANSACTION_REQUIRED = "フィールド効果の更新にはDBトランザクションが必要です。";
 
+        public const string OPERATION_HISTORY_UPDATE_FAILED = "操作履歴の取り消し状態を更新できませんでした。";
         public const string OPERATION_HISTORY_TRANSACTION_REQUIRED = "操作履歴の取得・更新にはDBトランザクションが必要です。";
         public const string GROUP_TRANSACTION_REQUIRED = "グループの行動状態更新にはDBトランザクションが必要です。";
 

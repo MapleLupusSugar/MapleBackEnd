@@ -162,7 +162,10 @@ internal static class LogConstant
         { 4053, new(LogLevel.Debug, "操作履歴登録完了 BattleId:{BattleId} HistoryId:{HistoryId} DeletedRedoCount:{DeletedRedoCount}") },
         { 4054, new(LogLevel.Debug, "操作履歴一覧取得完了 BattleId:{BattleId} HistoryCount:{HistoryCount}") },
         { 4055, new(LogLevel.Debug, "復元対象取得完了 Operation:{Operation} BattleId:{BattleId} Found:{Found}") },
-        { 4056, new(LogLevel.Error, "操作履歴処理トランザクションなし Operation:{Operation} BattleId:{BattleId}") },
+        { 4056, new(LogLevel.Error, "操作履歴処理トランザクションなし Operation:{Operation} BattleId:{BattleId} HistoryId:{HistoryId}") },
+        { 4057, new(LogLevel.Debug, "操作履歴の取り消し状態更新開始 HistoryId:{HistoryId} IsUndone:{IsUndone}") },
+        { 4058, new(LogLevel.Debug, "操作履歴の取り消し状態更新完了 HistoryId:{HistoryId} IsUndone:{IsUndone}") },
+        { 4059, new(LogLevel.Error, "操作履歴の更新件数が不正です。 HistoryId:{HistoryId} AffectedRows:{AffectedRows}") },
 
         // 共通例外・システム障害
         { 9001, new(LogLevel.Error, "サーバーエラー") },
