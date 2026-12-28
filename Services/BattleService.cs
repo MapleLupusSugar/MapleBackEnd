@@ -207,17 +207,52 @@ public sealed class BattleService(
     public async Task<RestoreResultKind> Redo(int battleId, RedoRequest request, CancellationToken cancellationToken)
     {
         //0.開始ログ
+        _logger.WriteLog(3037, nameof(Redo), battleId, request.Revision);
 
         //1.トランザクション開始(更新なのでReadCommittedで)
         await _transactionManager.Begin(IsolationLevel.ReadCommitted, cancellationToken);
 
         try
-        {  
-           throw new NotImplementedException();
+        {
+            //2-1.初手にRevision更新
+            bool revisionIncremented = await _battleRepository.IncrementRevision(battleId, request.Revision, cancellationToken);
+
+            //2-2.Revision更新ができないのであれば衝突のため操作拒否
+            if (!revisionIncremented)
+            {
+                await _transactionManager.Rollback(CancellationToken.None);
+                _logger.WriteLog(3038, nameof(Redo), battleId, nameof(RestoreResultKind.StateConflict));
+                return RestoreResultKind.StateConflict;
+            }
+
+            //3-1.snapshot取得
+            var history = await _operationHistoryRepository.GetHistoryRedo(battleId, cancellationToken);
+            //3-2.復元対象がなければロールバック
+            if (history is null)
+            {
+                await _transactionManager.Rollback(CancellationToken.None);
+                _logger.WriteLog(3038, nameof(Redo), battleId, nameof(RestoreResultKind.NotFound));
+                return RestoreResultKind.NotFound;
+            }
+
+            //4.デシリアライズ
+            var battleState = BattleSnapshotSerializer.Deserialize(history.Value.Snapshot);
+
+            //5.復元
+            await _battleStateRepository.RestoreFromSnapShot(battleId, battleState, cancellationToken);
+
+            //6.REDO後、履歴の取り消し状態を解除
+            await _operationHistoryRepository.UpdateIsUndone(history.Value.Id, false, cancellationToken);
+
+            //99.コミット、終了ログ、結果返却
+            await _transactionManager.Commit(cancellationToken);
+            _logger.WriteLog(3039, nameof(Redo), battleId, history.Value.Id);
+            return RestoreResultKind.Success;
         }
         catch (Exception exception)
         {
             //e1.何かあった場合、ログを出しつつロールバック処理
+            _logger.WriteLog(exception, 3040, nameof(Redo), battleId, request.Revision);
             await _transactionManager.Rollback(CancellationToken.None);
             throw;
         }
