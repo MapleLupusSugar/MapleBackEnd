@@ -161,6 +161,14 @@ public sealed class BattleService(
             //2-1.初手にRevision更新
             bool revisionIncremented = await _battleRepository.IncrementRevision(battleId, request.Revision, cancellationToken);
 
+            //2-2.Revision更新ができないのであれば衝突のため操作拒否
+            if (!revisionIncremented)
+            {
+                await _transactionManager.Rollback(CancellationToken.None);
+                _logger.WriteLog(3018, battleId, nameof(IncrementRoundResultKind.RevisionConflict));
+                return IncrementRoundResultKind.RevisionConflict;
+            }
+
             throw new NotImplementedException();
         }
         catch (Exception exception)
