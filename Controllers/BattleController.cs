@@ -123,9 +123,24 @@ public sealed class BattleController(
         var responseData = await _battleService.Undo(battleId, request, cancellationToken);
         
         //C2. サービス実行結果判定とレスポンス生成
+        IActionResult response;
+        switch (responseData)
+        {
+            case RestoreResultKind.StateConflict:
+                response = Conflict(_responseFactory.CreateError());
+                break;
+            case RestoreResultKind.NotFound:
+                response = NotFound(_responseFactory.CreateError());
+                break;
+            case RestoreResultKind.Success:
+                response = Ok(_responseFactory.CreateSuccess());
+                break;
+            default:
+                throw new InvalidOperationException();
+        }
 
         //C99. 終了ログ・返却
-        throw new NotImplementedException();
+        return response;
     }
 
     /// <summary>
