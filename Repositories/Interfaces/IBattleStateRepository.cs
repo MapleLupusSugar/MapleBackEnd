@@ -20,6 +20,13 @@ namespace MapleBackEnd.Repositories
         /// </exception>
         Task<BattleStateDto> GetBattleState(int battleId, CancellationToken cancellationToken);
 
-        Task RestoreFromSnapShot();
+        /// <summary>
+        /// 呼び出し元のトランザクション内で、対象戦闘のラウンドと配下の全データを復元する。
+        /// REVISIONと操作履歴は呼び出し元が管理する。
+        /// </summary>
+        Task RestoreFromSnapShot(
+            int battleId,
+            BattleStateDto snapshot,
+            CancellationToken cancellationToken);
     }
 }
