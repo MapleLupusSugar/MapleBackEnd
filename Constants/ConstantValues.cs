@@ -94,10 +94,11 @@ public static class ConstantValues
 
         public const string BATTLE_TRANSACTION_REQUIRED = "戦闘情報の更新にはDBトランザクションが必要です。";
 
-        public const string BATTLE_STATE_TRANSACTION_REQUIRED = "戦闘状態の取得にはDBトランザクションが必要です。";
+        public const string BATTLE_STATE_TRANSACTION_REQUIRED = "戦闘状態の取得・復元にはDBトランザクションが必要です。";
 
         public const string BATTLE_STATE_NOT_FOUND = "存在確認済みの戦闘状態を取得できませんでした。";
 
+        public const string BATTLE_SNAPSHOT_ID_MISMATCH = "復元対象とスナップショットの戦闘IDが一致しません。";
         public const string BATTLE_SNAPSHOT_NULL = "戦闘スナップショットがnullです。";
         public const string BATTLE_SNAPSHOT_NULL_ELEMENT = "戦闘スナップショットの配列にnullが含まれています。";
 
