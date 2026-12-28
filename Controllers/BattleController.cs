@@ -146,7 +146,7 @@ public sealed class BattleController(
                 response = Conflict(_responseFactory.CreateError(Errors.ConflictRevision));
                 break;
             case RestoreResultKind.NotFound:
-                response = NotFound(_responseFactory.CreateError(historyNotFound));
+                response = BadRequest(_responseFactory.CreateError(historyNotFound));
                 break;
             case RestoreResultKind.Success:
                 response = Ok(_responseFactory.CreateSuccess());
