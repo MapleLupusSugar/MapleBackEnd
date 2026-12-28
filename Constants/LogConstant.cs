@@ -61,6 +61,9 @@ internal static class LogConstant
         { 2026, new(LogLevel.Debug, "フィールド効果剥奪 Controller-DeleteFieldEffect 開始 BattleId:{BattleId} FieldEffectId:{FieldEffectId} RequestedRevision:{RequestedRevision}") },
         { 2027, new(LogLevel.Debug, "フィールド効果剥奪 Controller-DeleteFieldEffect 終了 BattleId:{BattleId} FieldEffectId:{FieldEffectId} ResultKind:{ResultKind}") },
         { 2028, new(LogLevel.Error, "フィールド効果剥奪 Controller-DeleteFieldEffect 戻り値不正 BattleId:{BattleId} FieldEffectId:{FieldEffectId} ResultKind:{ResultKind}") },
+        { 2029, new(LogLevel.Debug, "戦闘状態復元 Controller-{Operation} 開始 BattleId:{BattleId} RequestedRevision:{RequestedRevision}") },
+        { 2030, new(LogLevel.Debug, "戦闘状態復元 Controller-{Operation} 終了 BattleId:{BattleId} ResultKind:{ResultKind}") },
+        { 2031, new(LogLevel.Error, "戦闘状態復元 Controller-{Operation} 戻り値不正 BattleId:{BattleId} ResultKind:{ResultKind}") },
 
         // Service
         { 3001, new(LogLevel.Debug, "動画情報取得API Service-ResolveMovieInfoAsync 開始 Id:{MovieId}") },

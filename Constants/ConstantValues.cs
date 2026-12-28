@@ -105,6 +105,7 @@ public static class ConstantValues
         public const string TRANSIT_STATUS_RESULT_INVALID = "手番遷移サービスの戻り値が不正です。";
 
         public const string INCREMENT_ROUND_RESULT_INVALID = "ラウンド進行サービスの戻り値が不正です。";
+        public const string RESTORE_RESULT_INVALID = "戦闘状態復元サービスの戻り値が不正です。";
         public const string EFFECT_RESULT_INVALID = "キャラクタ効果サービスの戻り値が不正です。";
         public const string FIELD_EFFECT_RESULT_INVALID = "フィールド効果サービスの戻り値が不正です。";
         public const string FIELD_EFFECT_INSERT_FAILED = "フィールド効果を1件登録できませんでした。";

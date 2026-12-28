@@ -26,6 +26,11 @@ public static class Errors
     public static readonly ErrorDefinition RoundNotCompleted
         = new ("RoundNotCompleted", "行動済みでないキャラクタグループが存在します。");
 
+    public static readonly ErrorDefinition UndoHistoryNotFound
+        = new ("UNDO_HISTORY_NOT_FOUND", "取り消せる操作がありません。");
+
+    public static readonly ErrorDefinition RedoHistoryNotFound
+        = new ("REDO_HISTORY_NOT_FOUND", "やり直せる操作がありません。");
 
     public static readonly ErrorDefinition InternalServerError
         = new ("SERVER_ERROR", "サーバ内部でエラーが発生しました。");

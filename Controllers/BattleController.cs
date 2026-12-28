@@ -117,30 +117,9 @@ public sealed class BattleController(
         [FromBody] UndoRequest request,
         CancellationToken cancellationToken)
     {
-        //C0. 開始ログ
-
-        //C1. サービス呼び出し
-        var responseData = await _battleService.Undo(battleId, request, cancellationToken);
-        
-        //C2. サービス実行結果判定とレスポンス生成
-        IActionResult response;
-        switch (responseData)
-        {
-            case RestoreResultKind.StateConflict:
-                response = Conflict(_responseFactory.CreateError());
-                break;
-            case RestoreResultKind.NotFound:
-                response = NotFound(_responseFactory.CreateError());
-                break;
-            case RestoreResultKind.Success:
-                response = Ok(_responseFactory.CreateSuccess());
-                break;
-            default:
-                throw new InvalidOperationException();
-        }
-
-        //C99. 終了ログ・返却
-        return response;
+        _logger.WriteLog(2029, nameof(Undo), battleId, request.Revision);
+        var resultKind = await _battleService.Undo(battleId, request, cancellationToken);
+        return CreateRestoreResponse(nameof(Undo), battleId, resultKind, Errors.UndoHistoryNotFound);
     }
 
     /// <summary>
@@ -152,14 +131,32 @@ public sealed class BattleController(
         [FromBody] RedoRequest request,
         CancellationToken cancellationToken)
     {
-        //C0. 開始ログ
+        _logger.WriteLog(2029, nameof(Redo), battleId, request.Revision);
+        var resultKind = await _battleService.Redo(battleId, request, cancellationToken);
+        return CreateRestoreResponse(nameof(Redo), battleId, resultKind, Errors.RedoHistoryNotFound);
+    }
 
-        //C1. サービス呼び出し
-        var responseData = await _battleService.Redo(battleId, request, cancellationToken);
-        
-        //C2. サービス実行結果判定とレスポンス生成
+    private IActionResult CreateRestoreResponse(
+        string operation, int battleId, RestoreResultKind resultKind, ErrorDefinition historyNotFound)
+    {
+        IActionResult response;
+        switch (resultKind)
+        {
+            case RestoreResultKind.StateConflict:
+                response = Conflict(_responseFactory.CreateError(Errors.ConflictRevision));
+                break;
+            case RestoreResultKind.NotFound:
+                response = NotFound(_responseFactory.CreateError(historyNotFound));
+                break;
+            case RestoreResultKind.Success:
+                response = Ok(_responseFactory.CreateSuccess());
+                break;
+            default:
+                _logger.WriteLog(2031, operation, battleId, resultKind.ToString());
+                throw new InvalidOperationException(ExceptionMessage.RESTORE_RESULT_INVALID);
+        }
 
-        //C99. 終了ログ・返却
-        throw new NotImplementedException();
+        _logger.WriteLog(2030, operation, battleId, resultKind.ToString());
+        return response;
     }
 }
