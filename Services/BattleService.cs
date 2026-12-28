@@ -177,8 +177,8 @@ public sealed class BattleService(
             if(history is null)
             {
                 await _transactionManager.Rollback(CancellationToken.None);
-                _logger.WriteLog(3038, nameof(Undo), battleId, nameof(RestoreResultKind.NotFound));
-                return RestoreResultKind.NotFound;
+                _logger.WriteLog(3038, nameof(Undo), battleId, nameof(RestoreResultKind.InvalidOperation));
+                return RestoreResultKind.InvalidOperation;
             }
 
             //4.デシリアライズ
@@ -231,8 +231,8 @@ public sealed class BattleService(
             if (history is null)
             {
                 await _transactionManager.Rollback(CancellationToken.None);
-                _logger.WriteLog(3038, nameof(Redo), battleId, nameof(RestoreResultKind.NotFound));
-                return RestoreResultKind.NotFound;
+                _logger.WriteLog(3038, nameof(Redo), battleId, nameof(RestoreResultKind.InvalidOperation));
+                return RestoreResultKind.InvalidOperation;
             }
 
             //4.デシリアライズ

@@ -18,5 +18,5 @@ public enum RestoreResultKind
     /// <summary>
     /// 復元すべきsnapshotなし(これ以上UNDOREDOできない)
     /// </summary>
-    NotFound
+    InvalidOperation
 }
