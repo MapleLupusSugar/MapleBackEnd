@@ -180,7 +180,7 @@ public sealed class FieldEffectService(
             Description = description,
             BeforeSnapshot = BattleSnapshotSerializer.Serialize(before),
             AfterSnapshot = BattleSnapshotSerializer.Serialize(after)
-        });
+        }, cancellationToken);
 
         //99.コミットと更新後のRevision返却
         await _transactionManager.Commit(cancellationToken);

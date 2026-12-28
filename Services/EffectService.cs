@@ -80,7 +80,7 @@ public sealed class EffectService(
                 BeforeSnapshot = BattleSnapshotSerializer.Serialize(snapshotBefore),
                 AfterSnapshot = BattleSnapshotSerializer.Serialize(snapshotAfter)
             };
-            await _operationHistoryRepository.CreateHistory(history);
+            await _operationHistoryRepository.CreateHistory(history, cancellationToken);
 
             //99.コミットと正常終了ログ
             await _transactionManager.Commit(cancellationToken);
@@ -158,7 +158,7 @@ public sealed class EffectService(
                 BeforeSnapshot = BattleSnapshotSerializer.Serialize(snapshotBefore),
                 AfterSnapshot = BattleSnapshotSerializer.Serialize(snapshotAfter)
             };
-            await _operationHistoryRepository.CreateHistory(history);
+            await _operationHistoryRepository.CreateHistory(history, cancellationToken);
 
             //99.コミットと正常終了ログ
             await _transactionManager.Commit(cancellationToken);

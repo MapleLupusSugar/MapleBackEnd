@@ -20,7 +20,6 @@ BEGIN TRY
     SET IDENTITY_INSERT dbo.BATTLE OFF;
 
     -- グループ作成
-    SET IDENTITY_INSERT dbo.CHARACTER_GROUP ON;
 
     INSERT INTO dbo.CHARACTER_GROUP
         (ID, BATTLE_ID, NAME, STATUS)
@@ -29,10 +28,8 @@ BEGIN TRY
         (2, 1, N'グループB', 0),
         (3, 1, N'グループC', 0);
 
-    SET IDENTITY_INSERT dbo.CHARACTER_GROUP OFF;
 
     -- キャラクタ作成
-    SET IDENTITY_INSERT dbo.CHARACTER ON;
 
     INSERT INTO dbo.CHARACTER
         (ID, NAME, GROUP_ID)
@@ -42,7 +39,6 @@ BEGIN TRY
         (3, N'キャラクタC', 2),
         (4, N'キャラクタD', 3);
 
-    SET IDENTITY_INSERT dbo.CHARACTER OFF;
 
     COMMIT TRANSACTION;
 
