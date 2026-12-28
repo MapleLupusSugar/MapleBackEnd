@@ -115,7 +115,7 @@ public sealed class GroupService(
                 AfterSnapshot = BattleSnapshotSerializer.Serialize(snapshotAfter)
             };
 
-            await _operationHistoryRepository.CreateHistory(history);
+            await _operationHistoryRepository.CreateHistory(history, cancellationToken);
 
             //99.コミット、終了ログ、結果返却
             await _transactionManager.Commit(cancellationToken);

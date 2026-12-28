@@ -117,6 +117,7 @@ public static class ConstantValues
 
         public const string FIELD_EFFECT_TRANSACTION_REQUIRED = "フィールド効果の更新にはDBトランザクションが必要です。";
 
+        public const string OPERATION_HISTORY_TRANSACTION_REQUIRED = "操作履歴の取得・更新にはDBトランザクションが必要です。";
         public const string GROUP_TRANSACTION_REQUIRED = "グループの行動状態更新にはDBトランザクションが必要です。";
 
         public const string GROUP_UPDATE_ROW_COUNT_INVALID = "グループの更新件数が想定件数と一致しません。";
