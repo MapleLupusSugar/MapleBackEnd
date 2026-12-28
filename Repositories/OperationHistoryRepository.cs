@@ -47,16 +47,21 @@ namespace MapleBackEnd.Repositories
             
         }
 
-        public Task GetHistory()
+        public Task<List<string>> GetHistory(int battleId)
         {
-            
             throw new NotImplementedException();
         }
 
-        public Task UpdateHistory()
+        public Task<BattleStateDto?> GetHistoryRedo(int battleId)
         {
             throw new NotImplementedException();
         }
+
+        public Task<BattleStateDto?> GetHistoryUndo(int battleId)
+        {
+            throw new NotImplementedException();
+        }
+
 
         /// <summary>
         /// 更新処理が呼び出し元のトランザクション内で実行されることを確認する。

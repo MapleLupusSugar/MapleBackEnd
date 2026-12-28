@@ -7,7 +7,6 @@ namespace MapleBackEnd.Repositories
     /// </summary>
     public interface IOperationHistoryRepository
     {
-        Task GetHistory();
 
         /// <summary>
         /// 履歴を登録する。
@@ -16,6 +15,25 @@ namespace MapleBackEnd.Repositories
         /// <returns>登録成否</returns>
         Task CreateHistory(OperationHistoryDto dto);
 
-        Task UpdateHistory();
+        /// <summary>
+        /// ある戦闘の操作履歴の概要を、時系列降順で返す。
+        /// </summary>
+        /// <param name="battleId">戦闘ID</param>
+        /// <returns></returns>
+        Task<List<string>> GetHistory(int battleId);
+
+        /// <summary>
+        /// ある戦闘の操作履歴のうち、最新のUNDOできるもの1件のUNDO結果を返す。
+        /// </summary>
+        /// <param name="battleId">戦闘ID</param>
+        /// <returns></returns>
+        Task<BattleStateDto?> GetHistoryUndo(int battleId);
+
+        /// <summary>
+        /// ある戦闘の操作履歴のうち、最古のREDOできるもの1件のREDO結果を返す。
+        /// </summary>
+        /// <param name="battleId">戦闘ID</param>
+        /// <returns></returns>
+        Task<BattleStateDto?> GetHistoryRedo(int battleId);
     }
 }
