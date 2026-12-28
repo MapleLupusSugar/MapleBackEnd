@@ -62,7 +62,7 @@ namespace MapleBackEnd.Repositories
             var histories = await _dbContext.OperationHistories
                                         .AsNoTracking()
                                         .Where(hist => hist.BattleId == battleId)
-                                        .OrderByDescending(hist => hist.CreatedAt)
+                                        .OrderByDescending(hist => hist.Id)
                                         .Select(hist => new HistoryViewDto{ Description = hist.Description, IsUndone = hist.IsUndone})
                                         .ToArrayAsync(cancellationToken);
 
@@ -83,7 +83,7 @@ namespace MapleBackEnd.Repositories
             var snapshot = await _dbContext.OperationHistories
                                         .AsNoTracking()
                                         .Where(hist => hist.BattleId == battleId && !hist.IsUndone)
-                                        .OrderByDescending(hist => hist.CreatedAt)
+                                        .OrderByDescending(hist => hist.Id)
                                         .Select(hist => hist.BeforeSnapshot)
                                         .FirstOrDefaultAsync(cancellationToken);
 
@@ -104,7 +104,7 @@ namespace MapleBackEnd.Repositories
             var snapshot = await _dbContext.OperationHistories
                                         .AsNoTracking()
                                         .Where(hist => hist.BattleId == battleId && hist.IsUndone)
-                                        .OrderBy(hist => hist.CreatedAt)
+                                        .OrderBy(hist => hist.Id)
                                         .Select(hist => hist.AfterSnapshot)
                                         .FirstOrDefaultAsync(cancellationToken);
 
