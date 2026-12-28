@@ -27,13 +27,13 @@ namespace MapleBackEnd.Repositories
         /// </summary>
         /// <param name="battleId">戦闘ID</param>
         /// <returns></returns>
-        Task<BattleStateDto?> GetHistoryUndo(int battleId);
+        Task<string?> GetHistoryUndo(int battleId);
 
         /// <summary>
         /// ある戦闘の操作履歴のうち、最古のREDOできるもの1件のREDO結果を返す。
         /// </summary>
         /// <param name="battleId">戦闘ID</param>
         /// <returns></returns>
-        Task<BattleStateDto?> GetHistoryRedo(int battleId);
+        Task<string?> GetHistoryRedo(int battleId);
     }
 }

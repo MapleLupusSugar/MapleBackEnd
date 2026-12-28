@@ -53,6 +53,7 @@ namespace MapleBackEnd.Repositories
             
         }
 
+        /// <inheritdoc />
         public async Task<HistoryViewDto[]> GetHistories(int battleId)
         {
             //0.開始ログ、トランザクション内であることを確認
@@ -72,14 +73,46 @@ namespace MapleBackEnd.Repositories
             return histories;
         }
 
-        public Task<BattleStateDto?> GetHistoryRedo(int battleId)
+        /// <inheritdoc />
+        public async Task<string?> GetHistoryUndo(int battleId)
         {
-            throw new NotImplementedException();
+            //0.開始ログ、トランザクション内であることを確認
+            //TODO:開始ログ
+            EnsureTransactionActive(nameof(CreateHistory));
+
+            //1.ある戦闘のUndo可能な操作履歴のうち最新のものを取得
+            //そのbeforesnapshotを抜き出す
+            var snapshot = await _dbContext.OperationHistories
+                                        .AsNoTracking()
+                                        .Where(hist => hist.BattleId == battleId && !hist.IsUndone)
+                                        .OrderByDescending(hist => hist.CreatedAt)
+                                        .Select(hist => hist.BeforeSnapshot)
+                                        .FirstOrDefaultAsync();
+
+            //99.終了ログと結果返却
+            //TODO:ログ
+            return snapshot;
         }
 
-        public Task<BattleStateDto?> GetHistoryUndo(int battleId)
+        /// <inheritdoc />
+        public async Task<string?> GetHistoryRedo(int battleId)
         {
-            throw new NotImplementedException();
+            //0.開始ログ、トランザクション内であることを確認
+            //TODO:開始ログ
+            EnsureTransactionActive(nameof(CreateHistory));
+
+            //1.ある戦闘のRedo可能な操作履歴のうち最古のものを取得
+            //そのaftersnapshotを抜き出す
+            var snapshot = await _dbContext.OperationHistories
+                                        .AsNoTracking()
+                                        .Where(hist => hist.BattleId == battleId && hist.IsUndone)
+                                        .OrderBy(hist => hist.CreatedAt)
+                                        .Select(hist => hist.AfterSnapshot)
+                                        .FirstOrDefaultAsync();
+
+            //99.終了ログと結果返却
+            //TODO:ログ
+            return snapshot;
         }
 
 
