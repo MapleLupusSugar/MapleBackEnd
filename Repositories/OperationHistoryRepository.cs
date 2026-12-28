@@ -53,9 +53,23 @@ namespace MapleBackEnd.Repositories
             
         }
 
-        public Task<List<string>> GetHistory(int battleId)
+        public async Task<HistoryViewDto[]> GetHistories(int battleId)
         {
-            throw new NotImplementedException();
+            //0.開始ログ、トランザクション内であることを確認
+            //TODO:開始ログ
+            EnsureTransactionActive(nameof(CreateHistory));
+
+            //1.ある戦闘の操作履歴を時系列降順で取得
+            var histories = await _dbContext.OperationHistories
+                                        .AsNoTracking()
+                                        .Where(hist => hist.BattleId == battleId)
+                                        .OrderByDescending(hist => hist.CreatedAt)
+                                        .Select(hist => new HistoryViewDto{ Description = hist.Description, IsUndone = hist.IsUndone})
+                                        .ToArrayAsync();
+
+            //99.終了ログと結果返却
+            //TODO:ログ
+            return histories;
         }
 
         public Task<BattleStateDto?> GetHistoryRedo(int battleId)

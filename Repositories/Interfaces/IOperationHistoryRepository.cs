@@ -20,7 +20,7 @@ namespace MapleBackEnd.Repositories
         /// </summary>
         /// <param name="battleId">戦闘ID</param>
         /// <returns></returns>
-        Task<List<string>> GetHistory(int battleId);
+        Task<HistoryViewDto[]> GetHistories(int battleId);
 
         /// <summary>
         /// ある戦闘の操作履歴のうち、最新のUNDOできるもの1件のUNDO結果を返す。
